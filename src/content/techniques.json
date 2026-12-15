@@ -1801,6 +1801,45 @@
    ],
    "kind": "Aproximada",
    "show": false
+  },
+  {
+   "id": "mag.anualizar",
+   "branch": "MAG",
+   "level": 2,
+   "name": "Anualizar",
+   "summary": "Diario × 365 = × 400 − × 35. Semanal × 52 = × 50 + × 2. Mensual × 12 = × 10 + × 2.",
+   "example": "$2.500 a la semana → 125.000 + 5.000 = $130.000 al año\n$35 mil diarios → 14.000 − 1.225 = 12.775 mil = $12,8 millones al año",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.ltv-cac",
+   "branch": "FIN",
+   "level": 2,
+   "name": "LTV y LTV/CAC",
+   "summary": "Valor de un cliente = margen por período ÷ churn por período. Se compara con lo que cuesta conseguirlo (CAC).",
+   "example": "Ticket $20.000 al mes, margen 60%, churn 4% mensual → 12.000 ÷ 0,04 = $300.000; CAC $100.000 → LTV/CAC = 3",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.factores-de-descuento-ancla",
+   "branch": "FIN",
+   "level": 3,
+   "name": "Factores de descuento ancla",
+   "summary": "Memorizar pocos (1 + r)ⁿ y dividir: 1,1⁵ ≈ 1,61 · 1,1¹⁰ ≈ 2,59 · 1,05¹⁰ ≈ 1,63 · 1,08⁹ ≈ 2.",
+   "example": "$1.000 en 5 años al 10% → 1.000 ÷ 1,61 ≈ $621 hoy (real 620,92)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Aproximada",
+   "show": false
   }
  ]
 }

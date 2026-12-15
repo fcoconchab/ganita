@@ -12,7 +12,7 @@ Usuario: Francisco, finanzas, Chile. Parte con tablas lentas bajo presión. Apre
 Dónde está todo:
 - Repo: github.com/fcoconchab/ganita (copia local en Developer/proyectos-personales/ganita)
 - Arquitectura (manda sobre todo lo demás): docs/ARQUITECTURA.md
-- Catálogo de técnicas: src/content/techniques.json (129 técnicas, 15 ramas, niveles N1 a N5)
+- Catálogo de técnicas: src/content/techniques.json (132 técnicas, 15 ramas, niveles N1 a N5)
 - Mapa visual: docs/atlas.html y el artifact "Atlas del Cálculo Mental"
 
 Principios del producto:

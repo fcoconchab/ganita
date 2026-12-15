@@ -43,22 +43,24 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 
 ### Ficha del hito 3b · Casos y matemática financiera
 
+Inventario completo de la matemática de entrevistas (37 filas con su técnica) y diseño del **modo entrevista** en paralelo con la ruta libre: `docs/CASOS.md`.
+
 **Qué:** la cuenta de una entrevista de consultoría (case math) y de una reunión de finanzas: rápida, en voz alta y con la magnitud correcta.
 **Por qué después del 3:** reutiliza sus bases (%, tasas, rentabilidades, escenarios con contexto) y el mismo tipo de contenido (escenario = texto + generador).
 
 | Bloque | Técnicas del catálogo | Estado en catálogo |
 |---|---|---|
-| Ceros y magnitudes | `mag.escalera-de-nombres` · `mag.mantisa-y-potencia-por-separado` · `mag.dividir-magnitudes` · `mag.per-capita-y-por-unidad` · `mag.puntos-base-sobre-montos-grandes` | Existían |
+| Ceros y magnitudes | `mag.escalera-de-nombres` · `mag.mantisa-y-potencia-por-separado` · `mag.dividir-magnitudes` · `mag.per-capita-y-por-unidad` · `mag.puntos-base-sobre-montos-grandes` · **`mag.anualizar`** | 1 nueva |
 | Estimación con control de error | `est.dos-cifras-significativas` · `est.redondeo-compensado` · **`est.control-del-error`** | 1 nueva |
 | Market sizing por cadena | `est.problemas-de-fermi` (población → hogares → penetración → frecuencia → precio) | Existía; la cadena va como escenario |
-| Márgenes y mezcla | `fin.margen-vs-markup` · **`fin.promedio-ponderado-por-mezcla`** · **`fin.punto-de-equilibrio`** | 2 nuevas |
+| Márgenes, mezcla y unit economics | `fin.margen-vs-markup` · **`fin.promedio-ponderado-por-mezcla`** · **`fin.punto-de-equilibrio`** · **`fin.ltv-cac`** | 3 nuevas |
 | Crecimiento | **`fin.variacion-porcentual`** · **`fin.puntos-porcentuales-vs-porcentaje`** · `fin.cambios-sucesivos-a-b-ab` · `fin.subir-y-bajar-no-es-simetrico` · `fin.reglas-del-72-114-y-144` · **`fin.cagr-por-multiplo`** · `fin.rentabilidad-anualizada` | 3 nuevas |
-| Inversión y valoración | **`fin.payback`** · `fin.perpetuidad-y-gordon` · `fin.p-e-rendimiento` | 1 nueva |
+| Inversión y valoración | **`fin.payback`** · **`fin.factores-de-descuento-ancla`** · `fin.perpetuidad-y-gordon` · `fin.p-e-rendimiento` | 2 nuevas |
 | Mini casos cronometrados | Enunciado → cuenta en voz alta → conclusión ("y eso significa que…") | Formato nuevo, ver decisión abierta |
 
 **Listo cuando:** cada técnica nueva tiene lección de 6 pasos o entra como escenario con generador y test · 10 mini casos con solución verificada por código · Francisco resuelve un mini caso de 4 pasos en menos de 2 minutos sin errores de magnitud · 3 días de uso.
 
-**Decisión abierta (Francisco):** un mini caso encadena varios escenarios (el resultado de uno alimenta el siguiente). La arquitectura define el escenario como un solo cálculo; hay que decidir si el caso es un tipo de contenido nuevo (`Caso` = lista de escenarios + conclusión) o una sesión de escenarios. Se decide al escribir la ficha detallada del hito.
+**Modo entrevista:** pista sin bloqueo de niveles, con diagnóstico corto que mete las bases faltantes como calentamiento, fecha opcional, y Hoy que mezcla las dos rutas a diario; todo al mismo repaso espaciado. Detalle y decisiones abiertas (orden, mezcla, tipo `Caso`, fecha) en `docs/CASOS.md`, sección 4.
 
 **Datos de mercado:** las anclas (población, hogares, precios) se buscan antes de usarlas o se marcan como ejemplo. Población de Chile, Censo 2024: 18.480.432 personas (INE, 27-03-2025).
 
