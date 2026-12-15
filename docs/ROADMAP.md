@@ -33,7 +33,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 0 | **Fase 0 en tu iPhone** | Arsenal, diagnóstico, repaso espaciado, lección ×11 | Publicado · falta validar en iPhone |
 | 0.5 | **Cimientos** | Respaldo del progreso (exportar/importar), ajustes (largo de sesión, sonido, tema), registro de tiempos, correcciones de tu prueba | Publicado · respaldo, ajustes, tiempos y pulido visual del juego; faltan tus correcciones del iPhone y 3 días de uso |
 | 1a | **Victorias rápidas** | ×5 · ×25 · ×125 · ×9 · ×99 · cuadrados terminados en 5 | Publicado · 3 lecciones; falta probarlas en iPhone y 3 días de uso (en paralelo con el cierre del 0.5) |
-| 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha | Pendiente |
+| 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Pendiente |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Pendiente |
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados · bloques de % | Pendiente |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Pendiente |
@@ -50,7 +50,7 @@ Inventario completo de la matemática de entrevistas (37 filas con su técnica) 
 
 | Bloque | Técnicas del catálogo | Estado en catálogo |
 |---|---|---|
-| Ceros y magnitudes | `mag.escalera-de-nombres` · `mag.mantisa-y-potencia-por-separado` · `mag.dividir-magnitudes` · `mag.per-capita-y-por-unidad` · `mag.puntos-base-sobre-montos-grandes` · **`mag.anualizar`** | 1 nueva |
+| Ceros y magnitudes (base, se adelanta al 1b) | `mag.escalera-de-nombres` · `mag.mantisa-y-potencia-por-separado` · `mag.dividir-magnitudes` · `mag.per-capita-y-por-unidad` · `mag.puntos-base-sobre-montos-grandes` · **`mag.anualizar`** | 1 nueva |
 | Estimación con control de error | `est.dos-cifras-significativas` · `est.redondeo-compensado` · **`est.control-del-error`** | 1 nueva |
 | Market sizing por cadena | `est.problemas-de-fermi` (población → hogares → penetración → frecuencia → precio) | Existía; la cadena va como escenario |
 | Márgenes, mezcla y unit economics | `fin.margen-vs-markup` · **`fin.promedio-ponderado-por-mezcla`** · **`fin.punto-de-equilibrio`** · **`fin.ltv-cac`** | 3 nuevas |
@@ -60,7 +60,9 @@ Inventario completo de la matemática de entrevistas (37 filas con su técnica) 
 
 **Listo cuando:** cada técnica nueva tiene lección de 6 pasos o entra como escenario con generador y test · 10 mini casos con solución verificada por código · Francisco resuelve un mini caso de 4 pasos en menos de 2 minutos sin errores de magnitud · 3 días de uso.
 
-**Modo entrevista:** pista sin bloqueo de niveles, con diagnóstico corto que mete las bases faltantes como calentamiento, fecha opcional, y Hoy que mezcla las dos rutas a diario; todo al mismo repaso espaciado. Detalle y decisiones abiertas (orden, mezcla, tipo `Caso`, fecha) en `docs/CASOS.md`, sección 4.
+**Modo entrevista:** pista sin bloqueo de niveles, con diagnóstico corto que mete las bases faltantes como calentamiento, fecha opcional, y Hoy que mezcla las dos rutas a diario; todo al mismo repaso espaciado. Detalle en `docs/CASOS.md`.
+
+**Decisiones (15-12-2026, ver `docs/CASOS.md` sección 4):** el bloque base (división, % y magnitudes) se adelanta al 1b; mezcla diaria fija, sin Ajustes, revisada con datos de uso; el mini caso es un tipo nuevo `Caso`; sin fecha de entrevista, el modo con fecha queda diseñado pero no es prioridad.
 
 **Datos de mercado:** las anclas (población, hogares, precios) se buscan antes de usarlas o se marcan como ejemplo. Población de Chile, Censo 2024: 18.480.432 personas (INE, 27-03-2025).
 

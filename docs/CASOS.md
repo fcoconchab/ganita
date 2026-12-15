@@ -155,9 +155,13 @@ Se califica por tiempo total contra una meta, por errores de magnitud (un cero d
 
 ---
 
-## 4. Decisiones para Francisco
+## 4. Decisiones (15-12-2026)
 
-1. **Orden en el roadmap:** el hito 3b va después del 3 (Mundo real · Chile). Con urgencia, se puede construir el modo entrevista antes, usando las lecciones que ya existen y escribiendo primero las técnicas nuevas.
-2. **Mezcla diaria:** ¿sirve la tabla de Hoy tal como está, o prefieres elegir tú el porcentaje de cada ruta en Ajustes?
-3. **Mini caso:** ¿tipo de contenido nuevo (`Caso`, recomendado) o una sesión de escenarios sueltos?
-4. **Fecha:** ¿tienes una entrevista o reunión con fecha? Define si el primer modo entrevista necesita el reparto por días.
+Francisco las delegó; quedan así hasta que el uso diga otra cosa.
+
+| # | Tema | Decisión | Por qué |
+|---|---|---|---|
+| 1 | Orden | El 3b sigue después del 3. El bloque base de casos (división, % y magnitudes) se adelanta al hito 1b | No hay entrevista a la vista, pero si aparece, no se parte de cero ni apurado |
+| 2 | Mezcla diaria | Fija, con la tabla de la sección 2. Sin opción en Ajustes; se revisa con datos de uso | Menos decisiones diarias; primero ver si la mezcla funciona |
+| 3 | Mini caso | Tipo de contenido nuevo `Caso` (enunciado + pasos con generador + conclusión) | Encadena cálculos y se califica entero, cosa que un escenario suelto no hace |
+| 4 | Fecha | Sin entrevista con fecha: el modo con fecha queda diseñado pero no es prioridad | Se construye la pista sin reparto por días; la fecha se suma si aparece una entrevista |

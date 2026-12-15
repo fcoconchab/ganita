@@ -40,7 +40,8 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Investigación: SM-2 actual o FSRS; puede reordenar los hitos 1c en adelante.
 - [x] Hito 1a, Victorias rápidas: construido y publicado (ver entrada del 20-10).
 - [ ] Hoy sugiere todas las técnicas no hechas, una tras otra; el riesgo "máximo 1 técnica nueva cada 2-3 días" no está forzado en la app. Evaluar con el uso.
-- [ ] Hito 3b: las 4 decisiones de `docs/CASOS.md` sección 4 (orden en el roadmap, mezcla diaria, tipo `Caso`, fecha de entrevista).
+- [x] Hito 3b: las 4 decisiones de `docs/CASOS.md` sección 4, tomadas el 15-12 (base de casos al 1b, mezcla fija, `Caso` como tipo nuevo, sin fecha).
+- [ ] Hito 1b: incluir la base de casos (división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes).
 - [ ] Actualizar el conteo del catálogo en las instrucciones del proyecto en claude.ai (dicen 122; ahora son 132).
 - [ ] ×999 (está en la técnica del catálogo) y ×125 con impares (tres mitades sobre 5 cifras): para más adelante.
 
@@ -55,7 +56,8 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
   - Segunda parte, a pedido de Francisco: `docs/CASOS.md` con el inventario de la matemática de entrevistas (37 filas en 6 bloques, de sumas a valoración, cada una con su técnica: 25 ya estaban, 10 nuevas, 2 pendientes: elasticidad y VAN/TIR) y el diseño del modo entrevista (pista sin bloqueo de niveles, diagnóstico corto, fecha opcional, mezcla diaria en Hoy, mini caso con ejemplo). Catálogo a 132 con 3 técnicas más: anualizar, LTV y LTV/CAC, factores de descuento ancla.
 - **Verificado:** test nuevo `tests/catalog-casos.test.ts` recalcula cada ejemplo de las 10 técnicas nuevas y las cifras de `docs/CASOS.md` (incluye CAGR real 14,87% y 11,61%, y 42 como equivalente del 72 para 1,5 veces). Población Censo 2024 (18.480.432) tomada del INE.
 - **Decisiones:** market sizing por cadena queda como escenario sobre `est.problemas-de-fermi`, no como técnica aparte. Los mini casos cronometrados son un formato, no una técnica.
-- **Pendiente:** las 4 decisiones de `docs/CASOS.md`; construcción del hito (sin código de la app todavía).
+- **Decisiones de Francisco (delegadas, 15-12):** el 3b sigue después del 3, pero su bloque base (división, % y magnitudes) se adelanta al 1b; mezcla diaria fija sin opción en Ajustes, revisada con datos de uso; el mini caso es un tipo de contenido nuevo `Caso`; sin fecha de entrevista, el modo con fecha queda diseñado y sin prioridad.
+- **Pendiente:** construir la base de casos dentro del 1b; el resto del 3b después del hito 3 (sin código de la app todavía).
 
 ### 2026-10-20 · Chat "1a Victorias rápidas"
 - **Hecho:**
