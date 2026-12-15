@@ -74,6 +74,7 @@ function Part({ p }: { p: PromptPart }) {
   if (typeof p === "string") return <span>{p}</span>;
   if ("op" in p) return <span className="op">{p.op}</span>;
   if ("w" in p) return <span className="w">{p.w}</span>;
+  if ("br" in p) return <i className="br" />;
   return <span className="frac"><span>{p.frac[0]}</span><i /><span>{p.frac[1]}</span></span>;
 }
 
@@ -82,11 +83,18 @@ type PromptQ = Pick<DrillQuestion, "a" | "b" | "op" | "display">;
 const partsOf = (q: PromptQ): PromptPart[] =>
   q.display?.parts ?? (q.op === "²" ? [fmt(q.a)] : [fmt(q.a), { op: q.op ?? "×" }, fmt(q.b)]);
 
-/** Ancho aproximado del enunciado, en cifras: sirve para achicar los largos (10.000 − 3.740). */
-export const promptLen = (q: PromptQ) =>
-  partsOf(q).reduce<number>((n, p) =>
-    n + (typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : Math.max(p.frac[0].length, p.frac[1].length)),
-  q.op === "²" ? 0.6 : 0);
+const partLen = (p: PromptPart) =>
+  typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : "br" in p ? 0 : Math.max(p.frac[0].length, p.frac[1].length);
+
+/** Ancho aproximado del enunciado, en cifras (de su línea más larga): sirve para achicar los largos (10.000 − 3.740). */
+export const promptLen = (q: PromptQ) => {
+  const lines = [0];
+  for (const p of partsOf(q)) {
+    if (typeof p !== "string" && "br" in p) lines.push(0);
+    else lines[lines.length - 1] += partLen(p);
+  }
+  return Math.max(...lines) + (q.op === "²" ? 0.6 : 0);
+};
 
 /** El enunciado: a × b, a², a + b… o el `display` de la técnica. */
 export function Prompt({ q }: { q: PromptQ }) {
@@ -233,7 +241,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </div>
 
         {q.scaffold && status === "ask" && <div className="scaffold">{q.scaffold}</div>}
-        <div key={`p${i}`} className="problem num enter" aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
+        <div key={`p${i}`} className={`problem num enter${q.display?.parts.some((p) => typeof p !== "string" && "br" in p) ? " lines" : ""}`} aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
           <Prompt q={q} />
         </div>
         {q.display?.ask && <div className="ask">{q.display.ask}</div>}

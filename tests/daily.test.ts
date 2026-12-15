@@ -22,6 +22,23 @@ describe("sesión diaria con habilidades", () => {
     s.forEach((x) => expect(x.answer).toBe(x.a * 11));
     expect(q[0].key).not.toBe("s:x11");
   });
+  it("las habilidades con enunciado propio llevan su enunciado y su coma al repaso", () => {
+    const p = emptyProgress();
+    p.lessons.pct = { completedAt: T0 - DAY, bestBoss: 10 };
+    p.lessons.comp = { completedAt: T0 - DAY, bestBoss: 10 };
+    const q = buildDaily(p, [{ id: "pct", techniqueId: "fin.bloques-de-10-5-y-1" }, { id: "comp", techniqueId: "sum.compensacion" }], T0, 3);
+    const pct = q.filter((x) => x.key === "s:pct");
+    expect(pct).toHaveLength(3);
+    pct.forEach((x) => {
+      expect(x.comma).toBe(true);
+      expect(x.display?.parts[0]).toBe(`${x.a}%`);
+      expect(x.answer).toBeCloseTo((x.a * x.b) / 100, 9);
+    });
+    q.filter((x) => x.key === "s:comp").forEach((x) => {
+      expect(x.display).toBeUndefined();
+      expect(x.answer).toBe(x.op === "+" ? x.a + x.b : x.a - x.b);
+    });
+  });
   it("habilidad no vencida no aparece", () => {
     const p = emptyProgress();
     p.lessons.x11 = { completedAt: T0, bestBoss: 10 };

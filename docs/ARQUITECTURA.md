@@ -61,6 +61,7 @@ Los hechos del Arsenal son el caso más simple: no tienen lección ni generador.
 | Técnica | `src/content/techniques.json` | id, rama, nivel, nombre, ejemplo, escuelas, si es show |
 | Hecho | `src/core/facts.ts` | a, b, respuesta, nivel (tier), estrategia de respaldo |
 | Lección | `src/content/lessons/*.ts` | pasos, textos, visual del "por qué", generador |
+| Problema | `src/core/generators.ts` | a, b, operación (+ − × ÷ ²…), respuesta (con decimales), camino, ayuda; si hace falta, un enunciado propio (`display`: palabras, fracción, unidad) y la tecla de coma |
 | Estado de repaso | almacenamiento del teléfono | por ítem: intervalo, facilidad, próxima fecha, historial |
 
 ---

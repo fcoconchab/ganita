@@ -9,7 +9,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 0 · Fase 0 en tu iPhone | Publicado, falta validar en iPhone | Francisco |
 | 0.5 · Cimientos | Publicado; faltan correcciones de la prueba en iPhone y 3 días de uso | Chat "0.5 Cimientos" |
 | 1a · Victorias rápidas | Publicado (en paralelo con el 0.5, por decisión de Francisco); falta probar en iPhone y 3 días de uso | Chat "1a Victorias rápidas" |
-| 1b · Métodos generales y base de casos | Entrega 1 publicada en PR (motor general + compensación, complemento, distributiva); entrega 2 en construcción | Thread "Construir hito 1b con base de casos" |
+| 1b · Métodos generales y base de casos | Construido (8 lecciones, PR 2); falta probar en iPhone y 3 días de uso | Thread "Construir hito 1b con base de casos" |
 | Investigación | Pendiente | Chat "Investigación" |
 | 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
 
@@ -32,10 +32,9 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Usar 3 días sin bloqueos.
 
 **Para cerrar el hito 1b (Francisco, en el iPhone real)**
-- [ ] Hacer compensación, complemento y distributiva; pasar correcciones con capturas.
-- [ ] Revisar que + y − se lean bien en el enunciado (se engrosaron) y que los enunciados largos (10.000 − 3.740) quepan.
-- [ ] Calibrar metas: 5 s (compensación, complemento), 8 s (distributiva); jefe con 6 s, 6 s y 10 s.
-- [ ] Entrega 2: división, fracción ↔ %, bloques de %, variación %, magnitudes.
+- [ ] Hacer las 8 lecciones (de a una cada 2 o 3 días) y pasar correcciones con capturas.
+- [ ] Revisar que + y − se lean bien en el enunciado (se engrosaron), que los enunciados largos (10.000 − 3.740) quepan y que la tecla de coma y "No sé" sobre el teclado se entiendan.
+- [ ] Calibrar metas por problema: 5 s (compensación, complemento, fracción), 6 s (bloques de %, variación), 8 s (distributiva, división, magnitudes). Si un jefe sale muy fácil o muy difícil, ajustar.
 - [ ] Usar 3 días sin bloqueos.
 
 **Riesgos a revisar con el uso**
@@ -49,12 +48,22 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [x] Hito 1a, Victorias rápidas: construido y publicado (ver entrada del 20-10).
 - [ ] Hoy sugiere todas las técnicas no hechas, una tras otra; el riesgo "máximo 1 técnica nueva cada 2-3 días" no está forzado en la app. Evaluar con el uso.
 - [x] Hito 3b: las 4 decisiones de `docs/CASOS.md` sección 4, tomadas el 15-12 (base de casos al 1b, mezcla fija, `Caso` como tipo nuevo, sin fecha).
-- [ ] Hito 1b: incluir la base de casos (división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes). Entrega 2 del 1b.
+- [x] Hito 1b: base de casos (división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes), construida en la entrega 2.
 - [ ] Compensación en multiplicación (37 × 89 = 3.330 − 37): quedó fuera del 1b.
 - [ ] Actualizar el conteo del catálogo en las instrucciones del proyecto en claude.ai (dicen 122; ahora son 132).
 - [ ] ×999 (está en la técnica del catálogo) y ×125 con impares (tres mitades sobre 5 cifras): para más adelante.
 
 ## Entradas
+
+### 2026-12-15 · Thread "Construir hito 1b con base de casos" (entrega 2)
+- **Hecho:**
+  - Cinco lecciones más con los 6 pasos: **División corta** (1.794 ÷ 6 cifra por cifra; 784 ÷ 56 = 784 ÷ 7 ÷ 8), **Fracción a %** (1/8 = 12,5% por mitades; llevar a 100 y anclas a un decimal), **Bloques de 10%, 5% y 1%** (15% de 84 = 8,4 + 4,2; 34% de 150 = 3 × 15 + 4 × 1,5), **Variación %** (de 80 a 92 = 12 ÷ 80 = 15%; bajadas y la trampa de la base) y **Ceros y magnitudes** (3,2 millones × 4.500 = 14.400 millones; dividir magnitudes, billion y billón).
+  - Enunciados nuevos: fracción apilada, "15% de 84", "de 80 → 92" con "¿cuánto sube/baja?", magnitudes en dos líneas con la unidad junto a la respuesta.
+  - Visuales: reparto por centenas, decenas y unidades; cadena 784 → 112 → 14; barras que se parten por mitades hasta 1/8; 100 en 8 pedazos; tabla de anclas; 84 en 10 bloques; barra de 80 con marcas de 10% y el tramo de 12; escalera de nombres con el billion marcado.
+  - Aprender: "Próximamente" deja solo Nikhilam y diferencia de cuadrados (1c).
+- **Verificado:** 121 tests (17 nuevos). El evaluador de cuentas ahora entiende fracciones, % ("15% de 84") y magnitudes en palabras, y revisa cada igualdad de los textos. División corta para todo cociente de 112 a 999 y divisor de 3 a 9 (cocientes parciales y restos arrastrados); por factores para cada divisor y cociente; todas las fracciones posibles; todos los % del rango; todas las combinaciones de variación y de magnitudes. Las 5 lecciones jugadas de punta a punta en 390 × 844 (división, bloques y magnitudes en oscuro; fracción y variación en claro), con un error a propósito: jefe 10/10, cero errores de consola.
+- **Decisiones:** respuestas de fracciones a un decimal; con n = d − 1 (5/6, 11/12) el camino es "100 menos la ancla", porque 5 × 16,67 = 83,35 se redondea a 83,4 y la respuesta es 83,3 (lo encontró un test). Séptimos solo hasta 3/7. Bajadas en positivo. Magnitudes en la unidad pedida.
+- **Pendiente:** probar en iPhone y 3 días de uso; ver "Para cerrar el hito 1b".
 
 ### 2026-12-15 · Thread "Construir hito 1b con base de casos" (entrega 1)
 - **Hecho:**

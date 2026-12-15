@@ -2,6 +2,7 @@
 // Todas las cuentas que aparecen acá están verificadas en tests/lessons.test.ts.
 import { type CSSProperties, type ReactElement, useEffect, useState } from "react";
 import { ACC, GOOD, Replay, fade, rise, useReplay } from "./kit";
+import { CASOS_VISUALS } from "./visualsCasos";
 import { METODOS_VISUALS } from "./visualsMetodos";
 
 // ---------------------------------------------------------------- ×11
@@ -298,5 +299,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   "sq5-area": Sq5Area,
   "sq5-rule": Sq5Rule,
   ...METODOS_VISUALS,
+  ...CASOS_VISUALS,
 };
 

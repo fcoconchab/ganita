@@ -11,11 +11,6 @@ interface Props {
 
 /** Próximas lecciones (Fase 1). Se muestran bloqueadas hasta que existan. */
 const SOON: { icon: string; title: string; path: string }[] = [
-  { icon: "÷", title: "División corta y por factores", path: "Núcleo" },
-  { icon: "⅛", title: "Fracción ↔ %", path: "Banquero" },
-  { icon: "%", title: "Bloques de 10%, 5% y 1%", path: "Banquero" },
-  { icon: "Δ%", title: "Variación porcentual", path: "Banquero" },
-  { icon: "10⁶", title: "Ceros y magnitudes", path: "Banquero" },
   { icon: "≡", title: "Base cercana (Nikhilam)", path: "Védico" },
   { icon: "a²", title: "Diferencia de cuadrados", path: "Védico" },
 ];
