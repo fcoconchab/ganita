@@ -156,7 +156,7 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 |---|---|---|
 | **0 · Arsenal** | Diagnóstico, repaso espaciado de hechos, mapa del Arsenal, sesión diaria, primera lección (×11) | **En construcción** |
 | 1 · Núcleo | Unas 10 lecciones del nivel N2 (compensación, complemento, distributiva, ×5, ×9, cuadrados en 5, %) | Pendiente |
-| 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas | Pendiente |
+| 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera (hito 3b de `docs/ROADMAP.md`) | Pendiente |
 | 3 · Shows | Raíces de potencias perfectas, calendario, 1/7, dígito escondido, con modo público | Pendiente |
 | 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Pendiente |
 | 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Pendiente |

@@ -10,6 +10,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 0.5 · Cimientos | Publicado; faltan correcciones de la prueba en iPhone y 3 días de uso | Chat "0.5 Cimientos" |
 | 1a · Victorias rápidas | Publicado (en paralelo con el 0.5, por decisión de Francisco); falta probar en iPhone y 3 días de uso | Chat "1a Victorias rápidas" |
 | Investigación | Pendiente | Chat "Investigación" |
+| 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
 
 ## Pendientes abiertos
 
@@ -39,9 +40,21 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Investigación: SM-2 actual o FSRS; puede reordenar los hitos 1c en adelante.
 - [x] Hito 1a, Victorias rápidas: construido y publicado (ver entrada del 20-10).
 - [ ] Hoy sugiere todas las técnicas no hechas, una tras otra; el riesgo "máximo 1 técnica nueva cada 2-3 días" no está forzado en la app. Evaluar con el uso.
+- [ ] Hito 3b: decidir si el mini caso es un tipo de contenido nuevo (`Caso`) o una sesión de escenarios (ver ficha en `docs/ROADMAP.md`).
+- [ ] Actualizar el conteo del catálogo en las instrucciones del proyecto en claude.ai (dicen 122; ahora son 129).
 - [ ] ×999 (está en la técnica del catálogo) y ×125 con impares (tres mitades sobre 5 cifras): para más adelante.
 
 ## Entradas
+
+### 2026-12-15 · Chat "Casos y matemática financiera"
+- **Hecho:**
+  - Hito nuevo **3b · Casos y matemática financiera** en `docs/ROADMAP.md`, justo después del 3 (Mundo real · Chile), con ficha: bloques, técnicas del catálogo por bloque, definición de "listo" y una decisión abierta.
+  - Catálogo de 122 a 129 técnicas. Nuevas: variación porcentual (N1), puntos porcentuales vs % (N2), promedio ponderado por mezcla (N2), punto de equilibrio (N2), payback (N2), CAGR por múltiplo (N3), control del error al redondear (N3, rama EST). También en `docs/atlas.html`.
+  - Lo que ya cubría el pedido y no se duplicó: magnitudes (5 técnicas MAG), Fermi para market sizing, margen vs markup, regla del 72, rentabilidad anualizada (que es el CAGR desde un retorno total), cambios sucesivos.
+  - `docs/ARQUITECTURA.md`: la fase Mundo real menciona el hito 3b.
+- **Verificado:** test nuevo `tests/catalog-casos.test.ts` recalcula cada ejemplo de las 7 técnicas nuevas (incluye CAGR real 14,87% y 11,61%, y 42 como equivalente del 72 para 1,5 veces). Población Censo 2024 (18.480.432) tomada del INE.
+- **Decisiones:** market sizing por cadena queda como escenario sobre `est.problemas-de-fermi`, no como técnica aparte. Los mini casos cronometrados son un formato, no una técnica.
+- **Pendiente:** decidir el tipo de contenido del mini caso; ficha detallada y construcción después de cerrar el hito 3.
 
 ### 2026-10-20 · Chat "1a Victorias rápidas"
 - **Hecho:**
