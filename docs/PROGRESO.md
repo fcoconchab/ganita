@@ -10,6 +10,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 0.5 · Cimientos | Publicado; faltan correcciones de la prueba en iPhone y 3 días de uso | Chat "0.5 Cimientos" |
 | 1a · Victorias rápidas | Publicado (en paralelo con el 0.5, por decisión de Francisco); falta probar en iPhone y 3 días de uso | Chat "1a Victorias rápidas" |
 | Investigación | Pendiente | Chat "Investigación" |
+| 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
 
 ## Pendientes abiertos
 
@@ -39,9 +40,24 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Investigación: SM-2 actual o FSRS; puede reordenar los hitos 1c en adelante.
 - [x] Hito 1a, Victorias rápidas: construido y publicado (ver entrada del 20-10).
 - [ ] Hoy sugiere todas las técnicas no hechas, una tras otra; el riesgo "máximo 1 técnica nueva cada 2-3 días" no está forzado en la app. Evaluar con el uso.
+- [x] Hito 3b: las 4 decisiones de `docs/CASOS.md` sección 4, tomadas el 15-12 (base de casos al 1b, mezcla fija, `Caso` como tipo nuevo, sin fecha).
+- [ ] Hito 1b: incluir la base de casos (división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes).
+- [ ] Actualizar el conteo del catálogo en las instrucciones del proyecto en claude.ai (dicen 122; ahora son 132).
 - [ ] ×999 (está en la técnica del catálogo) y ×125 con impares (tres mitades sobre 5 cifras): para más adelante.
 
 ## Entradas
+
+### 2026-12-15 · Chat "Casos y matemática financiera"
+- **Hecho:**
+  - Hito nuevo **3b · Casos y matemática financiera** en `docs/ROADMAP.md`, justo después del 3 (Mundo real · Chile), con ficha: bloques, técnicas del catálogo por bloque, definición de "listo" y decisiones abiertas.
+  - Catálogo de 122 a 129 técnicas en la primera parte. Nuevas: variación porcentual (N1), puntos porcentuales vs % (N2), promedio ponderado por mezcla (N2), punto de equilibrio (N2), payback (N2), CAGR por múltiplo (N3), control del error al redondear (N3, rama EST). También en `docs/atlas.html`.
+  - Lo que ya cubría el pedido y no se duplicó: magnitudes (5 técnicas MAG), Fermi para market sizing, margen vs markup, regla del 72, rentabilidad anualizada (que es el CAGR desde un retorno total), cambios sucesivos.
+  - `docs/ARQUITECTURA.md`: la fase Mundo real menciona el hito 3b.
+  - Segunda parte, a pedido de Francisco: `docs/CASOS.md` con el inventario de la matemática de entrevistas (37 filas en 6 bloques, de sumas a valoración, cada una con su técnica: 25 ya estaban, 10 nuevas, 2 pendientes: elasticidad y VAN/TIR) y el diseño del modo entrevista (pista sin bloqueo de niveles, diagnóstico corto, fecha opcional, mezcla diaria en Hoy, mini caso con ejemplo). Catálogo a 132 con 3 técnicas más: anualizar, LTV y LTV/CAC, factores de descuento ancla.
+- **Verificado:** test nuevo `tests/catalog-casos.test.ts` recalcula cada ejemplo de las 10 técnicas nuevas y las cifras de `docs/CASOS.md` (incluye CAGR real 14,87% y 11,61%, y 42 como equivalente del 72 para 1,5 veces). Población Censo 2024 (18.480.432) tomada del INE.
+- **Decisiones:** market sizing por cadena queda como escenario sobre `est.problemas-de-fermi`, no como técnica aparte. Los mini casos cronometrados son un formato, no una técnica.
+- **Decisiones de Francisco (delegadas, 15-12):** el 3b sigue después del 3, pero su bloque base (división, % y magnitudes) se adelanta al 1b; mezcla diaria fija sin opción en Ajustes, revisada con datos de uso; el mini caso es un tipo de contenido nuevo `Caso`; sin fecha de entrevista, el modo con fecha queda diseñado y sin prioridad.
+- **Pendiente:** construir la base de casos dentro del 1b; el resto del 3b después del hito 3 (sin código de la app todavía).
 
 ### 2026-10-20 · Chat "1a Victorias rápidas"
 - **Hecho:**

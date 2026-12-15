@@ -1710,6 +1710,136 @@
    ],
    "kind": "Exacta",
    "show": false
+  },
+  {
+   "id": "fin.variacion-porcentual",
+   "branch": "FIN",
+   "level": 1,
+   "name": "Variación porcentual (Δ%)",
+   "summary": "Cambio ÷ base, siempre sobre el valor de partida.",
+   "example": "De 80 a 92 → 12 ÷ 80 = 15%\nDe 80 a 68 → −12 ÷ 80 = −15%",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.puntos-porcentuales-vs-porcentaje",
+   "branch": "FIN",
+   "level": 2,
+   "name": "Puntos porcentuales vs %",
+   "summary": "Entre dos porcentajes, la resta da puntos porcentuales (pp); el cambio relativo es otra cifra.",
+   "example": "Margen de 20% a 25% → +5 pp, pero +25% relativo (5 ÷ 20)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.promedio-ponderado-por-mezcla",
+   "branch": "FIN",
+   "level": 2,
+   "name": "Promedio ponderado por mezcla",
+   "summary": "Partir del valor bajo y sumar el peso del otro grupo por la diferencia.",
+   "example": "70% de las ventas con margen 30% y 30% con margen 10% → 10 + 0,7 × 20 = 24%",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.punto-de-equilibrio",
+   "branch": "FIN",
+   "level": 2,
+   "name": "Punto de equilibrio",
+   "summary": "Unidades = costos fijos ÷ margen de contribución unitario. En ventas: costos fijos ÷ margen de contribución %.",
+   "example": "Fijos $12 millones, precio $5.000, costo variable $3.000 → 12 millones ÷ 2.000 = 6.000 unidades = $30 millones en ventas (12 ÷ 0,4)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.payback",
+   "branch": "FIN",
+   "level": 2,
+   "name": "Payback",
+   "summary": "Años para recuperar una inversión = inversión ÷ flujo anual, sin descontar.",
+   "example": "Inversión $500 millones, flujo $80 millones al año → 500 ÷ 80 = 6,25 años (6 años y 3 meses)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.cagr-por-multiplo",
+   "branch": "FIN",
+   "level": 3,
+   "name": "CAGR por múltiplo",
+   "summary": "La regla del 72 al revés: tasa anual ≈ 72 ÷ años si duplica, 114 ÷ años si triplica, 42 ÷ años si crece 1,5 veces. Subestima sobre 10%.",
+   "example": "Ventas ×2 en 5 años → 72 ÷ 5 = 14,4% (real 14,87%)\n×3 en 10 años → 114 ÷ 10 = 11,4% (real 11,61%)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Aproximada",
+   "show": false
+  },
+  {
+   "id": "est.control-del-error",
+   "branch": "EST",
+   "level": 3,
+   "name": "Control del error al redondear",
+   "summary": "En × y ÷ los errores relativos de cada redondeo se suman (o restan): se estima el error neto y se corrige el resultado.",
+   "example": "48 × 205 ≈ 50 × 200 = 10.000; subiste 4,2% y bajaste 2,4% → sobra ≈ 1,8% → 9.820 (real 9.840)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Aproximada",
+   "show": false
+  },
+  {
+   "id": "mag.anualizar",
+   "branch": "MAG",
+   "level": 2,
+   "name": "Anualizar",
+   "summary": "Diario × 365 = × 400 − × 35. Semanal × 52 = × 50 + × 2. Mensual × 12 = × 10 + × 2.",
+   "example": "$2.500 a la semana → 125.000 + 5.000 = $130.000 al año\n$35 mil diarios → 14.000 − 1.225 = 12.775 mil = $12,8 millones al año",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.ltv-cac",
+   "branch": "FIN",
+   "level": 2,
+   "name": "LTV y LTV/CAC",
+   "summary": "Valor de un cliente = margen por período ÷ churn por período. Se compara con lo que cuesta conseguirlo (CAC).",
+   "example": "Ticket $20.000 al mes, margen 60%, churn 4% mensual → 12.000 ÷ 0,04 = $300.000; CAC $100.000 → LTV/CAC = 3",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Exacta",
+   "show": false
+  },
+  {
+   "id": "fin.factores-de-descuento-ancla",
+   "branch": "FIN",
+   "level": 3,
+   "name": "Factores de descuento ancla",
+   "summary": "Memorizar pocos (1 + r)ⁿ y dividir: 1,1⁵ ≈ 1,61 · 1,1¹⁰ ≈ 2,59 · 1,05¹⁰ ≈ 1,63 · 1,08⁹ ≈ 2.",
+   "example": "$1.000 en 5 años al 10% → 1.000 ÷ 1,61 ≈ $621 hoy (real 620,92)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Aproximada",
+   "show": false
   }
  ]
 }
