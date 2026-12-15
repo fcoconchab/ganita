@@ -113,7 +113,7 @@ export function logToCSV(log: LogEntry[]): string {
   const rows = log.map((e) => {
     const f = FACT_BY_ID[e.key];
     return [
-      localStamp(e.at), e.key, f?.tier ?? "", e.a, e.b, e.a * e.b, e.ok ? 1 : 0, Math.round(e.ms),
+      localStamp(e.at), e.key, f?.tier ?? "", e.a, e.b, String(e.answer ?? e.a * e.b).replace(".", ","), e.ok ? 1 : 0, Math.round(e.ms),
       MODE_LABEL[e.mode], e.retry ? 1 : 0, e.skip ? 1 : 0,
     ].join(";");
   });

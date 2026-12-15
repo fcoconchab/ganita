@@ -434,3 +434,28 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- enunciados generales (hito 1b) ---------- */
+/* Los enunciados largos (10.000 − 3.740) se achican según su largo en cifras (--len). */
+.problem { font-size: min(clamp(54px, 17vw, 84px), calc((min(100vw, 640px) - 48px) / (var(--len, 5) * 0.6))); white-space: nowrap; }
+.stage.bad .problem { font-size: min(46px, calc((min(100vw, 640px) - 48px) / (var(--len, 5) * 0.6))); }
+.problem .w { font-family: var(--body); font-size: .36em; font-weight: 700; color: var(--ink-2); letter-spacing: 0; align-self: center; }
+.problem .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: .72em; line-height: 1.02; align-self: center; }
+.problem .frac i { display: block; width: 100%; min-width: .9em; height: 3px; border-radius: 2px; background: var(--ink); margin: .06em 0; }
+.ask { font-size: 15px; font-weight: 700; color: var(--ink-2); margin-top: -8px; }
+.answer .unit { font-size: .6em; color: var(--ink-2); margin-left: .12em; }
+.answer .unit.word { font-family: var(--body); font-size: .3em; font-weight: 700; margin-left: .4em; letter-spacing: 0; }
+.answer.ok .unit, .answer.bad .unit { color: inherit; }
+.skip-link { font-size: 14px; font-weight: 700; color: var(--ink-3); padding: 6px 12px; border-radius: 99px; }
+.under { gap: 12px; }
+/* resta en columnas (complemento) */
+.ccols { position: relative; display: grid; row-gap: 4px; font-family: var(--display); font-size: 40px; font-variant-numeric: tabular-nums; align-items: center; }
+.ccols span { text-align: center; }
+.ccols .rule { height: 2px; background: var(--ink-2); margin: 2px 0; }
+.vsep { width: 1px; align-self: stretch; background: var(--line); }
+.nline .jump.acc { stroke: var(--accent); }
+.area.wide { max-width: 330px; }
+.area .cut { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+.lbl.big.good { fill: var(--good); font-weight: 600; }
+/* + y − son trazos finos: un poco más de tinta que × para que se lean */
+.problem .op { color: var(--ink-2); font-weight: 400; font-variation-settings: "opsz" 9; }

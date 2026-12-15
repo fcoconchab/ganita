@@ -38,6 +38,8 @@ export interface LogEntry {
   key: string; // "f:7x8", "s:x11", "l:x11:72"
   a: number; // en el orden mostrado
   b: number;
+  /** respuesta correcta, solo en habilidades y lecciones (en los hechos es a × b) */
+  answer?: number;
   ms: number;
   ok: boolean;
   mode: LogMode;
@@ -121,6 +123,7 @@ export function cleanLogEntry(x: unknown): LogEntry | null {
   if (!isNum(at) || typeof key !== "string" || !isNum(a) || !isNum(b) || !isNum(ms) || typeof ok !== "boolean") return null;
   if (!MODES.includes(mode as LogMode)) return null;
   const e: LogEntry = { at, key, a, b, ms, ok, mode: mode as LogMode };
+  if (isNum(x.answer)) e.answer = x.answer;
   if (x.retry === true) e.retry = true;
   if (x.skip === true) e.skip = true;
   return e;

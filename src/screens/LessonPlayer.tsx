@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { GENERATORS } from "../core/generators";
+import { GENERATORS, problemId } from "../core/generators";
 import { median } from "../core/mastery";
 import { rng } from "../core/session";
 import type { Lesson, LessonStep } from "../content/lessons/types";
@@ -18,7 +18,7 @@ interface Props {
 type Phase = "intro" | "drill" | "result";
 
 /** Espacios duros alrededor de ×, ÷, −, +, = y | para que una cuenta no se corte entre líneas. */
-const keepTogether = (t: string) => t.replace(/ ([×÷−+=|]) /g, "\u00a0$1\u00a0");
+const keepTogether = (t: string) => t.replace(/ ([×÷−+=|→]) /g, "\u00a0$1\u00a0");
 
 export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
   const [idx, setIdx] = useState(0);
@@ -36,7 +36,7 @@ export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
     for (let k = 0; out.length < step.count && k < 200; k++) {
       const hard = step.type === "guided" ? step.hard?.[out.length] : undefined;
       const p = gen(rand, hard === undefined ? {} : { hard });
-      const id = p.op === "²" ? `${p.a}²` : `${p.a}×${p.b}`;
+      const id = problemId(p);
       if (seen.has(id)) continue;
       seen.add(id);
       out.push({
@@ -45,6 +45,8 @@ export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
         b: p.b,
         op: p.op,
         answer: p.answer,
+        ...(p.display ? { display: p.display } : {}),
+        ...(p.comma ? { comma: true } : {}),
         steps: p.steps,
         stepsTitle: "El camino",
         scaffold: step.type === "guided"

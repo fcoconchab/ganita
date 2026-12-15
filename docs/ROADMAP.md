@@ -33,13 +33,36 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 0 | **Fase 0 en tu iPhone** | Arsenal, diagnóstico, repaso espaciado, lección ×11 | Publicado · falta validar en iPhone |
 | 0.5 | **Cimientos** | Respaldo del progreso (exportar/importar), ajustes (largo de sesión, sonido, tema), registro de tiempos, correcciones de tu prueba | Publicado · respaldo, ajustes, tiempos y pulido visual del juego; faltan tus correcciones del iPhone y 3 días de uso |
 | 1a | **Victorias rápidas** | ×5 · ×25 · ×125 · ×9 · ×99 · cuadrados terminados en 5 | Publicado · 3 lecciones; falta probarlas en iPhone y 3 días de uso (en paralelo con el cierre del 0.5) |
-| 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Pendiente |
+| 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | En construcción · entrega 1 lista (motor general + 3 métodos); entrega 2 (base de casos) pendiente · ficha abajo |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Pendiente |
-| 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados · bloques de % | Pendiente |
+| 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Pendiente |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Pendiente |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
+
+### Ficha del hito 1b · Métodos generales y base de casos
+
+**Qué:** 8 lecciones de 6 pasos, en el orden en que Hoy las sugiere.
+
+| # | Lección | Truco (paso 1) | Regla completa (paso 3) | Animación del "por qué" | Entrega |
+|---|---|---|---|---|---|
+| 1 | Compensación | 543 + 386 = 543 + 400 − 14 = 929 | Restas: 783 − 309 = 483 − 9 = 474 · 783 − 297 = 483 + 3 = 486 | Recta numérica: salta 400 y vuelve 14 | 1 ✓ |
+| 2 | Complemento | 1.000 − 384 = 616 (todos de 9, el último de 10) | Termina en 0 (1.000 − 470 = 530) y el vuelto de $10.000 | Columnas 9 · 9 · 10 sin pedir prestado | 1 ✓ |
+| 3 | Distributiva de izquierda a derecha | 86 × 7 = 560 + 42 = 602 | 2 × 2: 64 × 42 = 2.560 + 128 = 2.688 | Rectángulo partido en franjas, a escala | 1 ✓ |
+| 4 | División corta y por factores | 1.794 ÷ 6 = 299, arrastrando el resto | 784 ÷ 56 = 784 ÷ 7 ÷ 8 = 14 | Reparto cifra por cifra | 2 |
+| 5 | Fracción ↔ % | 1/8 = 12,5% | 3/8, 5/8, 7/25 = 28%; tercios y séptimos a un decimal | Barra de 100 partida en octavos | 2 |
+| 6 | Bloques de 10%, 5% y 1% | 15% de 84 = 8,4 + 4,2 = 12,6 | 34% de 150 = 45 + 6 = 51 | Barra de 84 que suelta sus bloques | 2 |
+| 7 | Variación % | De 80 a 92 = 12 ÷ 80 = 15% | Bajadas y la trampa de la base: de 92 a 80 baja 13%, no 15% | Dos barras, el cambio medido contra la de partida | 2 |
+| 8 | Ceros y magnitudes | 3,2 millones × 4.500 = 14.400 millones | 18.000 millones ÷ 3,6 millones = 5.000; billion = mil millones | Escalera mil → millón → mil millones → billón | 2 |
+
+**Por qué:** son los métodos que sirven para cualquier cuenta (no solo casos especiales como el 1a) y la base de toda entrevista de casos, adelantada desde el 3b (decisión del 15-12).
+
+**Motor (entrega 1):** un problema ya no es solo a × b. Tiene operación (+, −, ×, ÷, ²), respuesta con decimales y, si hace falta, un enunciado propio (`display`: "15% de 84", fracción apilada, "¿cuántos millones?") con unidad. La tecla de coma aparece en todas las preguntas de una técnica con decimales, para no delatar cuáles los llevan; ahí "No sé" pasa sobre el teclado. Los enunciados largos (10.000 − 3.740) se achican solos. El progreso guardado sigue en `ganita:v2`: el registro suma un campo opcional `answer` y la planilla lo usa.
+
+**Listo cuando:** cada lección con 6 pasos, generador con test sobre todo su rango, cada cuenta de los textos y visuales recalculada por código, jugada de punta a punta en 390 × 844 en oscuro y claro, y Francisco la usa 3 días sin bloqueos.
+
+**Fuera del 1b:** compensación en multiplicación (37 × 89), anualizar, per cápita y puntos base (siguen en el 3b).
 
 ### Ficha del hito 3b · Casos y matemática financiera
 

@@ -1,28 +1,8 @@
 // Visuales animados de las lecciones. Cada lección referencia uno por nombre.
 // Todas las cuentas que aparecen acá están verificadas en tests/lessons.test.ts.
 import { type CSSProperties, type ReactElement, useEffect, useState } from "react";
-
-function useReplay(delay = 350) {
-  const [go, setGo] = useState(false);
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    setGo(false);
-    const t = setTimeout(() => setGo(true), delay);
-    return () => clearTimeout(t);
-  }, [n, delay]);
-  return { go, replay: () => setN((x) => x + 1), n };
-}
-
-const Replay = ({ onClick }: { onClick: () => void }) => <button className="replay" onClick={onClick}>Repetir</button>;
-
-/** Aparece desde abajo con retraso `d` (segundos). */
-const rise = (go: boolean, d: number): CSSProperties => ({
-  opacity: go ? 1 : 0, transform: go ? "none" : "translateY(8px)", transition: `opacity .45s ${d}s, transform .45s var(--ease) ${d}s`,
-});
-const fade = (go: boolean, d: number): CSSProperties => ({ opacity: go ? 1 : 0, transition: `opacity .4s ${d}s` });
-
-const ACC: CSSProperties = { color: "var(--accent)" };
-const GOOD: CSSProperties = { color: "var(--good)" };
+import { ACC, GOOD, Replay, fade, rise, useReplay } from "./kit";
+import { METODOS_VISUALS } from "./visualsMetodos";
 
 // ---------------------------------------------------------------- ×11
 
@@ -317,5 +297,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   "sq5-hook": Sq5Hook,
   "sq5-area": Sq5Area,
   "sq5-rule": Sq5Rule,
+  ...METODOS_VISUALS,
 };
 

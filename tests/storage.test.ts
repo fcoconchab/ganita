@@ -97,6 +97,13 @@ describe("registro de tiempos", () => {
     const p = migrate({ version: 2, log: [e(1), { at: "x" }, { ...e(2), mode: "otro" }, { ...e(3), retry: true }] }, T0);
     expect(p.log).toEqual([e(1), { ...e(3), retry: true }]);
   });
+  it("conserva la respuesta de las habilidades (formato v2, sin migración)", () => {
+    const s: LogEntry = { at: T0, key: "s:comp", a: 543, b: 386, answer: 929, ms: 2000, ok: true, mode: "review" };
+    const d: LogEntry = { ...s, key: "l:pct:15%84", a: 15, b: 84, answer: 12.6 };
+    const p = migrate({ version: 2, log: [s, d, { ...s, answer: "929" }] }, T0);
+    expect(p.version).toBe(2);
+    expect(p.log).toEqual([s, d, { at: T0, key: "s:comp", a: 543, b: 386, ms: 2000, ok: true, mode: "review" }]);
+  });
 });
 
 describe("deshacer importación", () => {

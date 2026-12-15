@@ -65,6 +65,7 @@ export default function App() {
       const at = Date.now();
       const log = appendLog(p.log, {
         at, key: r.key, a: r.a, b: r.b, ms: r.ms, ok: r.ok, mode: r.mode,
+        ...(r.key.startsWith("f:") ? {} : { answer: r.answer }),
         ...(r.retry ? { retry: true } : {}), ...(r.skipped ? { skip: true } : {}),
       });
       if (!r.key.startsWith("f:")) return { ...p, log };

@@ -9,6 +9,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 0 · Fase 0 en tu iPhone | Publicado, falta validar en iPhone | Francisco |
 | 0.5 · Cimientos | Publicado; faltan correcciones de la prueba en iPhone y 3 días de uso | Chat "0.5 Cimientos" |
 | 1a · Victorias rápidas | Publicado (en paralelo con el 0.5, por decisión de Francisco); falta probar en iPhone y 3 días de uso | Chat "1a Victorias rápidas" |
+| 1b · Métodos generales y base de casos | Entrega 1 publicada en PR (motor general + compensación, complemento, distributiva); entrega 2 en construcción | Thread "Construir hito 1b con base de casos" |
 | Investigación | Pendiente | Chat "Investigación" |
 | 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
 
@@ -30,6 +31,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: 5 s (×5 y ×9), 4 s (cuadrados). Si el jefe sale muy fácil o muy difícil, ajustar.
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 1b (Francisco, en el iPhone real)**
+- [ ] Hacer compensación, complemento y distributiva; pasar correcciones con capturas.
+- [ ] Revisar que + y − se lean bien en el enunciado (se engrosaron) y que los enunciados largos (10.000 − 3.740) quepan.
+- [ ] Calibrar metas: 5 s (compensación, complemento), 8 s (distributiva); jefe con 6 s, 6 s y 10 s.
+- [ ] Entrega 2: división, fracción ↔ %, bloques de %, variación %, magnitudes.
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -41,11 +49,23 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [x] Hito 1a, Victorias rápidas: construido y publicado (ver entrada del 20-10).
 - [ ] Hoy sugiere todas las técnicas no hechas, una tras otra; el riesgo "máximo 1 técnica nueva cada 2-3 días" no está forzado en la app. Evaluar con el uso.
 - [x] Hito 3b: las 4 decisiones de `docs/CASOS.md` sección 4, tomadas el 15-12 (base de casos al 1b, mezcla fija, `Caso` como tipo nuevo, sin fecha).
-- [ ] Hito 1b: incluir la base de casos (división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes).
+- [ ] Hito 1b: incluir la base de casos (división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes). Entrega 2 del 1b.
+- [ ] Compensación en multiplicación (37 × 89 = 3.330 − 37): quedó fuera del 1b.
 - [ ] Actualizar el conteo del catálogo en las instrucciones del proyecto en claude.ai (dicen 122; ahora son 132).
 - [ ] ×999 (está en la técnica del catálogo) y ×125 con impares (tres mitades sobre 5 cifras): para más adelante.
 
 ## Entradas
+
+### 2026-12-15 · Thread "Construir hito 1b con base de casos" (entrega 1)
+- **Hecho:**
+  - Ficha del 1b en `docs/ROADMAP.md`: 8 lecciones en 2 entregas. Bloques de % pasa del 1c al 1b.
+  - Motor general: los problemas pueden ser +, −, ×, ÷ o ², con respuesta decimal y enunciado propio (`display`: palabras, fracción apilada, unidad). Tecla de coma por técnica, y "No sé" sobre el teclado cuando la coma ocupa su lugar. Los enunciados largos se achican según su largo. `fmt` escribe decimales con coma. El registro guarda `answer` en habilidades y lecciones (opcional, sin cambiar a v3) y la planilla lo usa. + y − del enunciado se engrosaron (en Fraunces eran un trazo casi invisible).
+  - Tres lecciones nuevas con los 6 pasos: **Compensación** (543 + 386 = 543 + 400 − 14; restas sobre y bajo la centena), **Complemento** (1.000 − 384: todos de 9, el último de 10; ceros finales y vuelto de $10.000) y **De izquierda a derecha** (86 × 7 = 560 + 42; 64 × 42 = 2.560 + 128).
+  - Visuales: recta numérica con corte y tramo ampliado (543 → 943 → 929), restas en columnas que aparecen por turno (9 9 10 y 999 + 1), rectángulos partidos a escala (86 × 7 y 64 × 42, con la franja delgada de 64 × 2).
+  - Aprender: "Próximamente" muestra las 5 lecciones de la entrega 2.
+- **Verificado:** 104 tests (14 nuevos). Evaluador de cuentas con precedencia y números chilenos (`tests/expr.ts`) que revisa cada igualdad de los textos; caminos de compensación para todo b de 81 a 819 a menos de 19 de una centena; complemento para todo n de 1 a 9.999 (las cifras del camino forman la respuesta); distributiva para todo el rango. Registro con `answer` pasa la migración; planilla con coma decimal. Build sin errores. Las 3 lecciones jugadas de punta a punta en 390 × 844 (compensación y distributiva en oscuro, complemento en claro) con un error a propósito en la práctica: jefe 10/10, cero errores de consola.
+- **Decisiones:** compensación solo en suma y resta (la de multiplicación queda pendiente); distributiva parte el segundo factor y en 2 × 2 usa unidades 1 a 3; complemento con 1.000 y 10.000 (vuelto). Se construyó con 0.5 y 1a abiertos, por decisión de Francisco ("vamos avanzando").
+- **Pendiente:** entrega 2 (base de casos) y probar en iPhone; ver "Para cerrar el hito 1b".
 
 ### 2026-12-15 · Chat "Casos y matemática financiera"
 - **Hecho:**

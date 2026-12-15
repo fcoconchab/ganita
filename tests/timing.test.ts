@@ -80,4 +80,13 @@ describe("planilla", () => {
     expect(lines[2]).toBe("2026-10-20 15:41:03;f:7x8;A1;7;8;56;0;2000;diagnostico;1;0");
     expect(lines[3]).toBe("2026-10-20 15:41:03;s:x11;;72;11;792;1;3500;sesion;0;0");
   });
+  it("habilidades del 1b: la respuesta guardada manda (sumas, restas, decimales con coma)", () => {
+    const csv = logToCSV([
+      e("s:comp", 2100, true, { a: 543, b: 386, answer: 929 }),
+      e("l:pct:15%84", 4000, true, { a: 15, b: 84, answer: 12.6 }),
+    ]);
+    const lines = csv.slice(1).trim().split("\r\n");
+    expect(lines[1]).toBe("2026-10-20 15:41:03;s:comp;;543;386;929;1;2100;sesion;0;0");
+    expect(lines[2]).toBe("2026-10-20 15:41:03;l:pct:15%84;;15;84;12,6;1;4000;sesion;0;0");
+  });
 });

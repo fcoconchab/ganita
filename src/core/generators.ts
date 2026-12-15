@@ -5,18 +5,44 @@ import { fmt } from "./facts";
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
 export type HintPart = string | { hl: string };
 
+/**
+ * Operación del problema. "²" se muestra a²; las demás, a op b.
+ * Un problema con `display` se muestra con ese enunciado (porcentajes, fracciones, magnitudes).
+ */
+export type Op = "×" | "²" | "+" | "−" | "÷";
+
+/** Pieza del enunciado: número (string), operador, palabra o fracción apilada. */
+export type PromptPart = string | { op: string } | { w: string } | { frac: [string, string] };
+
+export interface Display {
+  parts: PromptPart[];
+  /** pregunta corta bajo el enunciado: "¿Cuántos millones?" */
+  ask?: string;
+  /** unidad que acompaña la respuesta: "%", "millones" */
+  unit?: string;
+}
+
 export interface Problem {
   a: number;
-  /** segundo factor; en un cuadrado es igual a `a` */
+  /** segundo número; en un cuadrado es igual a `a` */
   b: number;
-  /** "×" se muestra a × b; "²" se muestra a² */
-  op: "×" | "²";
+  op: Op;
+  /** puede tener decimales (12,5); se escribe con coma */
   answer: number;
+  /** muestra la tecla de coma (todas las preguntas de la técnica, para no delatar cuáles llevan decimales) */
+  comma?: boolean;
+  display?: Display;
   /** Cómo se resuelve con la técnica, paso a paso. El último es "= resultado". */
   steps: string[];
   /** Ayuda visible antes de responder en la práctica guiada. */
   hint: HintPart[];
 }
+
+/** Lo que hay que teclear: sin puntos de miles, con coma decimal. 12.5 → "12,5". */
+export const answerText = (n: number) => String(n).replace(".", ",");
+
+/** Id estable de un problema (para no repetirlo y para el registro). ×: "72×11", como antes. */
+export const problemId = (p: Pick<Problem, "a" | "b" | "op">) => (p.op === "²" ? `${p.a}²` : `${p.a}${p.op}${p.b}`);
 
 /**
  * `hard` elige el caso: false = el del truco, true = el de la regla completa.
@@ -145,7 +171,113 @@ export const sq5: Generator = (rand, opts = {}) => {
   return { a: n, b: n, op: "²", answer: n * n, steps: sq5Steps(n), hint: [{ hl: `${a} × ${a + 1}` }, "·", "pega 25"] };
 };
 
+// ---------------------------------------------------------------- compensación (suma y resta)
+
+/** El número redondo más cercano (centena) y cuánto le falta o sobra: 386 → 400 − 14 · 309 → 300 + 9. */
+export function roundOf(b: number): { r: number; d: number } {
+  const r = Math.round(b / 100) * 100;
+  return { r, d: b - r };
+}
+
+/** 543 + 386 → 386 = 400 − 14 · 543 + 400 = 943 · 943 − 14 · = 929. Igual para restar. */
+export function compSteps(a: number, op: "+" | "−", b: number): string[] {
+  const { r, d } = roundOf(b);
+  const split = d < 0 ? `${fmt(b)} = ${fmt(r)} − ${-d}` : `${fmt(b)} = ${fmt(r)} + ${d}`;
+  const first = op === "+" ? a + r : a - r;
+  // sumar b = sumar r y ajustar d · restar b = restar r y ajustar −d
+  const adj = op === "+" ? d : -d;
+  const fix = adj < 0 ? `${fmt(first)} − ${-adj}` : `${fmt(first)} + ${adj}`;
+  const ans = op === "+" ? a + b : a - b;
+  return [split, `${fmt(a)} ${op} ${fmt(r)} = ${fmt(first)}`, fix, `= ${fmt(ans)}`];
+}
+
+/** hard = false: suma con un número que queda bajo una centena (386) · hard = true: resta, bajo o sobre (297, 309). */
+export const comp: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  if (!hard) {
+    const r = 100 * int(rand, 2, 8);
+    const d = draw(() => int(rand, 2, 19), (k) => k % 10 !== 0);
+    const b = r - d;
+    const a = draw(() => int(rand, 121, 899), (k) => k % 10 !== 0 && (k % 10) + (b % 10) >= 10);
+    const { r: rr, d: dd } = roundOf(b);
+    return { a, b, op: "+", answer: a + b, steps: compSteps(a, "+", b), hint: [{ hl: `${fmt(b)} = ${fmt(rr)} − ${-dd}` }] };
+  }
+  const r = 100 * int(rand, 1, 6);
+  const over = rand() < 0.5;
+  const d = over ? int(rand, 1, 9) : draw(() => int(rand, 2, 19), (k) => k % 10 !== 0);
+  const b = over ? r + d : r - d;
+  const a = draw(() => int(rand, r + 120, 989), (k) => k % 10 !== 0 && k - b >= 100);
+  const { r: rr, d: dd } = roundOf(b);
+  const split = dd < 0 ? `${fmt(b)} = ${fmt(rr)} − ${-dd}` : `${fmt(b)} = ${fmt(rr)} + ${dd}`;
+  return { a, b, op: "−", answer: a - b, steps: compSteps(a, "−", b), hint: [{ hl: split }] };
+};
+
+// ---------------------------------------------------------------- complemento (todos de 9, el último de 10)
+
+/** Cifras de n con el ancho de la potencia: 1.000 − 84 → [0, 8, 4]. */
+const digitsOf = (n: number, width: number) => String(n).padStart(width, "0").split("").map(Number);
+
+/** 1.000 − 384 → 9 − 3 = 6 · 9 − 8 = 1 · 10 − 4 = 6 · = 616. Los ceros finales quedan como ceros. */
+export function complementSteps(power: number, n: number): string[] {
+  const ds = digitsOf(n, String(power).length - 1);
+  let last = ds.length - 1;
+  while (last > 0 && ds[last] === 0) last--;
+  const out = ds.slice(0, last + 1).map((d, i) => (i < last ? `9 − ${d} = ${9 - d}` : `10 − ${d} = ${10 - d}`));
+  const zeros = ds.length - 1 - last;
+  if (zeros > 0) out.push(zeros === 1 ? "el 0 final queda" : `los ${zeros} ceros finales quedan`);
+  out.push(`= ${fmt(power - n)}`);
+  return out;
+}
+
+/** hard = false: 1.000 − 3 cifras sin cero final · hard = true: termina en 0, o el vuelto de 10.000. */
+export const complement: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  let power = 1000, n: number;
+  if (!hard) n = draw(() => int(rand, 101, 899), (k) => k % 10 !== 0);
+  else if (rand() < 0.4) n = draw(() => 10 * int(rand, 11, 89), (k) => k % 100 !== 0);
+  else { power = 10000; n = draw(() => int(rand, 1001, 8999), (k) => k % 100 !== 0); }
+  const ds = digitsOf(n, String(power).length - 1);
+  let last = ds.length - 1;
+  while (last > 0 && ds[last] === 0) last--;
+  const hint: HintPart[] = [];
+  ds.slice(0, last + 1).forEach((d, i) => {
+    if (i) hint.push("·");
+    hint.push(i < last ? `9 − ${d}` : { hl: `10 − ${d}` });
+  });
+  return { a: power, b: n, op: "−", answer: power - n, steps: complementSteps(power, n), hint };
+};
+
+// ---------------------------------------------------------------- distributiva de izquierda a derecha
+
+/** 86 × 7 → 80 × 7 = 560 · 6 × 7 = 42 · 560 + 42 · = 602 · 64 × 42 → 64 × 40 = 2.560 · 64 × 2 = 128 · … */
+export function distSteps(a: number, b: number): string[] {
+  if (b < 10) {
+    const t = a - (a % 10), u = a % 10;
+    return [`${t} × ${b} = ${fmt(t * b)}`, `${u} × ${b} = ${u * b}`, `${fmt(t * b)} + ${u * b}`, `= ${fmt(a * b)}`];
+  }
+  const t = b - (b % 10), u = b % 10;
+  return [`${a} × ${t} = ${fmt(a * t)}`, `${a} × ${u} = ${a * u}`, `${fmt(a * t)} + ${a * u}`, `= ${fmt(a * b)}`];
+}
+
+/** hard = false: 2 cifras × 1 cifra (86 × 7) · hard = true: 2 × 2, partiendo el segundo (64 × 42). */
+export const dist: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  if (!hard) {
+    const a = draw(() => int(rand, 13, 98), (k) => k % 10 !== 0);
+    const b = int(rand, 3, 9);
+    const t = a - (a % 10);
+    return { a, b, op: "×", answer: a * b, steps: distSteps(a, b), hint: [{ hl: `${t} × ${b}` }, "+", `${a % 10} × ${b}`] };
+  }
+  const a = draw(() => int(rand, 13, 89), (k) => k % 10 !== 0 && k % 11 !== 0);
+  const b = 10 * int(rand, 2, 5) + int(rand, 1, 3);
+  const t = b - (b % 10);
+  return { a, b, op: "×", answer: a * b, steps: distSteps(a, b), hint: [{ hl: `${a} × ${t}` }, "+", `${a} × ${b % 10}`] };
+};
+
 export const GENERATORS: Record<string, Generator> = {
+  "sum.compensacion": comp,
+  "sum.complemento-todos-de-9-el-ultimo-de-10": complement,
+  "mul.distributiva-de-izquierda-a-derecha": dist,
   "mul.x11-y-x101": x11,
   "mul.x5-x25-x125": x5,
   "mul.x9-x99-x999": x9,

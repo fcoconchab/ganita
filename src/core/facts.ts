@@ -45,7 +45,12 @@ export const FACT_BY_ID: Record<string, Fact> = Object.fromEntries(FACTS.map((f)
 export const factsOfTier = (tier: TierId) => FACTS.filter((f) => f.tier === tier);
 
 /** Formato chileno: miles con punto. */
-export const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+/** Miles con punto y decimales con coma: 1234,5 → "1.234,5". */
+export const fmt = (n: number) => {
+  const [int, dec] = String(n).split(".");
+  const head = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return dec ? `${head},${dec}` : head;
+};
 
 export interface Strategy {
   name: string;

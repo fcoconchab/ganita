@@ -7,6 +7,8 @@ interface Props {
   onDigit: (d: string) => void;
   onDelete: () => void;
   onSkip?: () => void;
+  /** tecla de coma en la esquina izquierda (entonces "No sé" va sobre el teclado) */
+  comma?: boolean;
   disabled?: boolean;
 }
 
@@ -37,22 +39,25 @@ function Key({ label, className = "key", onPress, children, disabled }: { label:
 }
 
 /** Teclado numérico propio. También acepta el teclado físico (para practicar en el computador). */
-export function Keypad({ onDigit, onDelete, onSkip, disabled }: Props) {
+export function Keypad({ onDigit, onDelete, onSkip, comma, disabled }: Props) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (disabled) return;
       if (/^[0-9]$/.test(e.key)) onDigit(e.key);
+      else if (comma && (e.key === "," || e.key === ".")) onDigit(",");
       else if (e.key === "Backspace") onDelete();
       else if (e.key === "?" && onSkip) onSkip();
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [onDigit, onDelete, onSkip, disabled]);
+  }, [onDigit, onDelete, onSkip, comma, disabled]);
 
   return (
     <div className="keypad" aria-label="Teclado numérico">
       {KEYS.map((k) => <Key key={k} label={k} onPress={() => onDigit(k)} disabled={disabled}>{k}</Key>)}
-      {onSkip ? <Key label="No sé" className="key fn" onPress={onSkip} disabled={disabled}>No sé</Key> : <span />}
+      {comma
+        ? <Key label="Coma" onPress={() => onDigit(",")} disabled={disabled}>,</Key>
+        : onSkip ? <Key label="No sé" className="key fn" onPress={onSkip} disabled={disabled}>No sé</Key> : <span />}
       <Key label="0" onPress={() => onDigit("0")} disabled={disabled}>0</Key>
       <Key label="Borrar" className="key fn" onPress={onDelete} disabled={disabled}><IconDelete /></Key>
     </div>

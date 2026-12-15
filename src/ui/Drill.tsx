@@ -1,5 +1,6 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "../core/facts";
+import { answerText, type Display, type Op, type PromptPart } from "../core/generators";
 import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
 import { IconClose } from "./icons";
@@ -11,8 +12,12 @@ export interface DrillQuestion {
   a: number;
   b: number;
   answer: number;
-  /** "²" muestra a² en vez de a × b */
-  op?: "×" | "²";
+  /** "²" muestra a² en vez de a × b; las demás, a op b */
+  op?: Op;
+  /** enunciado propio (porcentajes, fracciones, magnitudes) en vez de a op b */
+  display?: Display;
+  /** muestra la tecla de coma */
+  comma?: boolean;
   isNew?: boolean;
   /** pasos de la técnica, se muestran al fallar */
   steps?: string[];
@@ -58,6 +63,41 @@ const COMBO_STEP = 5; // cada 5 seguidas hay una pequeña celebración
 
 const sec = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
 
+/** Lo que se va escribiendo, con miles con punto en la parte entera: 12345,6 → 12.345,6. */
+const typedText = (s: string) => {
+  const [int, dec] = s.split(",");
+  const head = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return dec === undefined ? head : `${head},${dec}`;
+};
+
+function Part({ p }: { p: PromptPart }) {
+  if (typeof p === "string") return <span>{p}</span>;
+  if ("op" in p) return <span className="op">{p.op}</span>;
+  if ("w" in p) return <span className="w">{p.w}</span>;
+  return <span className="frac"><span>{p.frac[0]}</span><i /><span>{p.frac[1]}</span></span>;
+}
+
+type PromptQ = Pick<DrillQuestion, "a" | "b" | "op" | "display">;
+
+const partsOf = (q: PromptQ): PromptPart[] =>
+  q.display?.parts ?? (q.op === "²" ? [fmt(q.a)] : [fmt(q.a), { op: q.op ?? "×" }, fmt(q.b)]);
+
+/** Ancho aproximado del enunciado, en cifras: sirve para achicar los largos (10.000 − 3.740). */
+export const promptLen = (q: PromptQ) =>
+  partsOf(q).reduce<number>((n, p) =>
+    n + (typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : Math.max(p.frac[0].length, p.frac[1].length)),
+  q.op === "²" ? 0.6 : 0);
+
+/** El enunciado: a × b, a², a + b… o el `display` de la técnica. */
+export function Prompt({ q }: { q: PromptQ }) {
+  return (
+    <>
+      {partsOf(q).map((p, k) => <Part key={k} p={p} />)}
+      {q.op === "²" && !q.display && <sup className="pow">2</sup>}
+    </>
+  );
+}
+
 /** Fila de cuentas: una por pregunta, se colorean al responder. */
 export function Beads({ marks, current }: { marks: (Mark | null)[]; current?: number }) {
   return (
@@ -88,7 +128,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const setSt = (st: "ask" | "ok" | "bad") => { statusRef.current = st; setStatus(st); };
 
   const q = queue[i];
-  const target = q ? String(q.answer) : "";
+  const target = q ? answerText(q.answer) : "";
   const quiet = mode === "diagnostic" || mode === "boss"; // sin reintentos ni pasos
 
   useEffect(() => {
@@ -149,11 +189,15 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const onDigit = useCallback((d: string) => {
     const st = statusRef.current;
     if (st !== "ask") { if (st === "bad" && !quiet) next(); return; }
-    const v = (inputRef.current + d).slice(0, 7);
+    if (d === ",") {
+      if (!q?.comma || inputRef.current.includes(",")) return;
+      if (inputRef.current === "") d = "0,"; // ",5" se escribe 0,5
+    }
+    const v = (inputRef.current + d).slice(0, 9);
     inputRef.current = v;
     setInput(v);
     if (v.length >= target.length) settle(v === target, false);
-  }, [target, settle, next, quiet]);
+  }, [target, settle, next, quiet, q]);
 
   const onDelete = useCallback(() => {
     if (statusRef.current !== "ask") return;
@@ -163,9 +207,10 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const onSkip = useCallback(() => { if (statusRef.current === "ask") settle(false, true); }, [settle]);
 
   if (!q) return null;
-  const typed = input.replace(/\B(?=(\d{3})+(?!\d))/g, "."); // miles con punto mientras escribes
+  const typed = typedText(input); // miles con punto mientras escribes
   const shown = status === "bad" ? typed || "?" : typed;
   const showSteps = status === "bad" && q.steps && !quiet;
+  const unit = q.display?.unit;
   const fast = status === "ok" && lastMs <= fastMs;
   const answerClass = status === "ok" ? (fast ? "ok fast" : "ok") : status === "bad" ? "bad" : "";
 
@@ -188,19 +233,20 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </div>
 
         {q.scaffold && status === "ask" && <div className="scaffold">{q.scaffold}</div>}
-        <div key={`p${i}`} className="problem num enter" aria-live="polite">
-          {q.op === "²"
-            ? <><span>{fmt(q.a)}</span><sup className="pow">2</sup></>
-            : <><span>{fmt(q.a)}</span><span className="op">×</span><span>{fmt(q.b)}</span></>}
+        <div key={`p${i}`} className="problem num enter" aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
+          <Prompt q={q} />
         </div>
+        {q.display?.ask && <div className="ask">{q.display.ask}</div>}
         <div className={`answer num ${answerClass}`}>
           {status === "ok" ? fmt(q.answer) : shown}
           {status === "ask" && <span className="caret" />}
+          {unit && <span className={`unit${unit.length > 2 ? " word" : ""}`}>{unit}</span>}
           {fast && <span key={`g${i}`} className="glow" aria-hidden="true" />}
         </div>
         <div className="under">
           {status === "ok" && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
           {mode === "boss" && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
+          {q.comma && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>No sé</button>}
         </div>
 
         {status === "bad" && (
@@ -209,14 +255,14 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             <div className="steps">
               {showSteps
                 ? q.steps!.map((s, k) => <div key={k} style={{ animationDelay: `${120 + k * 160}ms` }}>{s}</div>)
-                : <div>= {fmt(q.answer)}</div>}
+                : <div>= {fmt(q.answer)}{unit && ` ${unit}`}</div>}
             </div>
             {!quiet && <span className="hint">Toca para seguir. Vuelve en un rato.</span>}
           </div>
         )}
       </div>
 
-      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={onSkip} />
+      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma ? undefined : onSkip} comma={!!q.comma} />
     </div>
   );
 }
