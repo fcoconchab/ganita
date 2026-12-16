@@ -35,7 +35,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 1a | **Victorias rápidas** | ×5 · ×25 · ×125 · ×9 · ×99 · cuadrados terminados en 5 | Publicado · 3 lecciones; falta probarlas en iPhone y 3 días de uso (en paralelo con el cierre del 0.5) |
 | 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Construido · 8 lecciones (motor general, 3 métodos y la base de casos); falta probar en iPhone y 3 días de uso · ficha abajo |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Construido · 2 lecciones, potencias P3 y P5 en el Arsenal, pestaña Shows y modo público; falta tu show en vivo y 3 días de uso · ficha abajo |
-| 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones; falta tu aprobación de la ficha, probar en iPhone y 3 días de uso · ficha abajo |
+| 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones, ficha aprobada; falta probar en iPhone y 3 días de uso · ficha abajo |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Pendiente |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
@@ -43,7 +43,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 
 ### Ficha del hito 1c · Védico I
 
-Propuesta del 16-12-2026, esperando la aprobación de Francisco.
+Aprobada por Francisco el 16-12-2026, tal como está (solo base 100).
 
 **Qué:** dos lecciones de 6 pasos del camino Védico, para multiplicar de 2 cifras por 2 cifras sin la distributiva cuando los números están cerca de algo redondo.
 
