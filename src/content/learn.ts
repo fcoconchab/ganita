@@ -1,6 +1,6 @@
 // Cómo se ordena Aprender (hito D): tramos de la ruta, metas, árboles "¿Qué técnica uso?"
 // y la comparación de rutas de cada lección. Todo son datos: cada ejemplo se verifica en tests/learn.test.ts.
-import { fmt } from "../core/facts";
+import { fmt, type TierId } from "../core/facts";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
@@ -276,3 +276,19 @@ export function longRouteOf(id: string, a: number, b: number): Route | null {
   const s = distSteps(a, b);
   return { title: LONG, steps: s.slice(0, -1) };
 }
+
+// ---------------------------------------------------------------- Mapa del catálogo
+
+/** Ícono de cada rama en el mapa de Aprender. */
+export const BRANCH_ICON: Record<string, string> = {
+  FUN: "7×8", MEM: "000", MAG: "10⁶", SUM: "±", MUL: "×", POT: "x²", DIV: "÷", RAI: "√",
+  LOG: "log", CAL: "31", EST: "≈", VER: "✓", FIN: "%", CHI: "UF", PRU: "A·B",
+};
+
+/** Técnicas del catálogo que se entrenan como hechos en el Arsenal (nivel que las cubre). */
+export const ARSENAL_OF: Record<string, TierId> = {
+  "fun.tablas-del-1-al-9": "A1",
+  "fun.tablas-del-11-al-19": "A2",
+  "fun.cuadrados-del-1-al-32": "A4",
+  "fun.cubos-del-1-al-10-y-sus-terminaciones": "P3",
+};

@@ -75,6 +75,22 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 ## Entradas
 
+### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · Mapa del catálogo en Aprender y barra de pestañas
+
+**Hecho**
+- Francisco: el atlas se veía muy chico en el celular y prefería el formato de Aprender. Eligió con tarjeta "Catálogo dentro de Aprender".
+- Aprender suma la vista **Mapa** (Ruta · Herramientas · Mapa): resumen (132 técnicas, aprendidas / con lección / para leer), búsqueda sin tildes, filtro N1 a N5, 15 ramas plegables en el orden del catálogo y, dentro, por nivel. Técnica con lección: anillo de la escalera y abre su ficha. Tablas, 11-19, cuadrados y cubos: anillo del Arsenal y botón para practicar. El resto: ficha de referencia (resumen, ejemplo grande, escuelas, nota).
+- `src/core/catalog.ts` (lógica pura) y `tests/catalog-map.test.ts` (8 tests). `BRANCH_ICON` y `ARSENAL_OF` en `src/content/learn.ts`.
+- 55 textos de `techniques.json` pasan a punto de miles (2688 → 2.688), salvo años y fechas; un test lo vigila.
+- Se retira `public/atlas.html`; la tarjeta del final de la Ruta abre el Mapa. `docs/atlas.html` queda como referencia de escritorio.
+- Barra de pestañas más compacta (4 px arriba, área segura − 12 px abajo) y, instalada, `.app` con `height: 100lvh` por el bug de iOS 26 que deja una franja vacía abajo.
+
+**Verificado**
+- 197 tests y build sin errores. Capturas 390 × 844 oscuro y claro en `/mnt/project-files/mapa/`.
+
+**Pendiente**
+- Confirmar en el iPhone la altura de la barra (el área segura real solo se ve instalada).
+
 ### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · arreglo: la app instalada no se actualizaba
 
 **Hecho**

@@ -9,6 +9,7 @@ import { skillKey } from "../core/daily";
 import type { Progress } from "../core/storage";
 import { IconChevron } from "../ui/icons";
 import { Ring, STEP_COLOR } from "../ui/Ring";
+import { CatalogMap } from "./CatalogMap";
 
 interface Props {
   progress: Progress;
@@ -19,7 +20,7 @@ interface Props {
   onShows: () => void;
 }
 
-type Lens = "ruta" | "herramientas";
+type Lens = "ruta" | "herramientas" | "mapa";
 
 /** Estado corto bajo el nombre: "Fijada · repaso en 3 días". */
 export function stageLine(p: Progress, l: Lesson, s: LadderState, now: number) {
@@ -63,6 +64,7 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
       <div className="lens" role="tablist">
         <button role="tab" aria-selected={lens === "ruta"} onClick={() => setLens("ruta")}>Ruta</button>
         <button role="tab" aria-selected={lens === "herramientas"} onClick={() => setLens("herramientas")}>Herramientas</button>
+        <button role="tab" aria-selected={lens === "mapa"} onClick={() => setLens("mapa")}>Mapa</button>
       </div>
 
       {lens === "ruta" ? (
@@ -171,15 +173,17 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
             );
           })()}
 
-          <a className="card" href="./atlas.html" target="_blank" rel="noopener" style={{ textDecoration: "none", color: "inherit" }}>
+          <button className="card map-link" onClick={(e) => { setLens("mapa"); e.currentTarget.closest(".screen")?.scrollTo({ top: 0 }); }}>
             <span className="eyebrow">El mapa completo</span>
             <div className="row between">
-              <h3 style={{ fontSize: 20 }}>Atlas: {catalog.techniques.length} técnicas</h3>
+              <h3 style={{ fontSize: 20 }}>{catalog.techniques.length} técnicas, rama por rama</h3>
               <IconChevron />
             </div>
-            <p className="small muted">{catalog.branches.length} ramas, 5 niveles. Todo lo que la app va a enseñar.</p>
-          </a>
+            <p className="small muted">{catalog.branches.length} ramas y 5 niveles: las que ya tienen lección y las que vienen, con su ejemplo.</p>
+          </button>
         </>
+      ) : lens === "mapa" ? (
+        <CatalogMap progress={progress} now={now} onTechnique={onTechnique} onArsenal={onArsenal} />
       ) : (
         <>
           <div className="op-grid">
