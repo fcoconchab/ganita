@@ -70,6 +70,9 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         scaffold: guided
           ? <>{p.hint.map((h, j) => (typeof h === "string" ? <span key={j}>{h}</span> : <b key={j}>{h.hl}</b>))}</>
           : undefined,
+        // pizarra: en la guiada los parciales quedan a la vista; en la libre se borran; en el jefe, solo el total
+        ...(p.parts && phase !== "challenge" && (step.type === "guided" || step.type === "practice")
+          ? { pizarra: { level: step.type === "guided" ? 1 : 2, parts: p.parts } as const } : {}),
         // guiada desvanecida: la segunda mitad esconde la ayuda tras "Ver pista"
         ...(guided && out.length >= Math.ceil(count / 2) ? { scaffoldHidden: true } : {}),
       });

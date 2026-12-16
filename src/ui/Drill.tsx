@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "../core/facts";
-import { answerText, type Display, type Op, type PromptPart } from "../core/generators";
+import { answerText, type Display, type Op, type Part, type PromptPart } from "../core/generators";
 import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
 import { IconClose } from "./icons";
@@ -36,6 +36,15 @@ export interface DrillQuestion {
   why?: { title: string; body: string; node: ReactNode };
   /** pregunta de un par confundible: no se califica */
   bonus?: boolean;
+  /**
+   * Pizarra que se borra (hito M): parciales antes del total.
+   * 1 = se escriben y quedan a la vista · 2 = se escriben y se borran al segundo · 3 = no se escriben, solo se ve qué toca.
+   */
+  pizarra?: { level: 1 | 2 | 3; parts: Part[] };
+  /** Guarda y calcula: antes de preguntar se muestra esto por `ms` y se esconde */
+  peek?: { text: string; ms: number; label: string };
+  /** texto de la tecla de saltar */
+  skipLabel?: string;
 }
 
 export interface DrillResult {
@@ -51,8 +60,8 @@ export interface DrillResult {
   bonus?: boolean;
 }
 
-/** "show": ensayo de un show, con reloj y sin reintentos, como el jefe. */
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show";
+/** "show": ensayo de un show, con reloj y sin reintentos, como el jefe. "guarda": Guarda y calcula, sin reintentos pero con los pasos. */
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda";
 
 /** Cómo salió cada pregunta: se dibuja como una cuenta en la fila de arriba (y en el resumen). */
 export type Mark = "fast" | "ok" | "bad" | "skip";
@@ -156,6 +165,15 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const [cheer, setCheer] = useState(0); // número de la celebración (para reanimar)
   const [elapsed, setElapsed] = useState(0);
   const [hintOpen, setHintOpen] = useState(false);
+  // pizarra: parcial en curso, lo escrito en cada uno y cuáles ya se borraron
+  const [partIdx, setPartIdx] = useState(0);
+  const [partInput, setPartInput] = useState("");
+  const [partTyped, setPartTyped] = useState<string[]>([]);
+  const [partHidden, setPartHidden] = useState<number[]>([]);
+  const partIdxRef = useRef(0);
+  const partInputRef = useRef("");
+  const [peeking, setPeeking] = useState(false);
+  const peekingRef = useRef(false);
   const [whyOpen, setWhyOpen] = useState(false);
   const results = useRef<DrillResult[]>([]);
   const requeued = useRef<Record<string, number>>({});
@@ -174,6 +192,16 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   // repaso con ruta: al acertar se queda mostrando la ruta hasta que toques
   const holdOk = !quiet && !!q?.route;
 
+  // Guarda y calcula: el número se ve unos segundos y se esconde; el reloj parte cuando se esconde
+  useEffect(() => {
+    const pk = queue[i]?.peek;
+    if (!pk) { peekingRef.current = false; setPeeking(false); return; }
+    peekingRef.current = true;
+    setPeeking(true);
+    const id = setTimeout(() => { peekingRef.current = false; setPeeking(false); t0.current = performance.now(); }, pk.ms);
+    return () => clearTimeout(id);
+  }, [i, queue]);
+
   useEffect(() => {
     t0.current = performance.now();
     setElapsed(0);
@@ -187,6 +215,12 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     setInput("");
     setHintOpen(false);
     setWhyOpen(false);
+    partIdxRef.current = 0;
+    partInputRef.current = "";
+    setPartIdx(0);
+    setPartInput("");
+    setPartTyped([]);
+    setPartHidden([]);
     setSt("ask");
     if (i + 1 >= queue.length) {
       sfx.done();
@@ -222,7 +256,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     sfx.bad();
     haptic("bad");
     const n = requeued.current[q.key] ?? 0;
-    if (!quiet && n < MAX_REQUEUE) {
+    if (!quiet && mode !== "guarda" && n < MAX_REQUEUE) {
       requeued.current[q.key] = n + 1;
       const at = requeueIndex(i, queue.length);
       setQueue((qs) => { const c = [...qs]; c.splice(at, 0, { ...q, isNew: false, retry: true }); return c; });
@@ -233,7 +267,24 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
 
   const onDigit = useCallback((d: string) => {
     const st = statusRef.current;
+    if (peekingRef.current) return;
     if (st !== "ask") { if ((st === "bad" && !quiet) || (st === "ok" && holdOk)) next(); return; }
+    const pz = q?.pizarra;
+    if (pz && pz.level <= 2 && partIdxRef.current < pz.parts.length) {
+      if (d === ",") return;
+      const k = partIdxRef.current;
+      const want = answerText(pz.parts[k].value);
+      const v = (partInputRef.current + d).slice(0, 9);
+      if (v.length < want.length) { partInputRef.current = v; setPartInput(v); return; }
+      setPartTyped((t) => { const c = [...t]; c[k] = v; return c; });
+      if (v !== want) haptic("bad");
+      if (pz.level === 2) setTimeout(() => setPartHidden((h) => [...h, k]), 1000);
+      partIdxRef.current = k + 1;
+      partInputRef.current = "";
+      setPartIdx(k + 1);
+      setPartInput("");
+      return;
+    }
     if (d === ",") {
       if (!q?.comma || inputRef.current.includes(",")) return;
       if (inputRef.current === "") d = "0,"; // ",5" se escribe 0,5
@@ -246,10 +297,16 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
 
   const onDelete = useCallback(() => {
     if (statusRef.current !== "ask") return;
+    const pz = q?.pizarra;
+    if (pz && pz.level <= 2 && partIdxRef.current < pz.parts.length) {
+      partInputRef.current = partInputRef.current.slice(0, -1);
+      setPartInput(partInputRef.current);
+      return;
+    }
     inputRef.current = inputRef.current.slice(0, -1);
     setInput(inputRef.current);
-  }, []);
-  const onSkip = useCallback(() => { if (statusRef.current === "ask") settle(false, true); }, [settle]);
+  }, [q]);
+  const onSkip = useCallback(() => { if (statusRef.current === "ask" && !peekingRef.current) settle(false, true); }, [settle]);
 
   if (!q) return null;
   const typed = typedText(input); // miles con punto mientras escribes
@@ -260,6 +317,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const answerClass = status === "ok" ? (fast ? "ok fast" : "ok") : status === "bad" ? "bad" : "";
   const routeSteps = (q.steps ?? []).filter((s) => !s.startsWith("= "));
   const tapToGo = (status === "bad" && !quiet) || (status === "ok" && holdOk);
+  const pz = q.pizarra;
+  const writingPart = !!pz && pz.level <= 2 && partIdx < pz.parts.length && status === "ask";
 
   return (
     <div className="drill">
@@ -279,6 +338,13 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           )}
         </div>
 
+        {peeking && q.peek ? (
+          <div key={`pk${i}`} className="peek">
+            <span className="eyebrow">{q.peek.label}</span>
+            <div className="problem num enter" style={{ "--len": Math.max(5, q.peek.text.length) } as CSSProperties}>{q.peek.text}</div>
+            <i className="peek-bar" style={{ animationDuration: `${q.peek.ms}ms` }} />
+          </div>
+        ) : (<>
         {q.scaffold && status === "ask" && (q.scaffoldHidden && !hintOpen
           ? <button className="hint-btn" onPointerDown={(e) => { e.preventDefault(); setHintOpen(true); }}>Ver pista</button>
           : <div className="scaffold">{q.scaffold}</div>)}
@@ -286,17 +352,41 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           <Prompt q={q} />
         </div>
         {q.display?.ask && <div className="ask">{q.display.ask}</div>}
-        <div className={`answer num ${answerClass}`}>
+        {pz && (
+          <div className={`pizarra lv${pz.level}`} aria-label="Pizarra">
+            {pz.parts.map((pt, k) => {
+              const typedK = partTyped[k];
+              const ok = typedK === answerText(pt.value);
+              const done = pz.level <= 2 && k < partIdx;
+              const hidden = partHidden.includes(k) && status === "ask";
+              return (
+                <div key={k} className={`pz-row${k === partIdx && writingPart ? " now" : ""}`}>
+                  <span className="pz-label num">{pt.label}</span>
+                  <span className="pz-eq">=</span>
+                  <span className={`pz-val num${done && !hidden ? (ok ? " ok" : " bad") : ""}`}>
+                    {pz.level === 3 ? (status === "ask" ? <i className="pz-head">en tu cabeza</i> : fmt(pt.value))
+                      : hidden ? <i className="pz-dots">····</i>
+                      : done ? (ok ? fmt(pt.value) : <><s>{typedText(typedK)}</s> {fmt(pt.value)}</>)
+                      : k === partIdx && writingPart ? <>{typedText(partInput)}<span className="caret" /></>
+                      : status !== "ask" ? fmt(pt.value) : <i className="pz-blank" />}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${fmt(q.answer).length > 8 ? " long" : ""}`}>
           {status === "ok" ? fmt(q.answer) : shown}
-          {status === "ask" && <span className="caret" />}
+          {status === "ask" && !writingPart && <span className="caret" />}
           {unit && <span className={`unit${unit.length > 2 ? " word" : ""}`}>{unit}</span>}
           {fast && <span key={`g${i}`} className="glow" aria-hidden="true" />}
         </div>
         <div className="under">
           {status === "ok" && showTime && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
           {timed && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
-          {q.comma && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>No sé</button>}
+          {q.comma && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>{q.skipLabel ?? "No sé"}</button>}
         </div>
+        </>)}
 
         {status === "ok" && holdOk && (
           <div className="reveal route">
@@ -339,7 +429,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </>
       )}
 
-      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma ? undefined : onSkip} comma={!!q.comma} />
+      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma ? undefined : onSkip} comma={!!q.comma} disabled={peeking} skipLabel={q.skipLabel} />
     </div>
   );
 }

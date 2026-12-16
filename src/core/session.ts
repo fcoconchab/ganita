@@ -1,6 +1,6 @@
 // Arma la sesión diaria. Ver docs/ARQUITECTURA.md §8.
 import { FACTS, POWER_TIERS, TIERS, type Fact, type TierId, factsOfTier } from "./facts";
-import type { Display, Op } from "./generators";
+import type { Display, Op, Part } from "./generators";
 import { atLeast, isProvisional, median, rankOf } from "./mastery";
 import { overdueDays, type ItemState } from "./srs";
 
@@ -17,6 +17,7 @@ export interface Question {
   comma?: boolean; // muestra la tecla de coma
   steps?: string[]; // camino de la técnica (habilidades)
   bonus?: boolean; // pregunta de un par confundible: se responde pero no califica
+  parts?: Part[]; // parciales para la Pizarra que se borra (técnicas largas)
 }
 
 export const UNLOCK_SHARE = 0.8;

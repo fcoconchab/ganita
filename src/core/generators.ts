@@ -36,6 +36,14 @@ export interface Problem {
   steps: string[];
   /** Ayuda visible antes de responder en la práctica guiada. */
   hint: HintPart[];
+  /** parciales que se escriben antes del total (Pizarra que se borra, hito M) */
+  parts?: Part[];
+}
+
+/** Un parcial de la Pizarra: "64 × 40" = 2.560. */
+export interface Part {
+  label: string;
+  value: number;
 }
 
 /** Lo que hay que teclear: sin puntos de miles, con coma decimal. 12.5 → "12,5". */
@@ -260,6 +268,16 @@ export function distSteps(a: number, b: number): string[] {
   return [`${a} × ${t} = ${fmt(a * t)}`, `${a} × ${u} = ${a * u}`, `${fmt(a * t)} + ${a * u}`, `= ${fmt(a * b)}`];
 }
 
+/** Parciales de la distributiva: 86 × 7 → 80 × 7, 6 × 7 · 64 × 42 → 64 × 40, 64 × 2. */
+export function distParts(a: number, b: number): Part[] {
+  if (b < 10) {
+    const t = a - (a % 10), u = a % 10;
+    return [{ label: `${t} × ${b}`, value: t * b }, { label: `${u} × ${b}`, value: u * b }];
+  }
+  const t = b - (b % 10), u = b % 10;
+  return [{ label: `${a} × ${t}`, value: a * t }, { label: `${a} × ${u}`, value: a * u }];
+}
+
 /** hard = false: 2 cifras × 1 cifra (86 × 7) · hard = true: 2 × 2, partiendo el segundo (64 × 42). */
 export const dist: Generator = (rand, opts = {}) => {
   const hard = opts.hard ?? rand() < 0.5;
@@ -267,12 +285,12 @@ export const dist: Generator = (rand, opts = {}) => {
     const a = draw(() => int(rand, 13, 98), (k) => k % 10 !== 0);
     const b = int(rand, 3, 9);
     const t = a - (a % 10);
-    return { a, b, op: "×", answer: a * b, steps: distSteps(a, b), hint: [{ hl: `${t} × ${b}` }, "+", `${a % 10} × ${b}`] };
+    return { a, b, op: "×", answer: a * b, steps: distSteps(a, b), hint: [{ hl: `${t} × ${b}` }, "+", `${a % 10} × ${b}`], parts: distParts(a, b) };
   }
   const a = draw(() => int(rand, 13, 89), (k) => k % 10 !== 0 && k % 11 !== 0);
   const b = 10 * int(rand, 2, 5) + int(rand, 1, 3);
   const t = b - (b % 10);
-  return { a, b, op: "×", answer: a * b, steps: distSteps(a, b), hint: [{ hl: `${a} × ${t}` }, "+", `${a} × ${b % 10}`] };
+  return { a, b, op: "×", answer: a * b, steps: distSteps(a, b), hint: [{ hl: `${a} × ${t}` }, "+", `${a} × ${b % 10}`], parts: distParts(a, b) };
 };
 
 // ---------------------------------------------------------------- base de casos: utilidades
@@ -301,6 +319,25 @@ export function shortDivSteps(n: number, d: number): string[] {
   return out;
 }
 
+/**
+ * Parciales de la división corta: el cociente que llevas después de cada paso, menos el último (que es el total).
+ * 1.794 ÷ 6 → "17 ÷ 6" = 2 · "59 ÷ 6" = 29 · total 299.
+ */
+export function shortDivParts(n: number, d: number): Part[] {
+  const s = String(n);
+  const out: Part[] = [];
+  let cur = 0, q = 0, started = false;
+  for (let i = 0; i < s.length; i++) {
+    cur = cur * 10 + Number(s[i]);
+    if (!started && cur < d && i < s.length - 1) continue;
+    started = true;
+    q = q * 10 + Math.floor(cur / d);
+    out.push({ label: `${cur} ÷ ${d}`, value: q });
+    cur %= d;
+  }
+  return out.slice(0, -1);
+}
+
 /** Divisores de dos cifras que se parten en dos factores de una cifra (el par más parejo). */
 export const FACTOR_DIVISORS: Record<number, [number, number]> = {
   12: [3, 4], 14: [2, 7], 15: [3, 5], 16: [4, 4], 18: [3, 6], 21: [3, 7], 24: [4, 6], 27: [3, 9], 28: [4, 7],
@@ -323,13 +360,13 @@ export const div: Generator = (rand, opts = {}) => {
     const q = draw(() => int(rand, 112, 999), (k) => k % 10 !== 0 && shortDivSteps(k * d, d).some((s) => s.includes("sobra")) && k * d >= 1000);
     const n = q * d;
     const first = shortDivSteps(n, d)[0].split(" →")[0];
-    return { a: n, b: d, op: "÷", answer: q, steps: shortDivSteps(n, d), hint: [{ hl: first }, "·", "arrastra lo que sobra"] };
+    return { a: n, b: d, op: "÷", answer: q, steps: shortDivSteps(n, d), hint: [{ hl: first }, "·", "arrastra lo que sobra"], parts: shortDivParts(n, d) };
   }
   const ds = Object.keys(FACTOR_DIVISORS).map(Number);
   const d = pick(rand, ds);
   const q = draw(() => int(rand, 12, 39), (k) => k % 10 !== 0);
   const [f1, f2] = FACTOR_DIVISORS[d];
-  return { a: q * d, b: d, op: "÷", answer: q, steps: factorDivSteps(q * d, d), hint: [{ hl: `÷ ${f1}` }, "y después", { hl: `÷ ${f2}` }] };
+  return { a: q * d, b: d, op: "÷", answer: q, steps: factorDivSteps(q * d, d), hint: [{ hl: `÷ ${f1}` }, "y después", { hl: `÷ ${f2}` }], parts: [{ label: `${fmt(q * d)} ÷ ${f1}`, value: (q * d) / f1 }] };
 };
 
 // ---------------------------------------------------------------- fracción ↔ %
@@ -639,6 +676,119 @@ export const diffSquares: Generator = (rand, opts = {}) => {
   };
 };
 
+// ---------------------------------------------------------------- decir y soltar (hito M)
+
+/** Piezas de n × d de izquierda a derecha (sin las cifras 0): 347 × 6 → 300 × 6, 40 × 6, 7 × 6. */
+export function soltarPieces(n: number, d: number) {
+  const s = String(n);
+  const out: { label: string; value: number; total: number }[] = [];
+  let total = 0;
+  for (let i = 0; i < s.length; i++) {
+    const v = Number(s[i]) * 10 ** (s.length - 1 - i);
+    if (!v) continue;
+    total += v * d;
+    out.push({ label: `${fmt(v)} × ${d}`, value: v * d, total });
+  }
+  return out;
+}
+
+/** 347 × 6 → 300 × 6 = 1.800 · 40 × 6 = 240 → 2.040 · 7 × 6 = 42 → 2.082 · = 2.082 */
+export function soltarSteps(n: number, d: number): string[] {
+  const ps = soltarPieces(n, d);
+  return [
+    ...ps.map((p, k) => (k === 0 ? `${p.label} = ${fmt(p.value)}` : `${p.label} = ${fmt(p.value)} → ${fmt(p.total)}`)),
+    `= ${fmt(n * d)}`,
+  ];
+}
+
+/** Parciales de la Pizarra: el total que llevas (sin el último, que es la respuesta). */
+export const soltarParts = (n: number, d: number): Part[] =>
+  soltarPieces(n, d).slice(0, -1).map((p, k) => ({ label: k === 0 ? p.label : `+ ${p.label}`, value: p.total }));
+
+const noZeros = (k: number) => !String(k).includes("0");
+
+/** hard = false: 3 cifras × 1 cifra (347 × 6) · hard = true: 4 cifras × 1 cifra (2.347 × 6). Sin ceros, multiplicador 3 a 9. */
+export const soltar: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  const n = draw(() => (hard ? int(rand, 1111, 9999) : int(rand, 111, 999)), (k) => noZeros(k) && k % 111 !== 0);
+  const d = int(rand, 3, 9);
+  const first = soltarPieces(n, d)[0];
+  return {
+    a: n, b: d, op: "×", answer: n * d, steps: soltarSteps(n, d), parts: soltarParts(n, d),
+    hint: [{ hl: `${first.label} = ${fmt(first.value)}` }, "·", "suma y suelta"],
+  };
+};
+
+// ---------------------------------------------------------------- bloques de 3 cifras (hito M)
+
+/** Un número dicho por bloques: 12 millones, 40 mil, 5. Bloques en 0 se omiten. */
+export interface Blocks {
+  m: number; // millones (0 a 999)
+  k: number; // miles (0 a 999)
+  u: number; // unidades (0 a 999)
+}
+
+export const blocksValue = (b: Blocks) => b.m * 1_000_000 + b.k * 1000 + b.u;
+
+/** Cómo se dice: ["12", millones, "40", mil, "5"]. */
+export function blocksWords(b: Blocks): PromptPart[] {
+  const out: PromptPart[] = [];
+  if (b.m) out.push(String(b.m), { w: b.m === 1 ? "millón" : "millones" });
+  if (b.k) out.push(String(b.k), { w: "mil" });
+  if (b.u) out.push(String(b.u));
+  return out;
+}
+
+/** El texto plano: "12 millones 40 mil 5". */
+export const blocksText = (b: Blocks) => blocksWords(b).map((p) => (typeof p === "string" ? p : "w" in p ? p.w : "")).join(" ");
+
+const pad3 = (n: number) => String(n).padStart(3, "0");
+
+/** 12 millones 40 mil 5 → 12 | ___ | ___ · 40 mil: 3 cifras → 040 · 5 → 005 · 12 | 040 | 005 · = 12.040.005 */
+export function blocksSteps(b: Blocks): string[] {
+  const out: string[] = [];
+  const top = b.m ? "m" : "k";
+  if (b.m) out.push(`${b.m} ${b.m === 1 ? "millón" : "millones"} → ${b.m} | ··· | ···`);
+  if (b.k || top === "m") {
+    const pk = top === "m" ? pad3(b.k) : String(b.k);
+    out.push(b.k ? (pk !== String(b.k) ? `${b.k} mil → ${pk}: cada bloque lleva 3 cifras` : `${b.k} mil → ${pk}`) : "sin miles → 000");
+  }
+  const pu = pad3(b.u);
+  out.push(b.u ? (pu !== String(b.u) ? `${b.u} → ${pu}` : `${b.u} → ${pu}`) : "sin unidades → 000");
+  const blocks = b.m ? [String(b.m), pad3(b.k), pu] : [String(b.k), pu];
+  out.push(blocks.join(" | "), `= ${fmt(blocksValue(b))}`);
+  return out;
+}
+
+/** El bloque tiene ceros a la izquierda (40 → 040): la trampa de la regla. */
+const tricky = (b: Blocks) => (b.m > 0 && b.k > 0 && b.k < 100) || (b.u > 0 && b.u < 100);
+
+/**
+ * hard = false: millones y mil, con miles de 3 cifras (4 millones 380 mil) o miles y unidades de 3 cifras (305 mil 250).
+ * hard = true: algún bloque con ceros adentro (12 millones 40 mil 5 · 7 millones 5 mil · 640 mil 8).
+ */
+export const bloques: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  let b: Blocks;
+  if (!hard) {
+    b = rand() < 0.65
+      ? { m: int(rand, 1, 99), k: draw(() => int(rand, 100, 999), (x) => x % 10 !== 0), u: 0 }
+      : { m: 0, k: int(rand, 101, 999), u: draw(() => int(rand, 100, 999), (x) => x % 10 !== 0) };
+  } else {
+    const r = rand();
+    if (r < 0.45) b = { m: int(rand, 1, 99), k: int(rand, 1, 99), u: int(rand, 1, 99) };
+    else if (r < 0.75) b = { m: int(rand, 1, 999), k: int(rand, 1, 99), u: 0 };
+    else b = { m: 0, k: int(rand, 101, 999), u: int(rand, 1, 99) };
+  }
+  return {
+    a: blocksValue(b), b: 0, op: "→", answer: blocksValue(b), steps: blocksSteps(b),
+    hint: hard ? [{ hl: "3 cifras por bloque" }, "·", "rellena con ceros"] : [{ hl: "un bloque por palabra" }],
+    display: { parts: blocksWords(b), ask: "En cifras" },
+  };
+};
+
+export const isTrickyBlocks = tricky;
+
 export const GENERATORS: Record<string, Generator> = {
   "rai.raiz-cubica-de-un-cubo-perfecto": cubeRoot,
   "rai.raiz-quinta-de-una-potencia-perfecta": fifthRoot,
@@ -656,4 +806,6 @@ export const GENERATORS: Record<string, Generator> = {
   "mul.x5-x25-x125": x5,
   "mul.x9-x99-x999": x9,
   "pot.cuadrados-terminados-en-5": sq5,
+  "mem.decir-los-parciales-en-voz-alta": soltar,
+  "mem.bloques-de-3-digitos": bloques,
 };

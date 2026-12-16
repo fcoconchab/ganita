@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { SKILL_PROBLEMS, aggregateSkills, buildDaily, skillKey } from "./core/daily";
-import { FACT_BY_ID, factStrategy, factsOfTier, tierOf, type TierId } from "./core/facts";
+import { FACT_BY_ID, factStrategy, factsOfTier, fmt, tierOf, type TierId } from "./core/facts";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, type Items, type Question } from "./core/session";
 import { newItem, relearn, review } from "./core/srs";
@@ -9,6 +9,8 @@ import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, 
 import { LESSONS } from "./content/lessons";
 import { VISUALS } from "./content/lessons/visuals";
 import { CONFUSES, longRouteOf } from "./content/learn";
+import { lessonLadder, pizarraLevel } from "./core/ladder";
+import { GUARDA_MAX, GUARDA_PASS, GUARDA_PEEK_MS, GUARDA_ROUNDS, guardaKey, guardaLevel, guardaRound, masked } from "./core/guarda";
 import { TechniqueSheet } from "./screens/TechniqueSheet";
 import { GENERATORS, problemId } from "./core/generators";
 import { REHEARSAL_COUNT, SHOW_BY_ID, SHOW_GOAL_MS, showKey, type ShowId } from "./core/shows";
@@ -40,18 +42,23 @@ type View =
 
 const targetOf = (factId: string) => (FACT_BY_ID[factId] ? tierOf(FACT_BY_ID[factId].tier).targetMs : 1500);
 
-function toDrill(q: Question): DrillQuestion {
+/** Nivel de pizarra de cada técnica según su peldaño (solo las que tienen parciales). */
+type PzLevels = Record<string, 1 | 2 | 3 | null>;
+const pzLevels = (p: Progress, now: number): PzLevels =>
+  Object.fromEntries(LESSONS.map((l) => [l.id, pizarraLevel(lessonLadder(p, l, now).stage)]));
+
+function toDrill(q: Question, pz: PzLevels = {}): DrillQuestion {
   if (q.key.startsWith("f:")) {
     const f = FACT_BY_ID[q.key];
     const s = f.pow ? factStrategy(f) : factStrategy({ a: q.a, b: q.b });
     return { ...q, steps: s.steps, stepsTitle: s.name };
   }
   const lesson = LESSONS.find((l) => skillKey(l.id) === q.key);
-  return lesson ? skillDrill(q, lesson.id) : { ...q, stepsTitle: "El camino" };
+  return lesson ? skillDrill(q, lesson.id, pz[lesson.id] ?? null) : { ...q, stepsTitle: "El camino" };
 }
 
 /** Pregunta de una técnica en el repaso: sin etiqueta al preguntar; al acertar, la ruta; al fallar, el porqué. */
-function skillDrill(q: Question, lessonId: string): DrillQuestion {
+function skillDrill(q: Question, lessonId: string, pzLevel: 1 | 2 | 3 | null = null): DrillQuestion {
   const lesson = LESSONS.find((l) => l.id === lessonId)!;
   const why = lesson.steps.find((s) => s.type === "why");
   const Visual = why && "visual" in why ? VISUALS[why.visual] : undefined;
@@ -62,6 +69,7 @@ function skillDrill(q: Question, lessonId: string): DrillQuestion {
     route: lesson.title,
     ...(long ? { longRoute: `${long.title} · ${long.steps[long.steps.length - 1]}` } : {}),
     ...(why && Visual ? { why: { title: why.title, body: why.body, node: <Visual /> } } : {}),
+    ...(q.parts && pzLevel && !q.bonus ? { pizarra: { level: pzLevel, parts: q.parts } } : {}),
   };
 }
 
@@ -142,12 +150,13 @@ export default function App() {
 
   const startDaily = () => {
     const t = Date.now();
-    const qs = buildDaily(progress, LESSONS, t, t, CONFUSES).map(toDrill);
+    const pz = pzLevels(progress, t);
+    const qs = buildDaily(progress, LESSONS, t, t, CONFUSES).map((q) => toDrill(q, pz));
     setView({ type: "drill", title: "Sesión de hoy", mode: "review", questions: qs, fastMs: 1500, before: progress.items });
   };
 
   const startDiagnostic = (tier: TierId = "A1") => {
-    const qs = buildDiagnostic(tier).map(toDrill);
+    const qs = buildDiagnostic(tier).map((q) => toDrill(q));
     setView({
       type: "drill", title: `Diagnóstico ${tier}`, mode: "diagnostic", questions: qs, fastMs: 1500, before: progress.items,
       note: "Los hechos lentos o con error quedan agendados para repasar primero. El mapa del Arsenal ya muestra tu punto de partida.",
@@ -188,11 +197,31 @@ export default function App() {
       if (seen.has(pid)) continue;
       seen.add(pid);
       const key = due ? skillKey(id) : `l:${id}:${pid}`;
-      qs.push(skillDrill({ key, a: p.a, b: p.b, answer: p.answer, op: p.op, isNew: false, steps: p.steps, ...(p.display ? { display: p.display } : {}), ...(p.comma ? { comma: true } : {}) }, id));
+      const level = pizarraLevel(lessonLadder(progress, lesson, Date.now()).stage);
+      qs.push(skillDrill({ key, a: p.a, b: p.b, answer: p.answer, op: p.op, isNew: false, steps: p.steps, ...(p.display ? { display: p.display } : {}), ...(p.comma ? { comma: true } : {}), ...(p.parts ? { parts: p.parts } : {}) }, id, level));
     }
     setView({
       type: "drill", title: lesson.title, mode: "review", questions: qs, fastMs: lesson.targetMs / 2, before: progress.items,
       note: due ? "Contó como el repaso de hoy de esta técnica." : "Práctica extra: no cambia la fecha de su próximo repaso.",
+    });
+  };
+
+  /** Guarda y calcula: 10 rondas al nivel actual. Queda en el registro con modo "guarda". */
+  const startGuarda = () => {
+    const d = guardaLevel(progress.log);
+    const rand = rng(Date.now());
+    const qs: DrillQuestion[] = Array.from({ length: GUARDA_ROUNDS }, () => {
+      const r = guardaRound(rand, d);
+      return {
+        key: guardaKey(d), a: r.n, b: 0, answer: r.answer, op: "→", steps: r.steps, stepsTitle: "Lo que guardaste",
+        display: { parts: [masked(r.n), { op: r.opText.split(" ")[0] }, r.opText.split(" ").slice(1).join(" ")], ask: "Al número que viste" },
+        peek: { text: fmt(r.n), ms: GUARDA_PEEK_MS, label: "Mira y guarda" },
+        skipLabel: "Se me fue",
+      };
+    });
+    setView({
+      type: "drill", title: `Guarda y calcula · ${d} cifras`, mode: "guarda", questions: qs, fastMs: 3000, before: progress.items,
+      note: d < GUARDA_MAX ? `Con ${GUARDA_PASS} de ${GUARDA_ROUNDS} bien en tus últimas ${GUARDA_ROUNDS} rondas subes a ${d + 1} cifras.` : "Estás en el nivel máximo: 7 cifras.",
     });
   };
 
@@ -329,6 +358,7 @@ export default function App() {
           onTechnique={(id) => setView({ type: "technique", id })}
           onSettings={() => setView({ type: "settings" })}
           onArsenal={() => setTab("arsenal")}
+          onGuarda={startGuarda}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} />}

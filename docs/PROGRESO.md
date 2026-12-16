@@ -13,8 +13,8 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 2 · Primeros shows | Construido (2 lecciones, potencias, pestaña Shows, modo público); falta el show en vivo y 3 días de uso | Thread "Construir hito 2 Primeros shows" |
 | 1c · Védico I | Construido (2 lecciones: Nikhilam y diferencia de cuadrados), ficha aprobada; falta probar en iPhone y 3 días de uso | Thread "Construir hito 1c Védico I" |
 | Investigación | Hecha el 16-12 (doc "Cálculo rápido y preciso: lo que falta en Ganita"); correcciones del catálogo aplicadas el 16-12 | Thread "Rediseñar Aprender y camino al dominio" |
-| D · Aprender y dominio | Construido (PR 8); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
-| M · Retener números | Aprobado con el D el 16-12; se construye después | Pendiente |
+| D · Aprender y dominio | Publicado (PR 8); Francisco lo usó el 16-12 sin molestias; faltan 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
+| M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3b · Casos y matemática financiera | Ficha ampliada el 16-12 con el cruce de los libros de Francisco (8 técnicas, 5 reglas, Elige la ruta, Papel rápido); se construye después del hito 3 | Pendiente |
 
 ## Pendientes abiertos
@@ -75,7 +75,27 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 ## Entradas
 
-### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · hito D
+### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · hito M
+
+**Hecho**
+- Ficha del hito M en `docs/ROADMAP.md`, aprobada por Francisco tal cual el 16-12.
+- Lección **Decir y soltar** (tramo 2, `mem.decir-los-parciales-en-voz-alta`): 347 × 6 = 1.800 → 2.040 → 2.082; regla con 4 cifras. Lección **Bloques de 3 cifras** (tramo 3, `mem.bloques-de-3-digitos`): "4 millones 380 mil" = 4.380.000; regla con ceros adentro, "12 millones 40 mil 5" = 12.040.005. 6 visuales nuevos (`visualsRetener.tsx`), Compara rutas, árboles y pares confundibles (soltar ↔ distributiva, bloques ↔ magnitudes).
+- **Pizarra que se borra** en distributiva, división corta y decir y soltar: parciales antes del total, que se apagan según el peldaño (a la vista, se borran, no se escriben, solo el total).
+- **Guarda y calcula** en Hoy: 10 rondas, número 2 s y se esconde, + %, ×, ÷ o − un redondo; de 3 a 7 cifras, sube con 7 de 10; "Se me fue" en vez de "No sé".
+
+**Verificado**
+- 189 tests (nuevo `tests/retener.test.ts`: generadores, parciales, niveles de pizarra y de Guarda, cada ronda entera y verificada). `npm run build` sin errores.
+- Jugado en 390 × 844 en oscuro y claro: Hoy con la tarjeta, Guarda (mirar, calcular, se me fue), pizarra niveles 1, 2 y 3, las dos lecciones con sus visuales y la guiada con pizarra.
+
+**Decisiones**
+- Un parcial mal escrito en la pizarra se corrige a la vista pero no cuenta como error; califica el total.
+- Bloques admite respuestas de hasta 9 cifras (con letra más chica); el resto de las técnicas sigue en 7.
+- El nivel de Guarda sale del registro (modo `guarda` nuevo): sin cambio de formato del progreso.
+
+**Pendiente**
+- Probar en iPhone y 3 días de uso. Pizarra en magnitudes y código fonético quedan fuera (hito 5).
+
+## 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · hito D
 
 **Hecho**
 - Ficha del hito D en `docs/ROADMAP.md` (aprobada por Francisco tal cual el 16-12).

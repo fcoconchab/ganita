@@ -9,6 +9,13 @@ const IDS = LESSONS.map((l) => l.id);
 /** Valor del lado derecho de "… = 37,5%", "= 14.400 millones", "= 67". */
 const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!);
 
+/** "12 millones 40 mil 5" → 12.040.005 */
+function blocksOf(t: string) {
+  let v = 0;
+  for (const m of t.matchAll(/(\d+)(?: (millones|millón|mil))?/g)) v += Number(m[1]) * (m[2] === "mil" ? 1e3 : m[2] ? 1e6 : 1);
+  return v;
+}
+
 /** Evalúa un ejemplo de los árboles: cuentas, cuadrados, variación y raíces. */
 function checkExample(ex: string) {
   const [l, r] = ex.split(" = ");
@@ -16,6 +23,7 @@ function checkExample(ex: string) {
   let m: RegExpMatchArray | null;
   if ((m = l.match(/^(\d+)²$/))) left = Number(m[1]) ** 2;
   else if ((m = l.match(/^de (\S+) a (\S+)$/))) left = ((evalExpr(m[2]) - evalExpr(m[1])) / evalExpr(m[1]));
+  else if (/ (millones|millón|mil)( |$)/.test(l) && !/[×÷+−]/.test(l)) left = blocksOf(l);
   else if ((m = l.match(/^∛(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 3));
   else if ((m = l.match(/^⁵√(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 5));
   else left = evalExpr(l);
@@ -78,7 +86,7 @@ describe("Compara rutas", () => {
       const c = COMPARE[id];
       expect(c, id).toBeDefined();
       const last = (r: string[]) => r[r.length - 1];
-      const ans = c.prompt.includes("en %") ? c.answer / 100 : c.prompt.includes("millones") ? c.answer * 1e6 : c.answer;
+      const ans = c.unit === "%" ? c.answer / 100 : c.unit === " millones" ? c.answer * 1e6 : c.answer;
       expect(rhs(last(c.fast.steps)), `${id} rápida`).toBeCloseTo(ans, 9);
       expect(rhs(last(c.slow.steps)), `${id} larga`).toBeCloseTo(ans, 9);
     }

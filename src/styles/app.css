@@ -783,3 +783,63 @@ p { margin: 0; }
 .tree-rows, .rungs, .route-col ol { padding: 0; margin: 0; }
 .op-tile b { font-size: 28px; }
 .tech-foot .row .btn { padding-left: 10px; padding-right: 10px; font-size: 15.5px; white-space: nowrap; }
+
+/* ---------- hito M: visuales de retener ---------- */
+@keyframes ret-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ret-in-out { 0% { opacity: 0; transform: translateY(8px); } 18%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+.ret { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.ret-pieces { position: relative; height: 34px; width: 100%; }
+.ret-pieces span { position: absolute; inset: 0; text-align: center; font-size: 26px; color: var(--accent); }
+.ret-head { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 26px 12px; border-radius: 22px; border: 2px dashed var(--line); min-width: 170px; }
+.ret-head-label { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.ret-head-num { position: relative; height: 56px; width: 100%; }
+.ret-head-num b { position: absolute; inset: 0; text-align: center; font-size: 48px; font-weight: 500; line-height: 56px; }
+.ret-slots-row { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 300px; }
+.ret-slots-title { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.ret-slots { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: 42px; }
+.ret-slot { border-radius: 10px; border: 1.5px dashed var(--line); }
+.ret-chip { position: absolute; top: 4px; width: calc(25% - 12px); height: 34px; display: grid; place-items: center; border-radius: 9px; background: var(--surface-2); color: var(--ink); font-family: var(--display); font-size: 16px; white-space: nowrap; }
+.ret-chip.over { background: var(--bad-soft); color: var(--bad); top: 46px; }
+.ret-chip.good { background: var(--good-soft); color: var(--good); font-size: 18px; }
+.ret-chip.static { position: static; width: auto; min-width: 30px; padding: 0 10px; }
+.ret-chip.static.over { background: var(--bad-soft); }
+.digit-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.ret-say { font-family: var(--display); font-size: 22px; color: var(--ink-2); font-style: italic; }
+.ret-wrong { font-size: 24px; color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+.blk-row { display: flex; gap: 2px; align-items: flex-start; font-size: 46px; }
+.blk { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 2px; transition: padding .6s var(--ease); }
+.blk b { font-weight: 500; display: flex; }
+.blk small { font-family: var(--body); font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.blk.zeros b { color: var(--ink-3); }
+.blk-row.go .blk { padding: 6px 10px; border-radius: 14px; background: var(--surface-2); }
+.blk-row.go { gap: 8px; }
+
+/* ---------- hito M: pizarra que se borra ---------- */
+.pizarra { display: flex; flex-direction: column; gap: 6px; padding: 10px 16px; border-radius: var(--radius-s); background: var(--surface); border: 1px dashed var(--line); min-width: 230px; animation: rise .25s var(--ease); }
+.pz-row { display: grid; grid-template-columns: 1fr auto minmax(90px, auto); gap: 10px; align-items: baseline; font-size: 21px; }
+.pz-label { color: var(--ink-2); text-align: right; white-space: nowrap; }
+.pz-eq { color: var(--ink-3); }
+.pz-val { min-height: 1.2em; white-space: nowrap; font-weight: 500; }
+.pz-val.ok { color: var(--good); }
+.pz-val.bad { color: var(--bad); }
+.pz-val s { color: var(--ink-3); text-decoration-thickness: 2px; margin-right: 4px; }
+.pz-row.now .pz-label { color: var(--ink); }
+.pz-row.now .pz-val { color: var(--accent); }
+.pz-blank { display: inline-block; width: 64px; height: 2px; background: var(--line); vertical-align: middle; }
+.pz-dots, .pz-head { font-style: normal; color: var(--ink-3); font-family: var(--body); font-size: 14px; font-weight: 700; letter-spacing: .04em; }
+.pz-dots { font-size: 20px; letter-spacing: .1em; animation: fadein .3s; }
+.pizarra.lv3 .pz-label { color: var(--ink-3); }
+.answer.waiting { opacity: .35; }
+.pizarra .caret { display: inline-block; width: 3px; height: .8em; background: var(--accent); margin-left: 2px; vertical-align: -0.05em; animation: blink 1s steps(1) infinite; }
+.answer.long { font-size: clamp(36px, 10.5vw, 52px); }
+
+/* ---------- hito M: guarda y calcula ---------- */
+.peek { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.peek .problem { color: var(--accent); }
+.peek-bar { display: block; width: 160px; height: 4px; border-radius: 9px; background: var(--accent); transform-origin: left; animation: peek-shrink linear both; }
+@keyframes peek-shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.guarda-card .row { gap: 14px; }
+.guarda-art { flex: none; width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: .02em; }
+.guarda-dots { display: flex; gap: 4px; }
+.guarda-dots i { width: 18px; height: 6px; border-radius: 9px; background: var(--line); }
+.guarda-dots i.on { background: var(--good); }

@@ -6,6 +6,7 @@ import { dayKey, streak, type Progress } from "../core/storage";
 import { LESSONS } from "../content/lessons";
 import { FIX_DAYS, lessonLadder, lessonPacing } from "../core/ladder";
 import { Ring } from "../ui/Ring";
+import { GUARDA_MAX, GUARDA_PASS, GUARDA_ROUNDS, guardaRecent } from "../core/guarda";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
 import { IconChevron, IconSettings } from "../ui/icons";
@@ -19,6 +20,7 @@ interface Props {
   onTechnique: (id: string) => void;
   onSettings: () => void;
   onArsenal: () => void;
+  onGuarda: () => void;
 }
 
 const BACKUP_NUDGE_DAYS = 14;
@@ -44,7 +46,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal }: Props) {
+export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -128,6 +130,29 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
         </div>
         <MiniMap tier={current.id} items={items} now={now} />
       </button>
+
+      {seen > 0 && (() => {
+        const g = guardaRecent(progress.log);
+        return (
+          <button className="card guarda-card" onClick={onGuarda}>
+            <div className="row">
+              <span className="guarda-art num" aria-hidden="true">{"•".repeat(Math.min(g.digits, 4))}</span>
+              <span style={{ display: "flex", flexDirection: "column", gap: 3, textAlign: "left", minWidth: 0 }}>
+                <span className="eyebrow">Retener · {g.digits} cifras</span>
+                <b className="card-title">Guarda y calcula</b>
+                <span className="small muted">Un número aparece 2 segundos, se esconde y operas con él. Unos 2 minutos.</span>
+              </span>
+              <IconChevron />
+            </div>
+            {g.played > 0 && (
+              <div className="row" style={{ gap: 10 }}>
+                <span className="guarda-dots" aria-hidden="true">{Array.from({ length: GUARDA_ROUNDS }, (_, k) => <i key={k} className={k < g.ok ? "on" : ""} />)}</span>
+                <span className="small muted">{g.ok} de {g.played} bien{g.digits < GUARDA_MAX ? ` · con ${GUARDA_PASS} subes a ${g.digits + 1}` : ""}</span>
+              </div>
+            )}
+          </button>
+        );
+      })()}
 
       {backupNudge && (
         <button className="card nudge" onClick={onSettings}>
