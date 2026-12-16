@@ -31,13 +31,13 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | # | Hito | Contenido | Estado |
 |---|---|---|---|
 | 0 | **Fase 0 en tu iPhone** | Arsenal, diagnóstico, repaso espaciado, lección ×11 | Publicado · falta validar en iPhone |
-| 0.5 | **Cimientos** | Respaldo del progreso (exportar/importar), ajustes (largo de sesión, sonido, tema), registro de tiempos, correcciones de tu prueba | Publicado · respaldo, ajustes, tiempos y pulido visual del juego; faltan tus correcciones del iPhone y 3 días de uso |
+| 0.5 | **Cimientos** | Respaldo del progreso (exportar/importar), ajustes (largo de sesión, sonido, tema), registro de tiempos, correcciones de tu prueba · aviso "dígitos bien, ceros mal" (agregado el 16-12) | Publicado · respaldo, ajustes, tiempos y pulido visual del juego; faltan tus correcciones del iPhone y 3 días de uso |
 | 1a | **Victorias rápidas** | ×5 · ×25 · ×125 · ×9 · ×99 · cuadrados terminados en 5 | Publicado · 3 lecciones; falta probarlas en iPhone y 3 días de uso (en paralelo con el cierre del 0.5) |
 | 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Construido · 8 lecciones (motor general, 3 métodos y la base de casos); falta probar en iPhone y 3 días de uso · ficha abajo |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Construido · 2 lecciones, potencias P3 y P5 en el Arsenal, pestaña Shows y modo público; falta tu show en vivo y 3 días de uso · ficha abajo |
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones, ficha aprobada; falta probar en iPhone y 3 días de uso · ficha abajo |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Pendiente |
-| 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados | Pendiente · ficha abajo |
+| 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
 
@@ -127,12 +127,17 @@ Inventario completo de la matemática de entrevistas (37 filas con su técnica) 
 | Crecimiento | **`fin.variacion-porcentual`** · **`fin.puntos-porcentuales-vs-porcentaje`** · `fin.cambios-sucesivos-a-b-ab` · `fin.subir-y-bajar-no-es-simetrico` · `fin.reglas-del-72-114-y-144` · **`fin.cagr-por-multiplo`** · `fin.rentabilidad-anualizada` | 3 nuevas |
 | Inversión y valoración | **`fin.payback`** · **`fin.factores-de-descuento-ancla`** · `fin.perpetuidad-y-gordon` · `fin.p-e-rendimiento` | 2 nuevas |
 | Mini casos cronometrados | Enunciado → cuenta en voz alta → conclusión ("y eso significa que…") | Formato nuevo, ver decisión abierta |
+| Del cruce con tus libros (16-12), alta | **`fin.total-desde-porcentaje`** · **`fin.umbral-sin-dividir`** · **`fin.elasticidad`** · **`fin.puente-ev-patrimonio`** · **`pru.valor-esperado`** | 5 nuevas, con lección de 6 pasos |
+| Del cruce, media | **`fin.cascada-eerr`** · **`ver.chequeo-de-unidades`** · **`pru.regla-de-tres`** | 3 nuevas, dentro de los mini casos |
+| Reglas nuevas | % sobre 50% por complemento · cuánto vale 1% · tabla r × n y 10% = ×11 · decimales como enteros · Fermi por oferta | Dentro de lecciones que ya existen |
+| Elige la ruta | Árbol de ×, ÷ y %: tres chips de técnica antes de calcular, calificado y al repaso | Formato nuevo |
+| Papel rápido | Interruptor "con papel" en mini casos y sesión; protocolo de hoja; metas y registro propios | Formato nuevo |
 
-**Listo cuando:** cada técnica nueva tiene lección de 6 pasos o entra como escenario con generador y test · 10 mini casos con solución verificada por código · Francisco resuelve un mini caso de 4 pasos en menos de 2 minutos sin errores de magnitud · 3 días de uso.
+**Listo cuando:** cada técnica nueva tiene lección de 6 pasos o entra como escenario con generador y test · Elige la ruta con los tres árboles y la lógica de ruta con tests · Papel rápido con metas propias · 10 mini casos con solución verificada por código · Francisco resuelve un mini caso de 4 pasos en menos de 2 minutos sin errores de magnitud · 3 días de uso.
 
 **Modo entrevista:** pista sin bloqueo de niveles, con diagnóstico corto que mete las bases faltantes como calentamiento, fecha opcional, y Hoy que mezcla las dos rutas a diario; todo al mismo repaso espaciado. Detalle en `docs/CASOS.md`.
 
-**Decisiones (15-12-2026, ver `docs/CASOS.md` sección 4):** el bloque base (división, % y magnitudes) se adelanta al 1b; mezcla diaria fija, sin Ajustes, revisada con datos de uso; el mini caso es un tipo nuevo `Caso`; sin fecha de entrevista, el modo con fecha queda diseñado pero no es prioridad.
+**Decisiones (15-12-2026, ver `docs/CASOS.md` sección 4):** el bloque base (división, % y magnitudes) se adelanta al 1b; mezcla diaria fija, sin Ajustes, revisada con datos de uso; el mini caso es un tipo nuevo `Caso`; sin fecha de entrevista, el modo con fecha queda diseñado pero no es prioridad. **16-12:** Francisco eligió sumar todo el cruce con sus libros al 3b (técnicas, reglas, Elige la ruta y Papel rápido) y adelantar el aviso de ceros al 0.5.
 
 **Datos de mercado:** las anclas (población, hogares, precios) se buscan antes de usarlas o se marcan como ejemplo. Población de Chile, Censo 2024: 18.480.432 personas (INE, 27-03-2025).
 

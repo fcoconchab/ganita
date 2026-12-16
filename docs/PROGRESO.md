@@ -13,7 +13,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 2 · Primeros shows | Construido (2 lecciones, potencias, pestaña Shows, modo público); falta el show en vivo y 3 días de uso | Thread "Construir hito 2 Primeros shows" |
 | 1c · Védico I | Construido (2 lecciones: Nikhilam y diferencia de cuadrados), ficha aprobada; falta probar en iPhone y 3 días de uso | Thread "Construir hito 1c Védico I" |
 | Investigación | Pendiente | Chat "Investigación" |
-| 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
+| 3b · Casos y matemática financiera | Ficha ampliada el 16-12 con el cruce de los libros de Francisco (8 técnicas, 5 reglas, Elige la ruta, Papel rápido); se construye después del hito 3 | Pendiente |
 
 ## Pendientes abiertos
 
@@ -26,6 +26,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Validar el sonido de marimba con el interruptor de silencio apagado.
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
+- [ ] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): cuando las cifras calzan y la magnitud no, decirlo así en vez de un error genérico.
 
 **Para cerrar el hito 1a (Francisco, en el iPhone real)**
 - [ ] Hacer las 3 lecciones nuevas (×5/×25/×125, ×9/×99, cuadrados en 5) y pasar correcciones con capturas.
@@ -71,6 +72,15 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+
+### 2026-12-16 · Thread "Cruzar libros de case math y védico"
+- **Hecho:**
+  - Encontrados los libros de Francisco en `Developer/04_Estrategia_y_Casos/20_Biblioteca/Calculo` y `Developer/CaseCoach`: Nugmanov (*Business Mental Math*), Lin (*Interview Math*, escaneado), CaseCoach (láminas en imagen), Bathia (védico), Benjamin y Shermer, Abhishek, más su referencia de case math y su guía de errores. Lin y CaseCoach pasados a texto con OCR.
+  - Cruce de 32 tipos de cálculo de casos contra el catálogo: 19 ya estaban, 5 piden una regla dentro de una lección existente, 8 faltaban. Doc con la tabla maestra, el árbol de multiplicación dibujado y las correcciones: [Ganita · Cruce de tus libros](https://claude.ai/artifact/YTjtHHe7DtNJ1Pvh7obE8x).
+  - `docs/CASOS.md`: 11 filas nuevas (48 en total), bloque G (probabilidad y operaciones), secciones Elige la ruta y Papel rápido, filas de arquitectura y decisiones 5 y 6. `docs/ROADMAP.md`: ficha del 3b ampliada y aviso de ceros en el 0.5.
+- **Verificado:** cada cuenta de los ejemplos nuevos recalculada con un script (total desde %, umbral, elasticidad y volumen para empatar, puente EV, valor esperado, regla de tres, tabla r × n contra tasas de 6% a 10%, crecimiento con ×11, EBITDA por arriba y por abajo). Solo documentos: sin cambios de código.
+- **Decisiones:** Francisco eligió sumar todo al 3b y adelantar el aviso de ceros al 0.5. Árbol con la distributiva como red de seguridad. Correcciones: la fórmula de CAGR de su referencia (error de 5,1 pp al duplicar en 5 años), el ejemplo de redondeo de Nugmanov (32% de error con una cifra) y el 1/8 = 13% de la lámina de CaseCoach.
+- **Pendiente:** construir con el 3b; el aviso de ceros va en "Para cerrar el hito 0.5". Las anclas de mercado chilenas (hogares, precios) se buscan antes de usarlas.
 
 ### 2026-12-16 · Thread "Construir hito 1c Védico I"
 - **Hecho:**
