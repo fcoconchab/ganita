@@ -15,6 +15,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | Investigación | Hecha el 16-12 (doc "Cálculo rápido y preciso: lo que falta en Ganita"); correcciones del catálogo aplicadas el 16-12 | Thread "Rediseñar Aprender y camino al dominio" |
 | D · Aprender y dominio | Publicado (PR 8); Francisco lo usó el 16-12 sin molestias; faltan 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
+| 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
 | 3b · Casos y matemática financiera | Ficha ampliada el 16-12 con el cruce de los libros de Francisco (8 técnicas, 5 reglas, Elige la ruta, Papel rápido); se construye después del hito 3 | Pendiente |
 
 ## Pendientes abiertos
@@ -56,6 +57,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: Nikhilam 5 s (repaso) y 7 s (jefe); diferencia de cuadrados 6 s y 8 s.
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 3 (Francisco, en el iPhone real)**
+- [x] Aprobar la ficha: aprobada tal cual el 16-12.
+- [ ] Abrir la pestaña Mundo con conexión y confirmar que diga "Al día · bajados hoy" con la UF y el dólar del día. Si se queda en "Valores de ejemplo" o "Sin conexión", mindicador.cl no deja leerse desde la app (CORS, confianza media) y hay que pasar a un archivo que publique GitHub cada mañana.
+- [ ] Hacer las 7 lecciones (de a una) y pasar correcciones con capturas; revisar que la tecla Listo y la de 000 se sientan bien.
+- [ ] Calibrar metas: agregar IVA 5 s (repaso) y 7 s (jefe), sacar IVA 6 y 8 s, el resto 8 y 10 s; y los márgenes (1% en plata, 0,1 punto en tasas).
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -74,6 +82,29 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+
+### 2026-12-16 · Thread "Construir hito 3 Mundo real Chile" · hito 3
+
+**Hecho**
+- Ficha del hito 3 en `docs/ROADMAP.md`, aprobada por Francisco tal cual el 16-12.
+- **Valores del día:** UF y dólar observado desde mindicador.cl al abrir la app y al volver otro día; se guardan en `ganita:indicadores` (aparte del progreso, sin migración). Sin conexión queda el último valor con su fecha; si nunca bajó, los del 16-12-2026 marcados como ejemplo (UF $41.558,04 del SII, dólar $1.023,86). Anclas del día calculadas solas.
+- **Respuesta aproximada:** margen por problema (`tol`), tecla **Listo** en un teclado de 4 columnas con 000, y al responder el exacto con la distancia ("exacto 12,68% · a 0,02 puntos"). Enunciado con contexto (`display.lead`: "Arriendo", "Cena para 6").
+- **Pestaña Mundo** (quinta): tarjeta "Hoy en Chile" con UF, dólar, curva del dólar, anclas para calcular hoy y estado; **Ronda Chile** de 8 escenarios mezclados de lo aprendido (práctica, no mueve repasos); las 7 lecciones en 3 grupos.
+- **7 lecciones** de 6 pasos con 21 visuales: Agregar IVA (+ 20% − 1%), Sacar el IVA (119 → 100 y − 16%), Propina y cuenta dividida, UF y pesos, Dólar y pesos (incluye UF → dólares), Mensual a anual (12m + 66m²), Real y nominal (Fisher y UF + x). Compara rutas, árbol **Plata** en Herramientas, pares confundibles (agregar ↔ sacar IVA, UF ↔ dólar, mensual ↔ real, propina ↔ división), Pizarra en agregar IVA, propina, UF y dólar. En Aprender van aparte como "Mundo real · Chile".
+
+**Verificado**
+- 207 tests (nuevo `tests/chile.test.ts`, 18): margen y distancia; lectura de mindicador, día chileno en verano e invierno, guardado roto, estado y anclas; cada generador con sus pasos sobre toda la grilla de UF (35.000 a 50.000) y dólar (700 a 1.300); agregar IVA para todo neto en centenas hasta 99.900; − 16% a menos de 0,06% para todo bruto de 5.000 a 299.900; 12m + 66m² a menos de 0,1 punto en cada tasa que se pregunta; resta de Fisher a menos de 0,1 punto; cada cuenta de textos y visuales. `npm run build` sin errores.
+- Jugado en 390 × 844 en oscuro y claro: Hoy con 5 pestañas, Mundo, Ronda Chile (error con camino y exacto), las 7 lecciones (truco, porqué, regla y guiada) y una respuesta con margen bien. Cero errores de consola.
+
+**Decisiones**
+- Fuente: mindicador.cl (gratis, sin clave; la API de la CMF pide una clave que quedaría pública). Que se pueda leer desde el iPhone (CORS) no se pudo probar desde acá: confianza media. Si falla, la app sigue con el último valor y el respaldo es un archivo diario publicado por GitHub.
+- Márgenes: plata 1% (propina también acepta redondear a la centena), sacar IVA 0,5%, tasas 0,1 punto. Agregar IVA es exacto.
+- Los textos de las lecciones usan los valores del 16-12-2026; los problemas, los del día.
+- Rentabilidad anualizada, regla del 72 y CAGR siguen en el 3b.
+
+**Pendiente**
+- Probar en iPhone (que bajen los valores) y 3 días de uso; ver "Para cerrar el hito 3".
+- Sueldo líquido, dividendo hipotecario y otras monedas quedaron fuera.
 
 ### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · hito M
 

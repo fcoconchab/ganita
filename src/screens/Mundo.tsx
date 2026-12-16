@@ -1,0 +1,152 @@
+// Pestaña Mundo real (hito 3): los valores de hoy en Chile, sus anclas para calcular de cabeza,
+// las lecciones de plata y la Ronda Chile (escenarios mezclados de lo aprendido).
+import { fmt } from "../core/facts";
+import { dolarAnchor, ratesStatus, shortDate, ufAnchor, ufInDollars, type Quote, type Rates } from "../core/indicadores";
+import type { Progress } from "../core/storage";
+import { CHILE_LESSON_IDS, LESSONS } from "../content/lessons";
+import { lessonPacing } from "../core/ladder";
+import { IconRefresh } from "../ui/icons";
+import type { RatesState } from "../ui/rates";
+import { Node } from "./Learn";
+
+interface Props {
+  progress: Progress;
+  now: number;
+  rates: Rates;
+  ratesState: RatesState;
+  onRefresh: () => void;
+  onTechnique: (id: string) => void;
+  onRound: () => void;
+}
+
+/** Preguntas de la Ronda Chile. */
+export const ROUND_COUNT = 8;
+
+const GROUPS: { title: string; note: string; ids: string[] }[] = [
+  { title: "Compras", note: "IVA y la cuenta del restorán", ids: ["iva", "siniva", "propina"] },
+  { title: "UF y dólar", note: "Con el valor de hoy", ids: ["uf", "dolar"] },
+  { title: "Rentabilidades", note: "Créditos, depósitos e inflación", ids: ["tasa", "real"] },
+];
+
+/** 41.558,04 → ["41.558", "04"] (sin redondear la parte entera). */
+const money = (v: number): [string, string] => {
+  const [i, d] = v.toFixed(2).split(".");
+  return [fmt(Number(i)), d];
+};
+
+/** El dólar de los últimos días como una curva fina, con su mínimo y máximo. */
+function Spark({ serie }: { serie: Quote[] }) {
+  const vs = serie.map((q) => q.value);
+  const lo = Math.min(...vs), hi = Math.max(...vs);
+  const span = hi - lo || 1;
+  const x = (k: number) => 4 + (k / (serie.length - 1)) * 292;
+  const y = (v: number) => 40 - ((v - lo) / span) * 34;
+  const d = vs.map((v, k) => `${k ? "L" : "M"}${x(k).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+  const last = vs[vs.length - 1];
+  return (
+    <div className="m-spark">
+      <svg viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">
+        <path d={`${d} L${x(vs.length - 1)} 46 L4 46 Z`} className="area" />
+        <path d={d} className="curve" />
+        <circle cx={x(vs.length - 1)} cy={y(last)} r="3.5" className="dot" />
+      </svg>
+      <div className="row between small muted num">
+        <span>{shortDate(serie[0].date)}</span>
+        <span>mín {fmt(Math.round(lo))} · máx {fmt(Math.round(hi))}</span>
+        <span>{shortDate(serie[serie.length - 1].date)}</span>
+      </div>
+    </div>
+  );
+}
+
+export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique, onRound }: Props) {
+  const lessons = CHILE_LESSON_IDS.map((id) => LESSONS.find((l) => l.id === id)!);
+  const learned = lessons.filter((l) => progress.lessons[l.id]);
+  const status = ratesStatus(rates, now, ratesState === "fallo");
+  const ua = ufAnchor(rates.uf.value);
+  const da = dolarAnchor(rates.dolar.value);
+  const next = lessonPacing(progress, LESSONS, now).next;
+  const firstNew = lessons.find((l) => !progress.lessons[l.id]);
+
+  return (
+    <div className="screen">
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <span className="eyebrow">Aplicar · Chile</span>
+        <h1 className="title-xl">Mundo real</h1>
+        <p className="muted">Las cuentas de plata de todos los días, con los valores de hoy.</p>
+      </div>
+
+      <div className="card hero m-today">
+        <div className="row between">
+          <span className="eyebrow">Hoy en Chile</span>
+          <button className={`m-refresh${ratesState === "bajando" ? " spin" : ""}`} onClick={onRefresh} aria-label="Actualizar valores" disabled={ratesState === "bajando"}>
+            <IconRefresh />
+          </button>
+        </div>
+        <div className="m-quotes">
+          <div>
+            <span className="m-q-name">UF</span>
+            <b className="num">${money(rates.uf.value)[0]}<small>,{money(rates.uf.value)[1]}</small></b>
+            <span className="small muted num">{shortDate(rates.uf.date)}</span>
+          </div>
+          <div>
+            <span className="m-q-name">Dólar</span>
+            <b className="num">${money(rates.dolar.value)[0]}<small>,{money(rates.dolar.value)[1]}</small></b>
+            <span className="small muted num">{shortDate(rates.dolar.date)}</span>
+          </div>
+        </div>
+        {rates.serie && rates.serie.length > 2 && <Spark serie={rates.serie} />}
+        <div className="m-anchors">
+          <span className="small muted" style={{ fontWeight: 700 }}>Para calcular hoy</span>
+          <div className="m-chips num">
+            <span><small>UF</small>≈ {fmt(ua.anchor)}{ua.rest ? <i> = {fmt(ua.base)} + {fmt(ua.rest)}</i> : null}</span>
+            <span><small>Dólar</small>≈ {fmt(da.anchor)}{da.rest ? <i> = {fmt(da.base)} {da.rest > 0 ? "+" : "−"} {fmt(Math.abs(da.pct))}%</i> : null}</span>
+            <span><small>1 UF</small>≈ US$ {fmt(ufInDollars(rates))}</span>
+          </div>
+        </div>
+        <p className={`small m-status${status.stale ? " stale" : ""}`}>
+          <i />{status.label}{ratesState === "bajando" ? " · actualizando…" : ""}
+        </p>
+      </div>
+
+      <div className="card m-round">
+        <div className="row between">
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span className="eyebrow">Ronda Chile</span>
+            <h3 className="card-title" style={{ fontSize: 21 }}>{ROUND_COUNT} escenarios mezclados</h3>
+          </div>
+          <span className="m-round-n num">{learned.length}/{lessons.length}</span>
+        </div>
+        <p className="small muted">
+          {learned.length
+            ? `Arriendos, cuentas, compras en dólares y créditos, con ${learned.length === 1 ? "la lección" : `las ${learned.length} lecciones`} de plata que ya aprendiste. Es práctica: no mueve tus repasos.`
+            : "Aprende tu primera lección de abajo y la ronda se abre: arriendos en UF, cuentas con propina, compras en dólares."}
+        </p>
+        <button className="btn block" disabled={!learned.length} onClick={onRound}>Jugar la ronda</button>
+      </div>
+
+      {GROUPS.map((g) => (
+        <section key={g.title} className="tramo">
+          <div className="tramo-head">
+            <span className="tramo-n shows">$</span>
+            <span className="tramo-name">
+              <b>{g.title}</b>
+              <span className="small muted">{g.note}</span>
+            </span>
+            <span className="tramo-count num">{g.ids.filter((id) => progress.lessons[id]).length}/{g.ids.length}</span>
+          </div>
+          <div className="nodes">
+            {g.ids.map((id) => {
+              const l = lessons.find((x) => x.id === id)!;
+              return <Node key={id} l={l} p={progress} now={now} current={next?.id === id || (!next && firstNew?.id === id)} onTap={() => onTechnique(id)} />;
+            })}
+          </div>
+        </section>
+      ))}
+
+      <p className="small muted" style={{ textAlign: "center", padding: "0 12px" }}>
+        UF y dólar observado de mindicador.cl, con datos del Banco Central y el SII. Sin conexión se usa el último valor guardado.
+      </p>
+    </div>
+  );
+}

@@ -39,3 +39,15 @@ export const IconDown = () => (
 export const IconSpark = () => (
   <svg viewBox="0 0 24 24" {...P}><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" /><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></svg>
 );
+
+export const IconCheck = () => (
+  <svg viewBox="0 0 24 24" {...P}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+);
+/** Mundo real: una moneda con el signo $. */
+export const IconCoin = () => (
+  <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="8.5" /><path d="M14.6 9.2c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2.1c1.6.4 2.7 1 2.7 2.2s-1.2 2.1-2.7 2.1c-1.2 0-2.3-.5-2.8-1.5M12 6.3v1.5M12 16.2v1.5" /></svg>
+);
+/** Actualizar (flecha en círculo). */
+export const IconRefresh = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" {...P}><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" /><path d="M19.5 4.5v4h-4" /></svg>
+);

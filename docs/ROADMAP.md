@@ -36,7 +36,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Construido · 8 lecciones (motor general, 3 métodos y la base de casos); falta probar en iPhone y 3 días de uso · ficha abajo |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Construido · 2 lecciones, potencias P3 y P5 en el Arsenal, pestaña Shows y modo público; falta tu show en vivo y 3 días de uso · ficha abajo |
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones, ficha aprobada; falta probar en iPhone y 3 días de uso · ficha abajo |
-| 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Ficha propuesta (16-12) · ficha abajo |
+| 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Construido · pestaña Mundo, valores del día, respuesta aproximada y 7 lecciones; falta probar en iPhone (sobre todo que bajen la UF y el dólar) y 3 días de uso · ficha abajo |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
@@ -45,7 +45,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 
 ### Ficha del hito 3 · Mundo real · Chile
 
-Propuesta el 16-12-2026, esperando aprobación de Francisco.
+Aprobada por Francisco el 16-12-2026, tal como está (tarjeta).
 
 **Qué:** las cuentas de plata de todos los días en Chile, con los valores del día: IVA, propina y cuenta dividida, UF, dólar y rentabilidades. Abre el cuarto pilar: la pestaña **Mundo**.
 

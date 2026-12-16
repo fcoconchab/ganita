@@ -2,7 +2,7 @@ import { useState } from "react";
 import catalog from "../content/techniques.json";
 import { LESSONS } from "../content/lessons";
 import type { Lesson } from "../content/lessons/types";
-import { GOALS, META, OPS, TRAMOS, TREES, type Goal, type OpId } from "../content/learn";
+import { GOALS, META, MUNDO, OPS, TRAMOS, TREES, tramoLabel, type Goal, type OpId } from "../content/learn";
 import { STAGE_LABEL, daysUntilDue, lessonLadder, lessonPacing, type LadderState } from "../core/ladder";
 import { tierProgress } from "../core/session";
 import { skillKey } from "../core/daily";
@@ -17,6 +17,7 @@ interface Props {
   onTechnique: (id: string) => void;
   onArsenal: () => void;
   onShows: () => void;
+  onMundo: () => void;
 }
 
 type Lens = "ruta" | "herramientas";
@@ -29,7 +30,7 @@ export function stageLine(p: Progress, l: Lesson, s: LadderState, now: number) {
   return `${STAGE_LABEL[s.stage]} · ${when}`;
 }
 
-function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; now: number; current: boolean; onTap: () => void }) {
+export function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; now: number; current: boolean; onTap: () => void }) {
   const s = lessonLadder(p, l, now);
   return (
     <button className={`node${s.stage === "nueva" ? " new" : ""}`} onClick={onTap}>
@@ -43,7 +44,7 @@ function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; now: numb
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo }: Props) {
   const [lens, setLens] = useState<Lens>("ruta");
   const [goal, setGoal] = useState<Goal | "todo">("todo");
   const [op, setOp] = useState<OpId>("mult");
@@ -75,7 +76,7 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
 
           {next ? (
             <div className="card hero next-card">
-              <span className="eyebrow">Sigue aquí · {META[next.id].tramo ? `tramo ${META[next.id].tramo}` : "shows"}</span>
+              <span className="eyebrow">Sigue aquí · {tramoLabel(META[next.id])}</span>
               <div className="row">
                 <Ring level={0} icon={next.icon} size={64} current />
                 <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
@@ -164,6 +165,28 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
                 </div>
                 <div className="nodes">
                   {shows.map((l) => (
+                    <Node key={l.id} l={l} p={progress} now={now} current={next?.id === l.id} onTap={() => onTechnique(l.id)} />
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
+
+          {(() => {
+            const mundo = LESSONS.filter((l) => META[l.id].tramo === MUNDO && fits(l));
+            if (!mundo.length) return null;
+            return (
+              <section className="tramo">
+                <div className="tramo-head">
+                  <span className="tramo-n shows">$</span>
+                  <span className="tramo-name">
+                    <b>Mundo real · Chile</b>
+                    <span className="small muted">Aparte de la ruta: IVA, UF, dólar y tasas</span>
+                  </span>
+                  <button className="link small" onClick={onMundo}>Ver Mundo</button>
+                </div>
+                <div className="nodes">
+                  {mundo.map((l) => (
                     <Node key={l.id} l={l} p={progress} now={now} current={next?.id === l.id} onTap={() => onTechnique(l.id)} />
                   ))}
                 </div>

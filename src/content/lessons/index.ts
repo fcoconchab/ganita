@@ -18,6 +18,13 @@ import { variationLesson } from "./variation";
 import { x11Lesson } from "./x11";
 import { x5Lesson } from "./x5";
 import { x9Lesson } from "./x9";
+import { ivaLesson } from "./iva";
+import { sinivaLesson } from "./siniva";
+import { propinaLesson } from "./propina";
+import { ufLesson } from "./uf";
+import { dolarLesson } from "./dolar";
+import { tasaLesson } from "./tasa";
+import { realLesson } from "./real";
 
 export const LESSONS: Lesson[] = [
   x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
@@ -25,4 +32,8 @@ export const LESSONS: Lesson[] = [
   divLesson, fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
   cubicaLesson, quintaLesson,
   nikLesson, dsqLesson,
+  ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, tasaLesson, realLesson,
 ];
+
+/** Lecciones de Mundo real · Chile (hito 3), en el orden de la pestaña Mundo. */
+export const CHILE_LESSON_IDS = ["iva", "siniva", "propina", "uf", "dolar", "tasa", "real"];

@@ -1,5 +1,6 @@
 // Generadores de problemas por habilidad. Cada uno devuelve un problema nuevo
 // con su respuesta, usando un generador aleatorio inyectable (para tests).
+import { CHILE_GENERATORS } from "./chile";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -20,7 +21,32 @@ export interface Display {
   ask?: string;
   /** unidad que acompaña la respuesta: "%", "millones" */
   unit?: string;
+  /** contexto sobre el enunciado (Mundo real): "Arriendo", "Cena para 6" */
+  lead?: string;
 }
+
+/**
+ * Margen aceptado (Mundo real): `rel` es una fracción de la respuesta (0,01 = 1%), `abs` va en las unidades de la
+ * respuesta (0,1 punto en tasas). Con margen no se corrige al llegar al largo: se responde con la tecla Listo.
+ */
+export interface Tol {
+  rel?: number;
+  abs?: number;
+}
+
+/** ¿`x` queda dentro del margen? Sin margen, tiene que ser exacto. */
+export function withinTol(x: number, answer: number, tol?: Tol): boolean {
+  if (!Number.isFinite(x)) return false;
+  const lim = Math.max(tol?.rel ? Math.abs(answer) * tol.rel : 0, tol?.abs ?? 0);
+  return Math.abs(x - answer) <= lim + 1e-9;
+}
+
+/** Cómo se dice el margen: "± 1%" o "± 0,1 punto". */
+export const tolText = (tol: Tol) =>
+  tol.rel ? `± ${String(tol.rel * 100).replace(".", ",")}%` : `± ${String(tol.abs).replace(".", ",")} ${tol.abs === 1 ? "punto" : "puntos"}`;
+
+/** Lo tecleado como número: "1456000" → 1456000 · "60,1" → 60.1 */
+export const typedNumber = (s: string) => (s === "" ? NaN : Number(s.replace(",", ".")));
 
 export interface Problem {
   a: number;
@@ -38,6 +64,8 @@ export interface Problem {
   hint: HintPart[];
   /** parciales que se escriben antes del total (Pizarra que se borra, hito M) */
   parts?: Part[];
+  /** margen aceptado (Mundo real): se responde con Listo y se muestra el exacto */
+  tol?: Tol;
 }
 
 /** Un parcial de la Pizarra: "64 × 40" = 2.560. */
@@ -45,6 +73,14 @@ export interface Part {
   label: string;
   value: number;
 }
+
+/** Lo opcional de un problema que viaja a la pregunta: enunciado, coma, parciales y margen. */
+export const problemExtras = (p: Problem) => ({
+  ...(p.display ? { display: p.display } : {}),
+  ...(p.comma ? { comma: true } : {}),
+  ...(p.parts ? { parts: p.parts } : {}),
+  ...(p.tol ? { tol: p.tol } : {}),
+});
 
 /** Lo que hay que teclear: sin puntos de miles, con coma decimal. 12.5 → "12,5". */
 export const answerText = (n: number) => String(n).replace(".", ",");
@@ -808,4 +844,5 @@ export const GENERATORS: Record<string, Generator> = {
   "pot.cuadrados-terminados-en-5": sq5,
   "mem.decir-los-parciales-en-voz-alta": soltar,
   "mem.bloques-de-3-digitos": bloques,
+  ...CHILE_GENERATORS,
 };

@@ -31,7 +31,7 @@ Público: primero Francisco (parte desde cero, con tablas lentas bajo presión).
 | **Caminos** | Enseña técnicas, una lección a la vez | Lección de 6 pasos | Camino Védico → Nikhilam |
 | **Arsenal** | Automatiza hechos para recordarlos en menos de 1,5 s | Hecho (pregunta → respuesta fija) | 7 × 8 = 56 |
 | **Shows** | Entrena hazañas para impresionar, con guion. Pestaña propia: cada show con su lección, un ensayo de 5 con reloj (récord) y el modo público | Show (lección + ensayo + modo público, `src/core/shows.ts`) | Raíz cúbica de 6 dígitos |
-| **Mundo real** | Aplica todo a situaciones con contexto | Escenario (texto + generador) | "35 UF en dólares" |
+| **Mundo real** | Aplica todo a situaciones con contexto. Pestaña propia (hito 3): UF y dólar del día, lecciones de plata y la Ronda Chile | Escenario (texto + generador): problema con contexto (`display.lead`) y margen (`tol`) | "Arriendo · 18 UF ¿en pesos?" |
 | **Mapa** | Muestra el progreso: lo dominado brilla, lo que se olvida se apaga | Vista del catálogo | Matriz rama × nivel |
 | **Hoy** | Arma la sesión diaria, sin que tengas que decidir | Cola de ítems | 12 minutos mezclados |
 
@@ -181,7 +181,7 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 |---|---|---|
 | **0 · Arsenal** | Diagnóstico, repaso espaciado de hechos, mapa del Arsenal, sesión diaria, primera lección (×11) | **En construcción** |
 | 1 · Núcleo | Unas 10 lecciones del nivel N2 (compensación, complemento, distributiva, ×5, ×9, cuadrados en 5, %) | Pendiente |
-| 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera con un modo entrevista que no se bloquea por niveles (propuesta en `docs/CASOS.md`, hito 3b) | Pendiente |
+| 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera con un modo entrevista que no se bloquea por niveles (propuesta en `docs/CASOS.md`, hito 3b) | Chile construido (hito 3) |
 | 3 · Shows | Raíces de potencias perfectas (hito 2: cúbica y quinta, con modo público), calendario, 1/7, dígito escondido | Raíces construidas |
 | 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Pendiente |
 | 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Pendiente |
@@ -221,6 +221,8 @@ ganita/
 │   │   ├── facts.ts          hechos del Arsenal y estrategias de respaldo
 │   │   ├── session.ts        arma la sesión diaria
 │   │   ├── shows.ts          shows: definición, número del público y récords del ensayo
+│   │   ├── chile.ts          generadores de Mundo real (IVA, propina, UF, dólar, tasas)
+│   │   ├── indicadores.ts    UF y dólar del día: leer, guardar, anclas y estado
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
@@ -228,7 +230,7 @@ ganita/
 │   │   ├── techniques.json   catálogo completo de técnicas
 │   │   └── lessons/          una lección por archivo
 │   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla)
-│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, modo público, Lección, Sesión, Ajustes, Tiempos)
+│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Ajustes, Tiempos)
 │   └── styles/               tokens de diseño y estilos
 └── tests/                    pruebas de la lógica
 ```
@@ -272,6 +274,23 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
 - **Cero culpa**: racha con días libres permitidos, sin notificaciones agresivas.
 
 ---
+
+### Mundo real · Chile (hito 3)
+
+```
+mindicador.cl ──► valores del día ──► ganita:indicadores ──► currentRates() ──► generadores de UF y dólar
+ (al abrir y        UF + dólar           (aparte del           (si no hay red:
+  al volver otro    + 30 días del        progreso, sin          último guardado;
+  día)              dólar                migración)             si nunca: 16-12-2026)
+```
+
+| Pieza | Dónde | Regla |
+|---|---|---|
+| Valores del día | `src/core/indicadores.ts`, `src/ui/rates.ts` | Se bajan al abrir la app y al volver otro día (8 s de espera). Fuera de rango (UF 35.000 a 50.000, dólar 700 a 1.300) se descartan. Anclas del día: UF a la centena (41.600 = 40.000 + 1.600) y dólar a múltiplo de 5 (1.025 = 1.000 + 2,5%) |
+| Respuesta aproximada | `tol` del problema, `withinTol` en `src/core/generators.ts` | Plata ± 1% (propina también acepta redondear a la centena), sacar IVA ± 0,5%, tasas ± 0,1 punto. Con margen no se corrige al llegar al largo: aparece la tecla **Listo** (teclado de 4 columnas con 000) y al responder se ve el exacto y la distancia |
+| Contexto | `display.lead` | "Arriendo", "Cena para 6": se muestra sobre el enunciado |
+| Lecciones | `src/core/chile.ts`, `src/content/lessons/{iva,siniva,propina,uf,dolar,tasa,real}.ts` | Tramo aparte (`MUNDO = 8`), como los shows. Árbol **Plata** en Herramientas |
+| Ronda Chile | Pestaña Mundo | 8 escenarios de las lecciones de plata aprendidas, nunca dos seguidos de la misma. Es práctica (claves `l:`): no mueve los repasos |
 
 ### Modo público (hito 2)
 

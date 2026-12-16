@@ -6,15 +6,17 @@ import { buildDiagnostic, rng, type Items, type Question } from "./core/session"
 import { newItem, relearn, review } from "./core/srs";
 import { mergeProgress } from "./core/backup";
 import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type Progress, type Settings as SettingsT } from "./core/storage";
-import { LESSONS } from "./content/lessons";
+import { CHILE_LESSON_IDS, LESSONS } from "./content/lessons";
 import { VISUALS } from "./content/lessons/visuals";
 import { CONFUSES, longRouteOf } from "./content/learn";
 import { lessonLadder, pizarraLevel } from "./core/ladder";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_PEEK_MS, GUARDA_ROUNDS, guardaKey, guardaLevel, guardaRound, masked } from "./core/guarda";
 import { TechniqueSheet } from "./screens/TechniqueSheet";
-import { GENERATORS, problemId } from "./core/generators";
+import { GENERATORS, problemExtras, problemId } from "./core/generators";
 import { REHEARSAL_COUNT, SHOW_BY_ID, SHOW_GOAL_MS, showKey, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
+import { Mundo, ROUND_COUNT } from "./screens/Mundo";
+import { useRates } from "./ui/rates";
 import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
 import { Settings } from "./screens/Settings";
@@ -24,12 +26,12 @@ import { Summary } from "./screens/Summary";
 import { Times } from "./screens/Times";
 import { Today } from "./screens/Today";
 import { Drill, type DrillMode, type DrillQuestion, type DrillResult } from "./ui/Drill";
-import { IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
+import { IconCoin, IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
 import { setHaptics } from "./ui/haptics";
 import { setSound } from "./ui/sound";
 import { applyTheme, onSystemThemeChange } from "./ui/theme";
 
-type Tab = "hoy" | "arsenal" | "aprender" | "shows";
+type Tab = "hoy" | "arsenal" | "aprender" | "shows" | "mundo";
 type View =
   | { type: "tabs" }
   | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items }
@@ -78,6 +80,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("hoy");
   const [view, setView] = useState<View>({ type: "tabs" });
   const [undo, setUndo] = useState(() => loadUndo());
+  const { rates, state: ratesState, refresh: refreshRates } = useRates();
   const now = Date.now();
 
   useEffect(() => { save(progress); }, [progress]);
@@ -198,12 +201,39 @@ export default function App() {
       seen.add(pid);
       const key = due ? skillKey(id) : `l:${id}:${pid}`;
       const level = pizarraLevel(lessonLadder(progress, lesson, Date.now()).stage);
-      qs.push(skillDrill({ key, a: p.a, b: p.b, answer: p.answer, op: p.op, isNew: false, steps: p.steps, ...(p.display ? { display: p.display } : {}), ...(p.comma ? { comma: true } : {}), ...(p.parts ? { parts: p.parts } : {}) }, id, level));
+      qs.push(skillDrill({ key, a: p.a, b: p.b, answer: p.answer, op: p.op, isNew: false, steps: p.steps, ...problemExtras(p) }, id, level));
     }
     setView({
       type: "drill", title: lesson.title, mode: "review", questions: qs, fastMs: lesson.targetMs / 2, before: progress.items,
       note: due ? "Contó como el repaso de hoy de esta técnica." : "Práctica extra: no cambia la fecha de su próximo repaso.",
     });
+  };
+
+  /**
+   * Ronda Chile: escenarios mezclados de las lecciones de Mundo real ya aprendidas, nunca dos seguidas de la misma.
+   * Es práctica: no mueve el calendario de repasos (claves l:…).
+   */
+  const startRound = () => {
+    const ids = CHILE_LESSON_IDS.filter((id) => progress.lessons[id]);
+    if (!ids.length) return;
+    const rand = rng(Date.now());
+    const t = Date.now();
+    const seen = new Set<string>();
+    const qs: DrillQuestion[] = [];
+    let prev = "";
+    for (let k = 0; qs.length < ROUND_COUNT && k < 400; k++) {
+      const pool = ids.length > 1 ? ids.filter((x) => x !== prev) : ids;
+      const id = pool[Math.floor(rand() * pool.length)];
+      const lesson = LESSONS.find((l) => l.id === id)!;
+      const p = GENERATORS[lesson.techniqueId](rand);
+      const pid = `${id}:${problemId(p)}`;
+      if (seen.has(pid)) continue;
+      seen.add(pid);
+      prev = id;
+      const level = pizarraLevel(lessonLadder(progress, lesson, t).stage);
+      qs.push(skillDrill({ key: `l:${pid}`, a: p.a, b: p.b, answer: p.answer, op: p.op, isNew: false, steps: p.steps, ...problemExtras(p) }, id, level));
+    }
+    setView({ type: "drill", title: "Ronda Chile", mode: "review", questions: qs, fastMs: 4000, before: progress.items, note: "Práctica con contexto: no cambia la fecha de tus repasos." });
   };
 
   /** Guarda y calcula: 10 rondas al nivel actual. Queda en el registro con modo "guarda". */
@@ -369,6 +399,7 @@ export default function App() {
           onTechnique={(id) => setView({ type: "technique", id })}
           onArsenal={() => setTab("arsenal")}
           onShows={() => setTab("shows")}
+          onMundo={() => setTab("mundo")}
         />
       )}
       {tab === "shows" && (
@@ -380,11 +411,20 @@ export default function App() {
           onPracticeTier={practiceTier}
         />
       )}
-      <nav className="tabbar four">
+      {tab === "mundo" && (
+        <Mundo
+          progress={progress} now={now} rates={rates} ratesState={ratesState}
+          onRefresh={() => void refreshRates()}
+          onTechnique={(id) => setView({ type: "technique", id })}
+          onRound={startRound}
+        />
+      )}
+      <nav className="tabbar five">
         <button className="tab" aria-current={tab === "hoy" ? "page" : undefined} onClick={() => setTab("hoy")}><IconToday />Hoy</button>
         <button className="tab" aria-current={tab === "arsenal" ? "page" : undefined} onClick={() => setTab("arsenal")}><IconGrid />Arsenal</button>
         <button className="tab" aria-current={tab === "aprender" ? "page" : undefined} onClick={() => setTab("aprender")}><IconPath />Aprender</button>
         <button className="tab" aria-current={tab === "shows" ? "page" : undefined} onClick={() => setTab("shows")}><IconSpark />Shows</button>
+        <button className="tab" aria-current={tab === "mundo" ? "page" : undefined} onClick={() => setTab("mundo")}><IconCoin />Mundo</button>
       </nav>
     </div>
   );

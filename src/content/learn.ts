@@ -1,13 +1,15 @@
 // Cómo se ordena Aprender (hito D): tramos de la ruta, metas, árboles "¿Qué técnica uso?"
 // y la comparación de rutas de cada lección. Todo son datos: cada ejemplo se verifica en tests/learn.test.ts.
 import { fmt } from "../core/facts";
+import { DEFAULT_RATES } from "../core/indicadores";
+import { ivaAddSteps, ivaOutSteps, rateSteps, realSteps, ufToPesosSteps, usdToPesosSteps } from "../core/chile";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
 export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
-export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz";
+export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata";
 
 export const GOALS: { id: Goal | "todo"; label: string }[] = [
   { id: "todo", label: "Todo" },
@@ -24,10 +26,14 @@ export const OPS: { id: OpId; icon: string; label: string }[] = [
   { id: "pct", icon: "%", label: "Porcentajes" },
   { id: "mag", icon: "10⁶", label: "Magnitudes" },
   { id: "raiz", icon: "∛", label: "Raíces" },
+  { id: "plata", icon: "$", label: "Plata en Chile" },
 ];
 
+/** Tramo de las lecciones de Mundo real · Chile (hito 3): van aparte de la ruta, como los shows. */
+export const MUNDO = 8;
+
 export interface LessonMeta {
-  tramo: number; // 1 a 7; 0 = Shows (aparte)
+  tramo: number; // 1 a 7; 0 = Shows (aparte); 8 = Mundo real (aparte)
   op: OpId;
   goals: Goal[];
   /** de dónde viene: la escuela va en la ficha, no ordena la ruta */
@@ -45,7 +51,7 @@ export const META: Record<string, LessonMeta> = {
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp"] },
   dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
-  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag"] },
+  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina"] },
   frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div"] },
   pct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["var", "frac"] },
   var: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["pct"] },
@@ -55,7 +61,17 @@ export const META: Record<string, LessonMeta> = {
   dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5"] },
   cubica: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["quinta"] },
   quinta: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["cubica"] },
+  iva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: IVA de 19% (desde octubre de 2003)", confuses: ["siniva"] },
+  siniva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: el neto son 100 de cada 119", confuses: ["iva"] },
+  propina: { tramo: MUNDO, op: "plata", goals: ["diario"], origin: "Chile: el 10% sugerido de la mesa", confuses: ["div"] },
+  uf: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: UF diaria del SII", confuses: ["dolar"] },
+  dolar: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Banco Central: dólar observado", confuses: ["uf"] },
+  tasa: { tramo: MUNDO, op: "plata", goals: ["finanzas", "entrevista"], origin: "Interés compuesto: 66 pares de meses", confuses: ["real"] },
+  real: { tramo: MUNDO, op: "plata", goals: ["finanzas", "entrevista"], origin: "Irving Fisher (1930)", confuses: ["tasa"] },
 };
+
+/** "tramo 3", "shows" o "mundo real": dónde va una lección. */
+export const tramoLabel = (m: LessonMeta) => (m.tramo === 0 ? "shows" : m.tramo === MUNDO ? "mundo real" : `tramo ${m.tramo}`);
 
 /** Pares confundibles para la sesión de Hoy (simétricos por construcción). */
 export const CONFUSES: Record<string, string[]> = Object.fromEntries(Object.entries(META).map(([id, m]) => [id, m.confuses]));
@@ -123,6 +139,15 @@ export const TREES: Record<OpId, TreeRow[]> = {
   raiz: [
     { q: "¿Raíz cúbica de un cubo de 4 a 6 cifras?", lesson: "cubica", ex: "∛300.763 = 67" },
     { q: "¿Raíz quinta?", lesson: "quinta", ex: "⁵√69.343.957 = 37" },
+  ],
+  plata: [
+    { q: "¿Precio neto y quieres el total?", lesson: "iva", ex: "50.000 + 10.000 − 500 = 59.500" },
+    { q: "¿Total con IVA y quieres el neto?", lesson: "siniva", ex: "35.700 ÷ 119 × 100 = 30.000" },
+    { q: "¿Una cuenta con propina entre varios?", lesson: "propina", ex: "84.000 ÷ 4 + 2.100 = 23.100" },
+    { q: "¿UF a pesos o al revés?", lesson: "uf", ex: "35 × 40.000 + 35 × 1.600 = 1.456.000" },
+    { q: "¿Dólares a pesos o al revés?", lesson: "dolar", ex: "1.200 × 1.000 + 1.200 × 25 = 1.230.000" },
+    { q: "¿Una tasa mensual que quieres al año?", lesson: "tasa", ex: "12 × 1% + 0,66% = 12,66%" },
+    { q: "¿Inflación de por medio, o UF + x?", lesson: "real", ex: "4% + 3,5% + 0,14% = 7,64%" },
   ],
 };
 
@@ -259,6 +284,55 @@ export const COMPARE: Record<string, Compare> = {
     verdict: "Probar 37⁵ de cabeza es imposible en un show; la terminación y el bloque de arriba la dan en dos miradas.",
   },
 };
+
+// Mundo real: con los valores del 16-12-2026 (los de los textos de las lecciones), no con los del día.
+const UF0 = DEFAULT_RATES.uf.value;
+const USD0 = DEFAULT_RATES.dolar.value;
+
+Object.assign(COMPARE, {
+  iva: {
+    prompt: "37.800 × 1,19", answer: 44982,
+    fast: { title: "+ 20% − 1%", steps: ivaAddSteps(37800) },
+    slow: { title: "Multiplicar por 1,19", steps: ["37.800 × 1 = 37.800", "37.800 × 0,19 = 7.182", "37.800 + 7.182", "= 44.982"] },
+    verdict: "× 0,19 es la cuenta difícil. El 20% es dividir por 5 y el 1% es correr la coma.",
+  },
+  siniva: {
+    prompt: "59.500 ÷ 1,19", answer: 50000,
+    fast: { title: "119 partes → 100", steps: ivaOutSteps(59500) },
+    slow: { title: "Probar netos", steps: ["¿45.000? 45.000 × 1,19 = 53.550, corto", "¿50.000? 50.000 × 1,19 = 59.500", "= 50.000"] },
+    verdict: "Si el total es un múltiplo de 119, el neto sale solo. Si no, resta el 16% y listo: sin probar.",
+  },
+  propina: {
+    prompt: "84.000 × 1,1 ÷ 4", answer: 23100,
+    fast: { title: "Dividir primero", steps: ["84.000 ÷ 4 = 21.000", "10% de 21.000 = 2.100", "21.000 + 2.100", "= 23.100"] },
+    slow: { title: "Propina y después dividir", steps: ["10% de 84.000 = 8.400", "84.000 + 8.400 = 92.400", "4 × 23.000 = 92.000, sobran 400", "= 23.100"] },
+    verdict: "Llegan igual, pero dividiendo primero los números son más chicos: 21.000 y su 10%.",
+  },
+  uf: {
+    prompt: "25 × 41.558,04", answer: 25 * UF0,
+    fast: { title: "Ancla 41.600", steps: ufToPesosSteps(25, UF0) },
+    slow: { title: "Con la UF exacta", steps: ["41.558,04 × 20 = 831.160,8", "41.558,04 × 5 = 207.790,2", "831.160,8 + 207.790,2", "= 1.038.951"] },
+    verdict: "Con el ancla quedas a 0,1% con dos productos redondos. La UF exacta obliga a cargar decimales que nadie te pide.",
+  },
+  dolar: {
+    prompt: "1.200 × 1.023,86", answer: 1200 * USD0,
+    fast: { title: "1.000 + 25", steps: usdToPesosSteps(1200, USD0) },
+    slow: { title: "Con el dólar exacto", steps: ["1.000 × 1.023,86 = 1.023.860", "200 × 1.023,86 = 204.772", "1.023.860 + 204.772", "= 1.228.632"] },
+    verdict: "Multiplicar por 1.000 y por 25 es correr ceros y sacar un cuarto; con 1.023,86 hay que sumar números de 7 cifras.",
+  },
+  tasa: {
+    prompt: "1% mensual", answer: 12.68, unit: "%",
+    fast: { title: "12m + 66m²", steps: rateSteps(1) },
+    slow: { title: "Mes a mes", steps: ["mes 1: 100 → 101", "mes 2: 101 → 102,01", "mes 3: 102,01 → 103,0301", "y así 12 veces", "= 12,68%"] },
+    verdict: "Multiplicar 12 veces por 1,01 de cabeza no se hace. 12 × 1 y 66 × 1 × 1 sí.",
+  },
+  real: {
+    prompt: "8% con inflación de 4%", answer: 3.85, unit: "%",
+    fast: { title: "Resta y un poco menos", steps: realSteps(8, 4) },
+    slow: { title: "Dividir 1,08 ÷ 1,04", steps: ["104 × 1,04 = 108,16, se pasa", "104 × 1,038 = 107,952, casi", "probar con más decimales…", "= 3,85%"] },
+    verdict: "La resta da el número en un paso; la corrección es una tabla: 4 × 4 = 16 centésimas.",
+  },
+} satisfies Record<string, Compare>);
 
 /** Ejemplo corto de la ficha: el problema de Compara rutas con su resultado. */
 export const exampleOf = (id: string) => {

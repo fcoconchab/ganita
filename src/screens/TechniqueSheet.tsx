@@ -2,7 +2,7 @@ import { useState } from "react";
 import { LESSONS } from "../content/lessons";
 import type { Lesson } from "../content/lessons/types";
 import { VISUALS } from "../content/lessons/visuals";
-import { META, OPS, TRAMOS, exampleOf } from "../content/learn";
+import { META, OPS, TRAMOS, exampleOf, tramoLabel } from "../content/learn";
 import { skillKey } from "../core/daily";
 import { FIX_DAYS, STAGES, STAGE_LABEL, STAGE_RULE, daysUntilDue, lessonLadder } from "../core/ladder";
 import type { Progress } from "../core/storage";
@@ -33,7 +33,8 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
   const whyStep = lesson.steps.find((x) => x.type === "why");
   const Visual = whyStep && "visual" in whyStep ? VISUALS[whyStep.visual] : undefined;
   const opLabel = OPS.find((o) => o.id === meta.op)!.label;
-  const tramo = meta.tramo ? `tramo ${meta.tramo}, ${TRAMOS.find((t) => t.n === meta.tramo)!.title.toLowerCase()}` : "shows";
+  const t = TRAMOS.find((x) => x.n === meta.tramo);
+  const tramo = t ? `tramo ${meta.tramo}, ${t.title.toLowerCase()}` : tramoLabel(meta);
   const confuses = meta.confuses.map((id) => LESSONS.find((l) => l.id === id)!).filter(Boolean);
 
   const when = !learned

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { haptic } from "./haptics";
-import { IconDelete } from "./icons";
+import { IconCheck, IconDelete } from "./icons";
 import { sfx } from "./sound";
 
 interface Props {
@@ -12,6 +12,13 @@ interface Props {
   disabled?: boolean;
   /** texto de la tecla de saltar ("No sé", "Se me fue") */
   skipLabel?: string;
+  /**
+   * Tecla Listo (respuestas con margen, Mundo real): el teclado pasa a 4 columnas, con Listo alto a la derecha
+   * y una tecla 000 para los pesos.
+   */
+  onEnter?: () => void;
+  /** Listo se enciende cuando hay algo que responder */
+  ready?: boolean;
 }
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -41,7 +48,7 @@ function Key({ label, className = "key", onPress, children, disabled }: { label:
 }
 
 /** Teclado numérico propio. También acepta el teclado físico (para practicar en el computador). */
-export function Keypad({ onDigit, onDelete, onSkip, comma, disabled, skipLabel = "No sé" }: Props) {
+export function Keypad({ onDigit, onDelete, onSkip, comma, disabled, skipLabel = "No sé", onEnter, ready }: Props) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (disabled) return;
@@ -49,10 +56,26 @@ export function Keypad({ onDigit, onDelete, onSkip, comma, disabled, skipLabel =
       else if (comma && (e.key === "," || e.key === ".")) onDigit(",");
       else if (e.key === "Backspace") onDelete();
       else if (e.key === "?" && onSkip) onSkip();
+      else if (e.key === "Enter" && onEnter) onEnter();
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [onDigit, onDelete, onSkip, comma, disabled]);
+  }, [onDigit, onDelete, onSkip, comma, disabled, onEnter]);
+
+  if (onEnter) {
+    return (
+      <div className="keypad wide" aria-label="Teclado numérico">
+        {KEYS.slice(0, 3).map((k) => <Key key={k} label={k} onPress={() => onDigit(k)} disabled={disabled}>{k}</Key>)}
+        <Key label="Borrar" className="key fn" onPress={onDelete} disabled={disabled}><IconDelete /></Key>
+        {KEYS.slice(3, 6).map((k) => <Key key={k} label={k} onPress={() => onDigit(k)} disabled={disabled}>{k}</Key>)}
+        <Key label="Listo" className={`key enter${ready ? " ready" : ""}`} onPress={onEnter} disabled={disabled}><IconCheck />Listo</Key>
+        {KEYS.slice(6, 9).map((k) => <Key key={k} label={k} onPress={() => onDigit(k)} disabled={disabled}>{k}</Key>)}
+        {comma ? <Key label="Coma" onPress={() => onDigit(",")} disabled={disabled}>,</Key> : <span />}
+        <Key label="0" onPress={() => onDigit("0")} disabled={disabled}>0</Key>
+        <Key label="Tres ceros" className="key zeros" onPress={() => { onDigit("0"); onDigit("0"); onDigit("0"); }} disabled={disabled}>000</Key>
+      </div>
+    );
+  }
 
   return (
     <div className="keypad" aria-label="Teclado numérico">

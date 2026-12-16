@@ -65,6 +65,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         answer: p.answer,
         ...(p.display ? { display: p.display } : {}),
         ...(p.comma ? { comma: true } : {}),
+        ...(p.tol ? { tol: p.tol } : {}),
         steps: p.steps,
         stepsTitle: "El camino",
         scaffold: guided
