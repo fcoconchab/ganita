@@ -1,4 +1,6 @@
 // Service worker: guarda la app para usarla sin internet.
+// El build reemplaza la versión de CACHE por una nueva en cada publicación (vite.config.ts),
+// así el teléfono detecta el cambio, instala este archivo y la app se recarga sola.
 // Estrategia: red primero para la página (para recibir versiones nuevas), caché primero para el resto.
 const CACHE = "ganita-v4";
 
