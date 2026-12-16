@@ -132,6 +132,8 @@ Las técnicas (lecciones) se miden con una escalera propia de 5 peldaños, calcu
 
 En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea.
 
+Aprender tiene tres vistas: **Ruta** (las lecciones por tramo), **Herramientas** (¿qué técnica uso?, por operación) y **Mapa** (el catálogo completo de `techniques.json` rama por rama y nivel por nivel, con búsqueda; `src/core/catalog.ts`). En el Mapa, una técnica con lección abre su ficha con el anillo; una que se entrena en el Arsenal lleva al Arsenal; el resto abre una ficha de referencia con su ejemplo. Los textos del catálogo se muestran tal cual, así que usan punto de miles (lo verifica `tests/catalog-map.test.ts`).
+
 **Pizarra que se borra (hito M):** las técnicas largas (distributiva, división corta, decir y soltar) traen parciales (`parts` en el problema). Antes del total se escriben según el peldaño (`pizarraLevel`): Aprendida = quedan a la vista · Fijada = se borran 1 s después · Fluida = no se escriben, solo se ve qué toca · Automática o más = solo el total. En la lección: guiada a la vista, libre se borra, jefe solo el total. Un parcial mal escrito se corrige a la vista pero no cuenta como error: califica el total.
 
 ---
@@ -212,7 +214,7 @@ ganita/
 │   ├── ARQUITECTURA.md       este documento
 │   ├── INSTRUCCIONES_PROYECTO.md
 │   ├── INVESTIGACION_PROMPT.md
-│   └── atlas.html            el mapa de técnicas (se abre en el navegador)
+│   └── atlas.html            el mapa de técnicas para escritorio (en la app, Aprender → Mapa)
 ├── public/                   íconos, manifest, service worker
 ├── src/
 │   ├── core/                 lógica pura, sin interfaz (con tests)
