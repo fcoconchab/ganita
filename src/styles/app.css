@@ -641,3 +641,16 @@ p { margin: 0; }
 /* la guía puede ser larga (raíces): parte en líneas por pieza, nunca a mitad de una */
 .scaffold { flex-wrap: wrap; justify-content: center; row-gap: 2px; text-align: center; max-width: 100%; }
 .scaffold > * { white-space: nowrap; }
+
+/* ---------- visuales del Védico I (hito 1c) ---------- */
+.nik { width: 100%; max-width: 300px; overflow: visible; }
+.vk { fill: var(--ink); font-family: var(--display); font-size: 38px; font-variant-numeric: lining-nums tabular-nums; }
+.vk.acc { fill: var(--accent); }
+.vk.strong { font-weight: 600; }
+.vk.muted { fill: var(--ink-3); }
+.xline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.hrule { stroke: var(--ink-2); stroke-width: 2; }
+.area .gone { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.2; }
+.area .hole { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.area .ring { fill: none; stroke: var(--good); stroke-width: 2; }
+.lbl.bad { fill: var(--bad); font-weight: 600; }

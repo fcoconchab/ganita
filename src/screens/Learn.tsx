@@ -9,11 +9,8 @@ interface Props {
   onLesson: (id: string) => void;
 }
 
-/** Próximas lecciones (Fase 1). Se muestran bloqueadas hasta que existan. */
-const SOON: { icon: string; title: string; path: string }[] = [
-  { icon: "≡", title: "Base cercana (Nikhilam)", path: "Védico" },
-  { icon: "a²", title: "Diferencia de cuadrados", path: "Védico" },
-];
+/** Próximas lecciones. Se muestran bloqueadas hasta que existan; sin ninguna, la sección no aparece. */
+const SOON: { icon: string; title: string; path: string }[] = [];
 
 export function Learn({ progress, onLesson }: Props) {
   return (
@@ -43,8 +40,9 @@ export function Learn({ progress, onLesson }: Props) {
         );
       })}
 
+      {SOON.length > 0 && (<>
       <div className="path-head" style={{ marginTop: 6 }}>
-        <span className="eyebrow">Próximamente · Fase 1</span>
+        <span className="eyebrow">Próximamente</span>
       </div>
       <div className="card" style={{ gap: 4, padding: "8px 18px" }}>
         {SOON.map((s) => (
@@ -58,6 +56,7 @@ export function Learn({ progress, onLesson }: Props) {
           </div>
         ))}
       </div>
+      </>)}
 
       <a className="card" href="./atlas.html" target="_blank" rel="noopener" style={{ textDecoration: "none", color: "inherit" }}>
         <span className="eyebrow">El mapa completo</span>

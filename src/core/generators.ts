@@ -562,6 +562,83 @@ export const fifthRoot: Generator = (rand, opts = {}) => {
   return rootProblem(root, 5);
 };
 
+// ---------------------------------------------------------------- base cercana (Nikhilam)
+
+/**
+ * Base 100: cada número se mira por su distancia a 100 (97 → −3, 104 → +4).
+ * Izquierda = un número más la distancia del otro (en cruz); derecha = producto de las distancias, con 2 cifras.
+ * Rango: los dos bajo 100 (91 a 99) o los dos sobre 100 (101 a 109), así la derecha nunca pasa de 81.
+ */
+export function nikhilamParts(a: number, b: number) {
+  const da = a - 100, db = b - 100;
+  const left = a + db; // = b + da
+  const right = da * db; // siempre positivo: los dos del mismo lado
+  return { da, db, left, right, answer: left * 100 + right };
+}
+
+export const nikhilamValid = (a: number, b: number) =>
+  (a >= 91 && a <= 99 && b >= 91 && b <= 99) || (a >= 101 && a <= 109 && b >= 101 && b <= 109);
+
+/** 97 × 96 → faltan 3 y 4 para 100 · 97 − 4 = 93 · 3 × 4 = 12 · 93 | 12 · = 9.312 */
+export function nikhilamSteps(a: number, b: number): string[] {
+  const { da, db, left, right } = nikhilamParts(a, b);
+  const under = da < 0;
+  const x = Math.abs(da), y = Math.abs(db);
+  return [
+    under ? `faltan ${x} y ${y} para 100` : `sobran ${x} y ${y} sobre 100`,
+    under ? `${a} − ${y} = ${left}` : `${fmt(a)} + ${y} = ${fmt(left)}`,
+    `${x} × ${y} = ${pad2(right)}`,
+    `${fmt(left)} | ${pad2(right)}`,
+    `= ${fmt(left * 100 + right)}`,
+  ];
+}
+
+/** hard = false: los dos entre 91 y 99 · hard = true: los dos entre 101 y 109. Nunca 100. */
+export const nikhilam: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  const lo = hard ? 101 : 91, hi = hard ? 109 : 99;
+  const a = int(rand, lo, hi);
+  const b = draw(() => int(rand, lo, hi), (k) => k !== a || rand() < 0.1);
+  const { da, db } = nikhilamParts(a, b);
+  const sign = hard ? "+" : "−";
+  return {
+    a, b, op: "×", answer: a * b, steps: nikhilamSteps(a, b),
+    hint: [{ hl: `${a} ${sign} ${Math.abs(db)}` }, "|", `${Math.abs(da)} × ${Math.abs(db)}`],
+  };
+};
+
+// ---------------------------------------------------------------- diferencia de cuadrados
+
+/** Dos números a la misma distancia d de un centro c: (c − d)(c + d) = c² − d². */
+export function diffSquaresParts(a: number, b: number) {
+  const c = (a + b) / 2, d = Math.abs(a - b) / 2;
+  return { c, d, c2: c * c, d2: d * d, answer: c * c - d * d };
+}
+
+/** 47 × 53 → centro 50, distancia 3 · 50² = 2.500 · 3² = 9 · 2.500 − 9 · = 2.491 */
+export function diffSquaresSteps(a: number, b: number): string[] {
+  const { c, d, c2, d2 } = diffSquaresParts(a, b);
+  return [`centro ${c}, distancia ${d}`, `${c}² = ${fmt(c2)}`, `${d}² = ${d2}`, `${fmt(c2)} − ${d2}`, `= ${fmt(c2 - d2)}`];
+}
+
+/** Centros del truco (redondos) y de la regla (terminados en 5, con distancia 1 a 4; y 100). */
+export const DSQ_EASY = [20, 30, 40, 50, 60, 70, 80, 90];
+export const DSQ_FIVE = [15, 25, 35, 45, 55, 65, 75, 85, 95];
+
+/** hard = false: centro 20 a 90, distancia 1 a 9 · hard = true: centro terminado en 5 (distancia 1 a 4) o centro 100 (1 a 9). */
+export const diffSquares: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  let c: number, d: number;
+  if (!hard) { c = pick(rand, DSQ_EASY); d = int(rand, 1, 9); }
+  else if (rand() < 0.7) { c = pick(rand, DSQ_FIVE); d = int(rand, 1, 4); }
+  else { c = 100; d = int(rand, 1, 9); }
+  const [a, b] = rand() < 0.5 ? [c - d, c + d] : [c + d, c - d];
+  return {
+    a, b, op: "×", answer: a * b, steps: diffSquaresSteps(a, b),
+    hint: [{ hl: `${c}² − ${d}²` }, "·", `centro ${c}`],
+  };
+};
+
 export const GENERATORS: Record<string, Generator> = {
   "rai.raiz-cubica-de-un-cubo-perfecto": cubeRoot,
   "rai.raiz-quinta-de-una-potencia-perfecta": fifthRoot,
@@ -573,6 +650,8 @@ export const GENERATORS: Record<string, Generator> = {
   "sum.compensacion": comp,
   "sum.complemento-todos-de-9-el-ultimo-de-10": complement,
   "mul.distributiva-de-izquierda-a-derecha": dist,
+  "mul.base-cercana-nikhilam": nikhilam,
+  "mul.diferencia-de-cuadrados": diffSquares,
   "mul.x11-y-x101": x11,
   "mul.x5-x25-x125": x5,
   "mul.x9-x99-x999": x9,
