@@ -3,38 +3,56 @@ import { GENERATORS, problemId } from "../core/generators";
 import { median } from "../core/mastery";
 import { rng } from "../core/session";
 import type { Lesson, LessonStep } from "../content/lessons/types";
+import { COMPARE } from "../content/learn";
 import { VISUALS } from "../content/lessons/visuals";
 import { Drill, type DrillMode, type DrillQuestion, type DrillResult } from "../ui/Drill";
 import { IconClose } from "../ui/icons";
 
 interface Props {
   lesson: Lesson;
+  /** ya aprobó el jefe alguna vez (no se ofrece el desafío de entrada) */
+  learned?: boolean;
   onExit: () => void;
   onComplete: (bossCorrect: number, medianMs: number) => void;
   /** cada respuesta, para el registro de tiempos */
   onAnswer?: (r: DrillResult) => void;
 }
 
-type Phase = "intro" | "drill" | "result";
+type Phase = "intro" | "drill" | "result" | "challenge" | "challenge-result";
+
+/** Paso que se muestra: los 6 de la lección más "Compara rutas" antes del jefe. */
+type Shown = LessonStep | { type: "compare"; title: string; body: string };
+
+/** Desafío de entrada: 3 problemas sin ayuda; si salen bien y bajo 2× la meta, salta a la práctica libre. */
+const CHALLENGE = 3;
 
 /** Espacios duros alrededor de ×, ÷, −, +, = y | para que una cuenta no se corte entre líneas. */
 const keepTogether = (t: string) => t.replace(/ ([×÷−+=|→]) /g, "\u00a0$1\u00a0");
 
-export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
+export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAnswer }: Props) {
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>("intro");
   const [run, setRun] = useState(0);
   const [last, setLast] = useState<DrillResult[]>([]);
-  const step = lesson.steps[idx];
+  const compare = COMPARE[lesson.id];
+  const steps = useMemo<Shown[]>(() => {
+    const bossAt = lesson.steps.findIndex((x) => x.type === "boss");
+    if (!compare || bossAt < 0) return lesson.steps;
+    return [...lesson.steps.slice(0, bossAt), { type: "compare", title: "Compara rutas", body: "El mismo problema por dos caminos. Elegir la ruta corta es la mitad de la técnica." }, ...lesson.steps.slice(bossAt)];
+  }, [lesson, compare]);
+  const step = steps[idx];
+  const practiceAt = steps.findIndex((x) => x.type === "practice");
   const gen = GENERATORS[lesson.techniqueId];
+  const count = phase === "challenge" || phase === "challenge-result" ? CHALLENGE : "count" in step ? step.count : 0;
 
   const questions = useMemo<DrillQuestion[]>(() => {
-    if (!("count" in step) || !gen) return [];
+    if (!count || !gen) return [];
     const rand = rng(Date.now() + run * 7919);
     const seen = new Set<string>();
     const out: DrillQuestion[] = [];
-    for (let k = 0; out.length < step.count && k < 200; k++) {
-      const hard = step.type === "guided" ? step.hard?.[out.length] : undefined;
+    const guided = step.type === "guided" && phase !== "challenge";
+    for (let k = 0; out.length < count && k < 200; k++) {
+      const hard = guided && step.type === "guided" ? step.hard?.[out.length] : undefined;
       const p = gen(rand, hard === undefined ? {} : { hard });
       const id = problemId(p);
       if (seen.has(id)) continue;
@@ -49,20 +67,62 @@ export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
         ...(p.comma ? { comma: true } : {}),
         steps: p.steps,
         stepsTitle: "El camino",
-        scaffold: step.type === "guided"
+        scaffold: guided
           ? <>{p.hint.map((h, j) => (typeof h === "string" ? <span key={j}>{h}</span> : <b key={j}>{h.hl}</b>))}</>
           : undefined,
+        // guiada desvanecida: la segunda mitad esconde la ayuda tras "Ver pista"
+        ...(guided && out.length >= Math.ceil(count / 2) ? { scaffoldHidden: true } : {}),
       });
     }
     return out;
-  }, [step, gen, lesson.id, run]);
+  }, [step, gen, lesson.id, run, count, phase]);
 
-  const total = lesson.steps.length;
+  const total = steps.length;
   const goNext = () => {
     if (idx + 1 < total) { setIdx(idx + 1); setPhase("intro"); }
   };
 
-  const isDrill = (s: LessonStep) => s.type === "guided" || s.type === "practice" || s.type === "boss";
+  const isDrill = (s: Shown) => s.type === "guided" || s.type === "practice" || s.type === "boss";
+
+  if (phase === "challenge") {
+    return (
+      <Drill
+        key={`ch-${run}`}
+        questions={questions}
+        mode="diagnostic"
+        fastMs={lesson.targetMs / 2}
+        onAnswer={onAnswer}
+        onExit={() => setPhase("intro")}
+        onFinish={(rs) => { setLast(rs); setPhase("challenge-result"); }}
+      />
+    );
+  }
+
+  if (phase === "challenge-result") {
+    const correct = last.filter((r) => r.ok).length;
+    const med = median(last.map((r) => r.ms));
+    const passed = correct === CHALLENGE && med <= 2 * lesson.targetMs;
+    return (
+      <div className="drill">
+        <div className="lesson-body" style={{ justifyContent: "center", textAlign: "center", alignItems: "center" }}>
+          <span className={`pill ${passed ? "good" : "accent"}`}>{passed ? "Ya la traías" : "Mejor desde el truco"}</span>
+          <div className="result-big num">{correct}/{CHALLENGE}</div>
+          <p className="muted">
+            {passed
+              ? `Mediana ${(med / 1000).toFixed(1).replace(".", ",")} s. Saltas a la práctica libre, después comparas rutas y vas al jefe.`
+              : correct === CHALLENGE
+                ? "Bien, pero todavía lento: el truco y la guiada son los que la hacen rápida."
+                : "Cero culpa: ahora sabes qué viene a enseñarte esta lección."}
+          </p>
+        </div>
+        <div className="lesson-foot">
+          <button className="btn block" onClick={() => { setRun(run + 1); setIdx(passed ? practiceAt : 0); setPhase("intro"); }}>
+            {passed ? "A la práctica libre" : "Empezar la lección"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (phase === "drill" && isDrill(step)) {
     const mode: DrillMode = step.type;
@@ -104,7 +164,7 @@ export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
           ) : (
             <>
               <button className="btn block" onClick={() => { setRun(run + 1); setPhase("drill"); }}>Repetir el jefe</button>
-              <button className="btn block ghost" onClick={() => { setIdx(idx - 1); setRun(run + 1); setPhase("intro"); }}>Practicar más</button>
+              <button className="btn block ghost" onClick={() => { setIdx(practiceAt); setRun(run + 1); setPhase("intro"); }}>Practicar más</button>
             </>
           )}
         </div>
@@ -117,7 +177,9 @@ export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
     step.type === "hook" ? "Ver por qué funciona" :
     step.type === "why" ? "Entendido" :
     step.type === "rule" ? "Probar con ayuda" :
+    step.type === "compare" ? "Al jefe" :
     "Empezar";
+  const lines = (r: string[]) => r.filter((x) => !x.startsWith("= "));
 
   return (
     <div className="drill">
@@ -131,10 +193,33 @@ export function LessonPlayer({ lesson, onExit, onComplete, onAnswer }: Props) {
         <h2 className="title-xl">{step.title}</h2>
         {Visual && <div className="visual"><Visual /></div>}
         <p className="muted" style={{ fontSize: 17 }}>{keepTogether(step.body)}</p>
+        {step.type === "compare" && compare && (
+          <div className="compare">
+            <div className="compare-prompt num">{compare.prompt}</div>
+            <div className="compare-cols">
+              {[{ r: compare.fast, cls: "fast", tag: "Nueva" }, { r: compare.slow, cls: "slow", tag: "La que sabías" }].map(({ r, cls, tag }) => (
+                <div key={cls} className={`route-col ${cls}`}>
+                  <span className="route-tag">{tag}</span>
+                  <b>{r.title}</b>
+                  <ol>
+                    {lines(r.steps).map((x, k) => <li key={k} className="num" style={{ animationDelay: `${(cls === "fast" ? 0 : 500) + k * 140}ms` }}>{keepTogether(x)}</li>)}
+                  </ol>
+                  <span className="route-end num">{r.steps[r.steps.length - 1]}</span>
+                </div>
+              ))}
+            </div>
+            <p className="compare-verdict">{compare.verdict}</p>
+          </div>
+        )}
+        {step.type === "guided" && <p className="small muted">La mitad de los problemas trae la pista a la vista; en la otra mitad, tócala solo si la necesitas.</p>}
+        {step.type === "practice" && <p className="small muted">Sin reloj a la vista: primero que salga bien. El tiempo se mide en el jefe.</p>}
         {step.type === "boss" && <p className="small muted">Meta: {step.pass} de {step.count}. El reloj corre, pero no hay límite.</p>}
       </div>
-      <div className="lesson-foot">
+      <div className="lesson-foot" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <button className="btn block" onClick={() => (isDrill(step) ? setPhase("drill") : goNext())}>{cta}</button>
+        {idx === 0 && !learned && (
+          <button className="btn block line" onClick={() => { setRun(run + 1); setPhase("challenge"); }}>¿Ya la sabes? Desafío de {CHALLENGE}</button>
+        )}
       </div>
     </div>
   );

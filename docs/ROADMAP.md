@@ -40,8 +40,33 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
-| D | **Aprender y dominio** (propuesto 16-12) | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Propuesta en el canvas "Ganita · Aprender y camino al dominio"; espera aprobación de Francisco. Va antes del 3 si se aprueba |
-| M | **Retener números** (propuesto 16-12) | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Propuesta; va después del D y antes del 3b si se aprueba |
+| D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | En construcción · ficha aprobada por Francisco el 16-12 tal cual · ficha abajo |
+| M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Pendiente · va después del D y antes del 3b (propuesta aprobada junto con el D el 16-12) |
+
+### Ficha del hito D · Aprender y dominio
+
+Aprobada por Francisco el 16-12-2026, tal como está en el canvas "Ganita · Aprender y camino al dominio".
+
+**Qué:** ordenar Aprender para que se vea el camino completo y cambiar cómo se repasa, para que una técnica aprendida llegue a ser automática y no se olvide.
+
+| Pieza | Qué es |
+|---|---|
+| Aprender · Ruta | 7 tramos en orden de aprendizaje: 1 Cimientos (tablas, ×11, ×5, ×9, cuadrados en 5) · 2 Métodos generales (compensación, complemento, distributiva, división) · 3 Porcentajes y magnitudes · 4 Atajos de multiplicación (Nikhilam, diferencia de cuadrados) · 5 Estimar y verificar · 6 Finanzas y casos · 7 Grandes ligas. Shows aparte. Lo que falta construir se ve tenue como "próximamente". Cada técnica es un nodo con un anillo de 5 segmentos (los peldaños) |
+| Filtros de meta | Todo · Día a día · Entrevista · Finanzas · Shows: muestran solo lo que sirve para esa meta. La escuela (védico, Trachtenberg, Benjamin) es el origen en la ficha, no el orden |
+| Aprender · Herramientas | Por operación (± × ÷ % 10⁶ raíces) un árbol "¿Qué técnica uso?" con preguntas en orden: ¿uno es 5, 25 o 125? → ×5 · ¿uno es 9 o 99? · ¿uno es 11? · ¿cuadrado terminado en 5? · ¿los dos cerca de 100? → base cercana · ¿a la misma distancia de un redondo? → diferencia de cuadrados · ¿nada calza? → distributiva |
+| Ficha de técnica | Origen, ejemplo y meta; la escalera con el peldaño actual y lo que falta; "se confunde con"; próximo repaso; Repasar ahora, Ver la lección, Por qué funciona |
+| Escalera | **Aprendida** (jefe aprobado) → **Fijada** (bien en 3 días distintos, contando el día del jefe) → **Fluida** (mediana de los últimos 3 bajo 2× la meta, sin errores) → **Automática** (mediana bajo la meta en los repasos mezclados de Hoy) → **Máquina** (Automática con repaso cada 21 días o más; desde el 3b exige además Elige la ruta y un caso). Se calcula del historial: sin cambio de formato del progreso |
+| Hoy | Las técnicas se intercalan (nunca dos seguidas de la misma) y sin etiqueta; con cada técnica que toca, a veces entra una pregunta de su par confundible (no se califica). Al acertar se ve la ruta más corta y, si existe, la más larga. Al fallar, el botón "Por qué funciona" abre la animación de la lección |
+| Lo nuevo de a uno | Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; mientras, muestra cuál se está fijando y deja "Empezar igual". Aprender abre cualquier lección siempre |
+| Lección | Paso nuevo **Compara rutas** antes del jefe (el mismo problema por la técnica nueva y por la cuenta que ya sabías, con sus pasos contados) · **desafío de entrada** opcional (3 problemas sin ayuda; si salen bien y a tiempo, salta a la práctica libre) · **guiada desvanecida** (la segunda mitad esconde la ayuda tras "Ver pista") · **el reloj se gana**: en la guiada y la libre no se muestra el tiempo; sí en el jefe y en los repasos |
+
+**Por qué ahora:** ya hay 16 lecciones en una lista plana; sin orden ni repaso que exija discriminar, se aprenden muchas y se olvidan. Va antes del 3 y del 3b, que suman muchas técnicas más.
+
+**Motor:** `src/core/ladder.ts` (peldaños y ritmo de lo nuevo), intercalado y pares confundibles en `daily.ts`; tramos, metas, árboles y comparaciones como datos en `src/content/learn.ts`. Progreso sigue en `ganita:v2` sin migración.
+
+**Listo cuando:** escalera, intercalado y ritmo con tests; cada ejemplo de los árboles y cada comparación de rutas verificado con test; Aprender (Ruta y Herramientas), ficha, repaso con ruta y lección con Compara rutas jugados en 390 × 844 en oscuro y claro; 3 días de uso.
+
+**Fuera del D (pendiente):** hito M (retener números); FSRS cuando haya 14 días y 300 respuestas; Elige la ruta y caso real para Máquina (3b); técnicas de los tramos 5 a 7 (3, 3b y 5).
 
 ### Ficha del hito 1c · Védico I
 

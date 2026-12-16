@@ -26,6 +26,16 @@ export interface DrillQuestion {
   scaffold?: ReactNode;
   /** reaparición después de un error (ya vio la respuesta) */
   retry?: boolean;
+  /** la ayuda de la guiada se esconde tras "Ver pista" (guiada desvanecida) */
+  scaffoldHidden?: boolean;
+  /** repaso sin etiqueta: al acertar se muestra la ruta más corta con este nombre (y espera un toque) */
+  route?: string;
+  /** "también sirve, más larga": la ruta larga en una línea */
+  longRoute?: string;
+  /** al fallar, el botón "Por qué funciona" abre esto (la animación de la lección) */
+  why?: { title: string; body: string; node: ReactNode };
+  /** pregunta de un par confundible: no se califica */
+  bonus?: boolean;
 }
 
 export interface DrillResult {
@@ -38,6 +48,7 @@ export interface DrillResult {
   skipped: boolean;
   retry: boolean;
   mode: DrillMode;
+  bonus?: boolean;
 }
 
 /** "show": ensayo de un show, con reloj y sin reintentos, como el jefe. */
@@ -144,6 +155,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const [combo, setCombo] = useState(0);
   const [cheer, setCheer] = useState(0); // número de la celebración (para reanimar)
   const [elapsed, setElapsed] = useState(0);
+  const [hintOpen, setHintOpen] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
   const results = useRef<DrillResult[]>([]);
   const requeued = useRef<Record<string, number>>({});
   const comboRef = useRef(0);
@@ -156,6 +169,10 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const target = q ? answerText(q.answer) : "";
   const quiet = mode === "diagnostic" || mode === "boss" || mode === "show"; // sin reintentos ni pasos
   const timed = mode === "boss" || mode === "show";
+  // el reloj se gana: en la guiada y la libre no se muestra el tiempo
+  const showTime = mode !== "guided" && mode !== "practice";
+  // repaso con ruta: al acertar se queda mostrando la ruta hasta que toques
+  const holdOk = !quiet && !!q?.route;
 
   useEffect(() => {
     t0.current = performance.now();
@@ -168,6 +185,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const next = useCallback(() => {
     inputRef.current = "";
     setInput("");
+    setHintOpen(false);
+    setWhyOpen(false);
     setSt("ask");
     if (i + 1 >= queue.length) {
       sfx.done();
@@ -178,7 +197,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const settle = useCallback((ok: boolean, skipped: boolean) => {
     if (!q) return;
     const ms = Math.round(performance.now() - t0.current);
-    const r: DrillResult = { key: q.key, a: q.a, b: q.b, answer: q.answer, ok, ms, skipped, retry: !!q.retry, mode };
+    const r: DrillResult = { key: q.key, a: q.a, b: q.b, answer: q.answer, ok, ms, skipped, retry: !!q.retry, mode, ...(q.bonus ? { bonus: true } : {}) };
     results.current.push(r);
     onAnswer?.(r);
     const mark = markOf(r, fastMs);
@@ -193,7 +212,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
       if (mark === "fast") sfx.fast(c); else sfx.ok(c);
       const milestone = c % COMBO_STEP === 0;
       if (milestone) { setCheer((n) => n + 1); setTimeout(() => sfx.milestone(), 120); }
-      setTimeout(next, milestone ? 620 : 380);
+      if (!holdOk) setTimeout(next, milestone ? 620 : 380);
       return;
     }
 
@@ -210,11 +229,11 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
       setMarks((ms0) => { const c = [...ms0]; c.splice(at, 0, null); return c; });
     }
     if (quiet) setTimeout(next, 1100);
-  }, [q, i, mode, next, onAnswer, fastMs, quiet, queue.length]);
+  }, [q, i, mode, next, onAnswer, fastMs, quiet, queue.length, holdOk]);
 
   const onDigit = useCallback((d: string) => {
     const st = statusRef.current;
-    if (st !== "ask") { if (st === "bad" && !quiet) next(); return; }
+    if (st !== "ask") { if ((st === "bad" && !quiet) || (st === "ok" && holdOk)) next(); return; }
     if (d === ",") {
       if (!q?.comma || inputRef.current.includes(",")) return;
       if (inputRef.current === "") d = "0,"; // ",5" se escribe 0,5
@@ -223,7 +242,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     inputRef.current = v;
     setInput(v);
     if (v.length >= target.length) settle(v === target, false);
-  }, [target, settle, next, quiet, q]);
+  }, [target, settle, next, quiet, q, holdOk]);
 
   const onDelete = useCallback(() => {
     if (statusRef.current !== "ask") return;
@@ -239,6 +258,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const unit = q.display?.unit;
   const fast = status === "ok" && lastMs <= fastMs;
   const answerClass = status === "ok" ? (fast ? "ok fast" : "ok") : status === "bad" ? "bad" : "";
+  const routeSteps = (q.steps ?? []).filter((s) => !s.startsWith("= "));
+  const tapToGo = (status === "bad" && !quiet) || (status === "ok" && holdOk);
 
   return (
     <div className="drill">
@@ -248,7 +269,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         <span className="drill-count">{Math.min(i + 1, queue.length)}/{queue.length}</span>
       </div>
 
-      <div className={`stage${status === "bad" ? " bad" : ""}`} onClick={() => status === "bad" && !quiet && next()}>
+      <div className={`stage${status === "bad" ? " bad" : ""}`} onClick={() => tapToGo && !whyOpen && next()}>
         <div className="stage-top">
           {q.isNew && status === "ask" ? <span className="pill accent">Nuevo</span> : q.retry && status === "ask" ? <span className="pill">Otra vez</span> : <span />}
           {combo >= 3 && (
@@ -258,7 +279,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           )}
         </div>
 
-        {q.scaffold && status === "ask" && <div className="scaffold">{q.scaffold}</div>}
+        {q.scaffold && status === "ask" && (q.scaffoldHidden && !hintOpen
+          ? <button className="hint-btn" onPointerDown={(e) => { e.preventDefault(); setHintOpen(true); }}>Ver pista</button>
+          : <div className="scaffold">{q.scaffold}</div>)}
         <div key={`p${i}`} className={`problem num enter${q.display?.parts.some((p) => typeof p !== "string" && "br" in p) ? " lines" : ""}`} aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
           <Prompt q={q} />
         </div>
@@ -270,10 +293,21 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           {fast && <span key={`g${i}`} className="glow" aria-hidden="true" />}
         </div>
         <div className="under">
-          {status === "ok" && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
+          {status === "ok" && showTime && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
           {timed && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
           {q.comma && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>No sé</button>}
         </div>
+
+        {status === "ok" && holdOk && (
+          <div className="reveal route">
+            <span className="eyebrow">Ruta más corta · {q.route}</span>
+            <div className="route-steps">
+              {routeSteps.map((s, k) => <span key={k} style={{ animationDelay: `${80 + k * 110}ms` }}>{s}</span>)}
+            </div>
+            {q.longRoute && <p className="small muted">También sirve, más larga: {q.longRoute}</p>}
+            <span className="hint">Toca para seguir</span>
+          </div>
+        )}
 
         {status === "bad" && (
           <div className="reveal">
@@ -283,10 +317,27 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
                 ? q.steps!.map((s, k) => <div key={k} style={{ animationDelay: `${120 + k * 160}ms` }}>{s}</div>)
                 : <div>= {fmt(q.answer)}{unit && ` ${unit}`}</div>}
             </div>
+            {!quiet && q.why && (
+              <button className="why-btn" onClick={(e) => { e.stopPropagation(); setWhyOpen(true); }}>Por qué funciona</button>
+            )}
             {!quiet && <span className="hint">Toca para seguir. Vuelve en un rato.</span>}
           </div>
         )}
       </div>
+
+      {whyOpen && q.why && (
+        <>
+          <div className="sheet-bg" onClick={() => setWhyOpen(false)} />
+          <div className="sheet why-sheet" role="dialog" aria-label={q.why.title}>
+            <i className="grab" />
+            <span className="eyebrow">{q.stepsTitle} · por qué funciona</span>
+            <h3 className="card-title">{q.why.title}</h3>
+            <div className="visual">{q.why.node}</div>
+            <p className="small muted">{q.why.body}</p>
+            <button className="btn block" onClick={() => setWhyOpen(false)}>Volver</button>
+          </div>
+        </>
+      )}
 
       <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma ? undefined : onSkip} comma={!!q.comma} />
     </div>

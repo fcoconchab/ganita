@@ -16,6 +16,7 @@ export interface Question {
   display?: Display; // habilidades con enunciado propio (%, fracciones, magnitudes)
   comma?: boolean; // muestra la tecla de coma
   steps?: string[]; // camino de la técnica (habilidades)
+  bonus?: boolean; // pregunta de un par confundible: se responde pero no califica
 }
 
 export const UNLOCK_SHARE = 0.8;

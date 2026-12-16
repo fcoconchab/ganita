@@ -4,6 +4,8 @@ import { tierProgress, unlockedTiers } from "../core/session";
 import { isDue } from "../core/srs";
 import { dayKey, streak, type Progress } from "../core/storage";
 import { LESSONS } from "../content/lessons";
+import { FIX_DAYS, lessonLadder, lessonPacing } from "../core/ladder";
+import { Ring } from "../ui/Ring";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
 import { IconChevron, IconSettings } from "../ui/icons";
@@ -14,6 +16,7 @@ interface Props {
   onDiagnostic: () => void;
   onSession: () => void;
   onLesson: (id: string) => void;
+  onTechnique: (id: string) => void;
   onSettings: () => void;
   onArsenal: () => void;
 }
@@ -41,7 +44,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, onDiagnostic, onSession, onLesson, onSettings, onArsenal }: Props) {
+export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -49,7 +52,11 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onSett
   const tiers = unlockedTiers(items);
   const current = TIERS.find((t) => t.id === tiers[tiers.length - 1])!;
   const tp = tierProgress(items, current.id);
-  const nextLesson = LESSONS.find((l) => !progress.lessons[l.id]);
+  // lo nuevo de a uno: la siguiente técnica se sugiere cuando todas las aprendidas están Fijadas
+  const pace = lessonPacing(progress, LESSONS, now);
+  const nextLesson = pace.next;
+  const fixing = pace.fixing[0];
+  const fixState = fixing ? lessonLadder(progress, fixing, now) : null;
   const days = streak(progress.stats.days, now);
   const doneToday = progress.stats.days.includes(dayKey(now));
   const marks = todayMarks(progress, now);
@@ -129,7 +136,26 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onSett
         </button>
       )}
 
-      {nextLesson && (
+      {nextLesson && !pace.ready && fixing && fixState && (
+        <div className="card fixing-card">
+          <button className="lesson-card" onClick={() => onTechnique(fixing.id)}>
+            <Ring level={fixState.level} icon={fixing.icon} size={52} />
+            <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span className="eyebrow">Fijando{pace.fixing.length > 1 ? `, y ${pace.fixing.length - 1} más` : ""}</span>
+              <b className="card-title">{fixing.title}</b>
+              <span className="rung-days small muted">
+                {Array.from({ length: FIX_DAYS }, (_, d) => <i key={d} className={d < fixState.okDays ? "on" : ""} />)}
+                {fixState.okDays} de {FIX_DAYS} días bien
+              </span>
+            </span>
+            <IconChevron />
+          </button>
+          <p className="small muted">Lo nuevo de a uno: {nextLesson.title} se abre aquí cuando esta quede fijada. Los repasos de Hoy se encargan.</p>
+          <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => onLesson(nextLesson.id)}>Empezar {nextLesson.title} igual</button>
+        </div>
+      )}
+
+      {nextLesson && pace.ready && (
         <button className="card lesson-card" onClick={() => onLesson(nextLesson.id)}>
           <span className="lesson-icon">{nextLesson.icon}</span>
           <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>

@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { fmt } from "../src/core/facts";
+import { CONFUSES, COMPARE, META, TRAMOS, TREES, exampleOf, longRouteOf } from "../src/content/learn";
+import { LESSONS } from "../src/content/lessons";
+import { CHAIN, chainValues, evalExpr } from "./expr";
+
+const IDS = LESSONS.map((l) => l.id);
+
+/** Valor del lado derecho de "… = 37,5%", "= 14.400 millones", "= 67". */
+const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!);
+
+/** Evalúa un ejemplo de los árboles: cuentas, cuadrados, variación y raíces. */
+function checkExample(ex: string) {
+  const [l, r] = ex.split(" = ");
+  let left: number;
+  let m: RegExpMatchArray | null;
+  if ((m = l.match(/^(\d+)²$/))) left = Number(m[1]) ** 2;
+  else if ((m = l.match(/^de (\S+) a (\S+)$/))) left = ((evalExpr(m[2]) - evalExpr(m[1])) / evalExpr(m[1]));
+  else if ((m = l.match(/^∛(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 3));
+  else if ((m = l.match(/^⁵√(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 5));
+  else left = evalExpr(l);
+  const right = evalExpr(r);
+  if (l.startsWith("∛")) expect(left ** 3).toBe(evalExpr(l.slice(1)));
+  if (l.startsWith("⁵√")) expect(left ** 5).toBe(evalExpr(l.slice(2)));
+  expect(Number.isFinite(left)).toBe(true);
+  expect(left).toBeCloseTo(right, 9);
+}
+
+describe("orden de Aprender", () => {
+  it("cada lección tiene su ficha (tramo, operación, metas, origen)", () => {
+    for (const id of IDS) {
+      expect(META[id], id).toBeDefined();
+      expect(META[id].goals.length).toBeGreaterThan(0);
+      expect(META[id].tramo === 0 || TRAMOS.some((t) => t.n === META[id].tramo)).toBe(true);
+    }
+    expect(Object.keys(META).sort()).toEqual([...IDS].sort());
+  });
+  it("los pares confundibles existen y son simétricos", () => {
+    for (const [id, cs] of Object.entries(CONFUSES)) {
+      for (const c of cs) {
+        expect(IDS).toContain(c);
+        expect(CONFUSES[c], `${c} ↔ ${id}`).toContain(id);
+      }
+    }
+  });
+  it("el orden de la ruta sigue los tramos (shows después del 3, como se sugieren hoy)", () => {
+    const tramos = LESSONS.map((l) => META[l.id].tramo).filter((t) => t > 0);
+    expect(tramos).toEqual([...tramos].sort((a, b) => a - b));
+  });
+});
+
+describe("¿Qué técnica uso?", () => {
+  it("cada fila apunta a una lección existente (o es próximamente) y su ejemplo es correcto", () => {
+    for (const [op, rows] of Object.entries(TREES)) {
+      expect(rows.length, op).toBeGreaterThan(0);
+      for (const r of rows) {
+        if (r.lesson) expect(IDS).toContain(r.lesson);
+        checkExample(r.ex);
+      }
+    }
+  });
+  it("cada lección aparece en algún árbol", () => {
+    const inTrees = new Set(Object.values(TREES).flat().map((r) => r.lesson));
+    for (const id of IDS) expect(inTrees.has(id), id).toBe(true);
+  });
+  it("la red de seguridad de × va al final", () => {
+    expect(TREES.mult[TREES.mult.length - 1].lesson).toBe("dist");
+  });
+  it("47 × 43 = 2.021 (mismas decenas, unidades que suman 10): 4 × 5 = 20 y 7 × 3 = 21", () => {
+    expect(47 * 43).toBe(2021);
+    expect(4 * 5 * 100 + 7 * 3).toBe(2021);
+  });
+});
+
+describe("Compara rutas", () => {
+  it("cada lección tiene su comparación y las dos rutas llegan al resultado", () => {
+    for (const id of IDS) {
+      const c = COMPARE[id];
+      expect(c, id).toBeDefined();
+      const last = (r: string[]) => r[r.length - 1];
+      const ans = c.prompt.includes("en %") ? c.answer / 100 : c.prompt.includes("millones") ? c.answer * 1e6 : c.answer;
+      expect(rhs(last(c.fast.steps)), `${id} rápida`).toBeCloseTo(ans, 9);
+      expect(rhs(last(c.slow.steps)), `${id} larga`).toBeCloseTo(ans, 9);
+    }
+  });
+  it("las cuentas escritas a mano en las rutas largas están bien", () => {
+    for (const [id, c] of Object.entries(COMPARE)) {
+      for (const line of c.slow.steps) {
+        for (const m of line.matchAll(CHAIN)) {
+          const v = chainValues(m[0]);
+          if (!v) continue;
+          v.forEach((x) => expect(x, `${id}: ${m[0]}`).toBeCloseTo(v[0], 9));
+        }
+        const p = line.match(/^(\d+)([³⁵]) = ([\d.]+)/);
+        if (p) expect(Number(p[1]) ** (p[2] === "³" ? 3 : 5), `${id}: ${line}`).toBe(Number(p[3].replace(/\./g, "")));
+      }
+    }
+  });
+  it("el ejemplo de la ficha es el problema con su resultado", () => {
+    expect(exampleOf("nik")).toBe("98 × 97 = 9.506");
+    expect(exampleOf("frac")).toBe("3/8 = 37,5%");
+    expect(exampleOf("var")).toBe("de 80 a 100 = 25%");
+    expect(exampleOf("mag")).toBe("3,2 millones × 4.500 = 14.400 millones");
+    for (const id of IDS) checkExample(exampleOf(id));
+  });
+  it("ruta larga del repaso: 98 × 94 = 8.820 + 392 = 9.212", () => {
+    const r = longRouteOf("nik", 98, 94)!;
+    expect(r.steps).toEqual(["98 × 90 = 8.820", "98 × 4 = 392", "8.820 + 392"]);
+    expect(8820 + 392).toBe(98 * 94);
+    expect(longRouteOf("pct", 15, 240)).toBeNull();
+    expect(fmt(9212)).toBe("9.212");
+  });
+});
