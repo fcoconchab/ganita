@@ -36,12 +36,43 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Construido · 8 lecciones (motor general, 3 métodos y la base de casos); falta probar en iPhone y 3 días de uso · ficha abajo |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Construido · 2 lecciones, potencias P3 y P5 en el Arsenal, pestaña Shows y modo público; falta tu show en vivo y 3 días de uso · ficha abajo |
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones, ficha aprobada; falta probar en iPhone y 3 días de uso · ficha abajo |
-| 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Pendiente |
+| 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Ficha propuesta (16-12) · ficha abajo |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito 3 · Mundo real · Chile
+
+Propuesta el 16-12-2026, esperando aprobación de Francisco.
+
+**Qué:** las cuentas de plata de todos los días en Chile, con los valores del día: IVA, propina y cuenta dividida, UF, dólar y rentabilidades. Abre el cuarto pilar: la pestaña **Mundo**.
+
+| Pieza | Qué es | Ejemplo verificado |
+|---|---|---|
+| Valores del día | UF y dólar observado de hoy, bajados de mindicador.cl (datos del Banco Central y el SII) al abrir la app. Sin conexión usa el último valor guardado y lo dice con su fecha ("sin conexión · valores del 14-12"). Si nunca bajó, trae los del 16-12-2026 marcados como de ejemplo. Se guardan aparte del progreso: sin migración | UF $41.558,04 (SII, 16-12-2026) · dólar $1.023,86 (16-12-2026) · 1 UF ≈ US$ 40,6 |
+| Pestaña Mundo | Quinta pestaña. Tarjeta "Hoy en Chile" con los dos valores, sus anclas para calcular hoy (UF ≈ 41.600; dólar ≈ 1.000 + 2,5%) y el dólar de los últimos 30 días; las 7 lecciones con su escalera; y la **Ronda Chile**: 8 escenarios mezclados de lo aprendido ("Arriendo · 18 UF", "Cena para 6 · $187.400 + 10%") | |
+| Respuesta aproximada | En conversiones no se pide el peso exacto: se acepta dentro de un margen (1% en plata, 0,1 punto en tasas). Aparece la tecla **Listo**; al responder se ve el exacto y a qué distancia quedaste | 35 UF: 1.456.000 pasa (exacto 1.454.531, a 0,1%) |
+| Agregar IVA | Truco: + 20% − 1%. Regla: netos no redondos. Exacta | Neto $50.000 → 50.000 + 10.000 − 500 = $59.500 · $37.800 → 37.800 + 7.560 − 378 = $44.982 |
+| Sacar el IVA | Truco: el bruto son 119 partes y el neto 100 ($35.700 = 300 × 119 → $30.000). Regla: bruto − 16% (error 0,04%) | $59.500 − 16% = $49.980 (exacto $50.000) |
+| Propina y cuenta dividida | + 10% corriendo la coma y división corta; se puede dividir primero. Regla: cuando no da justo, redondear hacia arriba | $84.000 + 10% = 92.400 ÷ 4 = $23.100 · $187.400 + 10% = 206.140 ÷ 6 ≈ $34.357 |
+| UF ↔ pesos | Ancla redonda y distributiva. Regla: pesos → UF | 35 UF ≈ 35 × 40.000 + 35 × 1.600 = $1.456.000 (exacto $1.454.531) · $2.500.000 ÷ 41.600 ≈ 60,1 UF (exacto 60,16) |
+| Dólar ↔ pesos | Ancla 1.000 + resto. Regla: pesos → dólares restando el %, y UF → dólares con el cociente del día | US$ 1.200 × 1.025 = 1.200.000 + 30.000 = $1.230.000 (exacto $1.228.632) · $500.000 → 500 − 2,5% = US$ 487,5 (exacto 488,3) |
+| Mensual ↔ anual | Interés sobre interés: 12m + 66m² (66 = pares de meses) | Crédito 1% mensual → 12% + 0,66 = 12,66% (exacto 12,68%) · depósito 0,4% → 4,8 + 0,11 = 4,91% (exacto 4,91%) |
+| Real y nominal | Real = nominal − inflación, y un poco menos. Regla: UF + x a nominal suma, y un poco más | 8% con inflación 4% → 4 − 0,16 = 3,84% (exacto 3,85%) · UF + 4% con 3,5% → 4 + 3,5 + 0,14 = 7,64% |
+
+**Integración:** las 7 lecciones tienen 6 pasos, Compara rutas, árbol nuevo **Plata ($)** en Herramientas, pares confundibles (agregar ↔ sacar IVA, UF ↔ dólar, mensual ↔ real, propina ↔ división) y entran a Hoy y a la escalera como cualquier técnica. En Aprender van aparte, como los shows ("Mundo real"). La Pizarra que se borra se usa en agregar IVA (20% y 1%), propina (total con propina) y UF (los dos productos). Se apoyan en la base de casos del 1b: bloques de %, división corta y magnitudes.
+
+**Rentabilidades, qué queda para el 3b:** acá van mensual ↔ anual y real ↔ nominal (lo chileno: depósitos a 30 días, créditos, UF + x). Rentabilidad anualizada, regla del 72 y CAGR siguen en el 3b.
+
+**Motor:** `src/core/indicadores.ts` (bajar, guardar en `ganita:indicadores`, fecha y origen, anclas del día), tolerancia por problema (`tol`) con tecla Listo, enunciado con contexto, generadores que leen el valor del día. El progreso sigue en `ganita:v2`.
+
+**Listo cuando:** las 7 lecciones con 6 pasos, generador y test sobre todo el rango de valores posibles (UF de 35.000 a 50.000, dólar de 700 a 1.300); cada cuenta de textos y visuales recalculada por código; valores del día probados con y sin conexión; Mundo, lecciones y Ronda jugados en 390 × 844 en oscuro y claro; 3 días de uso.
+
+**Metas:** agregar IVA 5 s en el repaso y 7 s en el jefe; sacar IVA 6 s y 8 s; propina, UF y dólar 8 s y 10 s; mensual y real 8 s y 10 s. Se calibran con el uso.
+
+**Fuera del 3:** sueldo líquido, AFP e impuesto a la renta (tablas que cambian cada año); dividendo hipotecario (necesita anualidad, va con VAN y TIR); euro y otras monedas; aviso "dígitos bien, ceros mal" (sigue en el 0.5).
 
 ### Ficha del hito M · Retener números
 
