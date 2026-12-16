@@ -1,5 +1,6 @@
 // Arma la sesión diaria. Ver docs/ARQUITECTURA.md §8.
 import { FACTS, TIERS, type Fact, type TierId, factsOfTier } from "./facts";
+import type { Display, Op } from "./generators";
 import { atLeast, isProvisional, median, rankOf } from "./mastery";
 import { overdueDays, type ItemState } from "./srs";
 
@@ -11,7 +12,9 @@ export interface Question {
   b: number;
   answer: number;
   isNew: boolean;
-  op?: "×" | "²"; // habilidades: "²" se muestra como cuadrado
+  op?: Op; // habilidades: "²" se muestra como cuadrado, las demás a op b
+  display?: Display; // habilidades con enunciado propio (%, fracciones, magnitudes)
+  comma?: boolean; // muestra la tecla de coma
   steps?: string[]; // camino de la técnica (habilidades)
 }
 

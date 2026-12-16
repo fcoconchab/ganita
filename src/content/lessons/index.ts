@@ -1,8 +1,20 @@
 // Todas las lecciones, en el orden en que se sugieren.
+import { compLesson } from "./comp";
+import { complementLesson } from "./complement";
+import { distLesson } from "./dist";
+import { divLesson } from "./div";
+import { fracLesson } from "./frac";
+import { magLesson } from "./mag";
+import { pctLesson } from "./pct";
 import { sq5Lesson } from "./sq5";
 import type { Lesson } from "./types";
+import { variationLesson } from "./variation";
 import { x11Lesson } from "./x11";
 import { x5Lesson } from "./x5";
 import { x9Lesson } from "./x9";
 
-export const LESSONS: Lesson[] = [x11Lesson, x5Lesson, x9Lesson, sq5Lesson];
+export const LESSONS: Lesson[] = [
+  x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
+  compLesson, complementLesson, distLesson,
+  divLesson, fracLesson, pctLesson, variationLesson, magLesson,
+];
