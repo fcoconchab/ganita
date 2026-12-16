@@ -35,3 +35,7 @@ export const IconUp = () => (
 export const IconDown = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" {...P}><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" /><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" /></svg>
 );
+/** Shows: un destello (foco de escenario). */
+export const IconSpark = () => (
+  <svg viewBox="0 0 24 24" {...P}><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" /><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" /></svg>
+);

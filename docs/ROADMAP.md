@@ -34,12 +34,34 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 0.5 | **Cimientos** | Respaldo del progreso (exportar/importar), ajustes (largo de sesión, sonido, tema), registro de tiempos, correcciones de tu prueba | Publicado · respaldo, ajustes, tiempos y pulido visual del juego; faltan tus correcciones del iPhone y 3 días de uso |
 | 1a | **Victorias rápidas** | ×5 · ×25 · ×125 · ×9 · ×99 · cuadrados terminados en 5 | Publicado · 3 lecciones; falta probarlas en iPhone y 3 días de uso (en paralelo con el cierre del 0.5) |
 | 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Construido · 8 lecciones (motor general, 3 métodos y la base de casos); falta probar en iPhone y 3 días de uso · ficha abajo |
-| 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Pendiente |
+| 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Construido · 2 lecciones, potencias P3 y P5 en el Arsenal, pestaña Shows y modo público; falta tu show en vivo y 3 días de uso · ficha abajo |
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Pendiente |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Pendiente |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
+
+### Ficha del hito 2 · Primeros shows
+
+Aprobada por Francisco el 16-12-2026, tal como está.
+
+**Qué:** dos shows completos (lección de 6 pasos, ensayo con récord y modo público) y las potencias que necesitan, en el Arsenal.
+
+| Pieza | Qué es | Ejemplo verificado |
+|---|---|---|
+| Potencias en el Arsenal | Dos niveles fuera de la cadena A1-A4: **Cubos** 2³ a 9³ (8 hechos) y **Quintas** 2⁵ a 9⁵ (8 hechos, se abren con el 80% de los cubos). No esperan al A4; entran a Hoy cuando los empiezas. 1 y 10 se muestran pero no se entrenan, como en las tablas | 7³ = 343 · respaldo 7 × 7 = 49, 49 × 7 = 343 |
+| Lección Raíz cúbica | Truco: la última cifra da la de la raíz, los miles dan la primera. Por qué: la última cifra de n³ depende solo de la de n y las 10 terminaciones son distintas (2↔8, 3↔7); 67³ queda entre 60³ y 70³. Regla: cubos de 4 y 5 cifras | ∛300.763: termina en 3 → 7; 300 entre 216 y 343 → 6 → 67 · ∛39.304 = 34 |
+| Lección Raíz quinta | La raíz termina en la misma cifra que el número; se tapan las últimas 5 cifras y lo que queda se ubica entre dos quintas | ⁵√69.343.957: termina en 7; 693 entre 243 y 1.024 → 3 → 37 |
+| Pestaña Shows | Cuarta pestaña: cada show con su lección, ensayo cronometrado (5 rondas, récord) y el botón "Con público" | |
+| Modo público | Le pasas el teléfono a alguien: piensa un número del 10 al 99 (o lo elige la app), toca "Elevar al cubo" y su número desaparece. El cubo aparece gigante, cifra por cifra, y corre un reloj discreto. Dices la raíz en voz alta, tocas la pantalla y la app revela su número con tu tiempo. Después, "Cómo lo hice" si quieres enseñar el truco | 300.763 → "67 · en 2,4 s" |
+
+**Por qué ahora:** con 8 cubos y dos reglas sale el primer "eres una máquina"; eso sostiene la práctica diaria de lo difícil (por eso va antes del Védico I).
+
+**Motor:** enunciado con radical de verdad (índice, signo y barra sobre el número) y potencias de cualquier exponente (7³, 7⁵) en el Arsenal, la sesión y el registro. El progreso sigue en `ganita:v2`: los hechos nuevos son ítems más; el registro suma el modo `show`.
+
+**Listo cuando:** las dos lecciones con 6 pasos y generador con test; el método probado con código para cada raíz de 10 a 99 (cúbica y quinta); cada cuenta de textos y visuales recalculada; lecciones y modo público jugados de punta a punta en 390 × 844 en oscuro y claro; Francisco hace el show ante una persona; 3 días de uso.
+
+**Metas:** raíz cúbica 6 s en el repaso y 8 s en el jefe; raíz quinta 8 s y 10 s. Meta de show (ensayo): bajo 5 s. Se calibran con el uso.
 
 ### Ficha del hito 1b · Métodos generales y base de casos
 

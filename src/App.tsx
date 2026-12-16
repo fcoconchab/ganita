@@ -1,39 +1,45 @@
 import { useCallback, useEffect, useState } from "react";
 import { aggregateSkills, buildDaily, skillKey } from "./core/daily";
-import { FACT_BY_ID, TIERS, factsOfTier, strategyFor, type TierId } from "./core/facts";
+import { FACT_BY_ID, factStrategy, factsOfTier, tierOf, type TierId } from "./core/facts";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, type Items, type Question } from "./core/session";
 import { newItem, relearn, review } from "./core/srs";
 import { mergeProgress } from "./core/backup";
 import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type Progress, type Settings as SettingsT } from "./core/storage";
 import { LESSONS } from "./content/lessons";
+import { GENERATORS, problemId } from "./core/generators";
+import { REHEARSAL_COUNT, SHOW_BY_ID, SHOW_GOAL_MS, showKey, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
 import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
 import { Settings } from "./screens/Settings";
+import { ShowStage } from "./screens/ShowStage";
+import { Shows } from "./screens/Shows";
 import { Summary } from "./screens/Summary";
 import { Times } from "./screens/Times";
 import { Today } from "./screens/Today";
 import { Drill, type DrillMode, type DrillQuestion, type DrillResult } from "./ui/Drill";
-import { IconGrid, IconPath, IconToday } from "./ui/icons";
+import { IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
 import { setHaptics } from "./ui/haptics";
 import { setSound } from "./ui/sound";
 import { applyTheme, onSystemThemeChange } from "./ui/theme";
 
-type Tab = "hoy" | "arsenal" | "aprender";
+type Tab = "hoy" | "arsenal" | "aprender" | "shows";
 type View =
   | { type: "tabs" }
   | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items }
   | { type: "summary"; title: string; results: DrillResult[]; fastMs: number; note?: string; before: Items }
   | { type: "lesson"; id: string }
+  | { type: "stage"; id: ShowId }
   | { type: "settings" }
   | { type: "times" };
 
-const targetOf = (factId: string) => TIERS.find((t) => t.id === FACT_BY_ID[factId]?.tier)?.targetMs ?? 1500;
+const targetOf = (factId: string) => (FACT_BY_ID[factId] ? tierOf(FACT_BY_ID[factId].tier).targetMs : 1500);
 
 function toDrill(q: Question): DrillQuestion {
   if (q.key.startsWith("f:")) {
-    const s = strategyFor(q.a, q.b);
+    const f = FACT_BY_ID[q.key];
+    const s = f.pow ? factStrategy(f) : factStrategy({ a: q.a, b: q.b });
     return { ...q, steps: s.steps, stepsTitle: s.name };
   }
   const lesson = LESSONS.find((l) => skillKey(l.id) === q.key);
@@ -65,7 +71,7 @@ export default function App() {
       const at = Date.now();
       const log = appendLog(p.log, {
         at, key: r.key, a: r.a, b: r.b, ms: r.ms, ok: r.ok, mode: r.mode,
-        ...(r.key.startsWith("f:") ? {} : { answer: r.answer }),
+        ...(r.key.startsWith("f:") && !FACT_BY_ID[r.key]?.pow ? {} : { answer: r.answer }),
         ...(r.retry ? { retry: true } : {}), ...(r.skipped ? { skip: true } : {}),
       });
       if (!r.key.startsWith("f:")) return { ...p, log };
@@ -137,10 +143,40 @@ export default function App() {
       .sort((a, b) => a.k - b.k)
       .map(({ f }) => {
         const flip = rand() < 0.5;
-        return toDrill({ key: f.id, a: flip ? f.b : f.a, b: flip ? f.a : f.b, answer: f.answer, isNew: !progress.items[f.id]?.history.length });
+        const isNew = !progress.items[f.id]?.history.length;
+        if (f.pow) return toDrill({ key: f.id, a: f.a, b: f.b, answer: f.answer, isNew, op: "^" });
+        return toDrill({ key: f.id, a: flip ? f.b : f.a, b: flip ? f.a : f.b, answer: f.answer, isNew });
       });
     setView({ type: "drill", title: `Práctica ${tier}`, mode: "review", questions: weak, fastMs: targetOf(weak[0].key), before: progress.items });
   };
+
+  /** Ensayo de un show: 5 raíces con reloj, sin reintentos. Queda en el registro con modo "show". */
+  const rehearse = (id: ShowId) => {
+    const show = SHOW_BY_ID[id];
+    const gen = GENERATORS[show.techniqueId];
+    const rand = rng(Date.now());
+    const seen = new Set<string>();
+    const qs: DrillQuestion[] = [];
+    for (let k = 0; qs.length < REHEARSAL_COUNT && k < 200; k++) {
+      const p = gen(rand);
+      const pid = problemId(p);
+      if (seen.has(pid)) continue;
+      seen.add(pid);
+      qs.push({ key: showKey(id, pid), a: p.a, b: p.b, op: p.op, answer: p.answer, steps: p.steps, stepsTitle: "El camino", ...(p.display ? { display: p.display } : {}) });
+    }
+    setView({
+      type: "drill", title: `Ensayo · ${show.title}`, mode: "show", questions: qs, fastMs: SHOW_GOAL_MS, before: progress.items,
+      note: "Meta de show: bajo 5 segundos por raíz. Tu récord queda en la pestaña Shows.",
+    });
+  };
+
+  if (view.type === "stage") {
+    return (
+      <div className="app">
+        <ShowStage show={SHOW_BY_ID[view.id]} onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
+      </div>
+    );
+  }
 
   if (view.type === "drill") {
     return (
@@ -231,10 +267,20 @@ export default function App() {
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} />}
       {tab === "aprender" && <Learn progress={progress} onLesson={(id) => setView({ type: "lesson", id })} />}
-      <nav className="tabbar">
+      {tab === "shows" && (
+        <Shows
+          progress={progress}
+          onLesson={(id) => setView({ type: "lesson", id })}
+          onStage={(id) => setView({ type: "stage", id })}
+          onRehearse={rehearse}
+          onPracticeTier={practiceTier}
+        />
+      )}
+      <nav className="tabbar four">
         <button className="tab" aria-current={tab === "hoy" ? "page" : undefined} onClick={() => setTab("hoy")}><IconToday />Hoy</button>
         <button className="tab" aria-current={tab === "arsenal" ? "page" : undefined} onClick={() => setTab("arsenal")}><IconGrid />Arsenal</button>
         <button className="tab" aria-current={tab === "aprender" ? "page" : undefined} onClick={() => setTab("aprender")}><IconPath />Aprender</button>
+        <button className="tab" aria-current={tab === "shows" ? "page" : undefined} onClick={() => setTab("shows")}><IconSpark />Shows</button>
       </nav>
     </div>
   );

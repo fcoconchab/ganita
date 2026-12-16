@@ -1,4 +1,4 @@
-import { FACTS, FACT_BY_ID, TIERS } from "../core/facts";
+import { FACTS, FACT_BY_ID, TIERS, tierOf } from "../core/facts";
 import { atLeast, rankOf } from "../core/mastery";
 import { tierProgress, unlockedTiers } from "../core/session";
 import { isDue } from "../core/srs";
@@ -36,7 +36,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     .slice(-40)
     .map((e) => {
       const f = FACT_BY_ID[e.key];
-      const fastMs = f ? TIERS.find((t) => t.id === f.tier)!.targetMs : 0;
+      const fastMs = f ? tierOf(f.tier).targetMs : 0;
       return markOf({ ok: e.ok, ms: e.ms, skipped: !!e.skip }, fastMs);
     });
 }

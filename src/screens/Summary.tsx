@@ -1,4 +1,4 @@
-import { FACT_BY_ID, fmt, strategyFor } from "../core/facts";
+import { FACT_BY_ID, factLabel, factStrategy, fmt } from "../core/facts";
 import { RANK_LABEL, RANK_ORDER, median, rankOf, type Rank } from "../core/mastery";
 import type { Items } from "../core/session";
 import { Beads, markOf, type DrillResult } from "../ui/Drill";
@@ -76,7 +76,7 @@ export function Summary({ title, results, fastMs, note, before, after, onDone }:
                 return (
                   <div key={u.key} className="up" style={{ animationDelay: `${400 + k * 90}ms` }}>
                     <span className={`cell r-${u.to} grow`} style={{ ["--from" as string]: `var(--r-${u.from})`, animationDelay: `${600 + k * 90}ms` }}>{f.answer}</span>
-                    <span className="small"><b>{f.a} × {f.b}</b><br /><span className="muted">{RANK_LABEL[u.to]}</span></span>
+                    <span className="small"><b>{factLabel(f)}</b><br /><span className="muted">{RANK_LABEL[u.to]}</span></span>
                   </div>
                 );
               })}
@@ -87,7 +87,7 @@ export function Summary({ title, results, fastMs, note, before, after, onDone }:
         {best && (
           <div className="best">
             <span className="small muted">La más rápida</span>
-            <span className="num">{best.a} × {best.b} = {fmt(best.answer)}</span>
+            <span className="num">{factLabel(FACT_BY_ID[best.key]?.pow ? FACT_BY_ID[best.key] : best)} = {fmt(best.answer)}</span>
             <span className="time-chip fast">{sec(best.ms)} s</span>
           </div>
         )}
@@ -99,11 +99,11 @@ export function Summary({ title, results, fastMs, note, before, after, onDone }:
             <div className="list">
               {worst.map((r) => {
                 const f = FACT_BY_ID[r.key];
-                const s = strategyFor(f.a, f.b);
+                const s = factStrategy(f);
                 return (
                   <div key={r.key}>
                     <span style={{ display: "flex", flexDirection: "column" }}>
-                      <span className="num" style={{ fontSize: 22 }}>{f.a} × {f.b} = {fmt(f.answer)}</span>
+                      <span className="num" style={{ fontSize: 22 }}>{factLabel(f)} = {fmt(f.answer)}</span>
                       <span className="small muted">{s.name}: {s.steps[0]}</span>
                     </span>
                     <span className={`pill ${r.ok ? "" : "bad"}`}>{r.ok ? `${sec(r.ms)} s` : "error"}</span>

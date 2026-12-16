@@ -40,7 +40,8 @@ export interface DrillResult {
   mode: DrillMode;
 }
 
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss";
+/** "show": ensayo de un show, con reloj y sin reintentos, como el jefe. */
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show";
 
 /** Cómo salió cada pregunta: se dibuja como una cuenta en la fila de arriba (y en el resumen). */
 export type Mark = "fast" | "ok" | "bad" | "skip";
@@ -75,16 +76,31 @@ function Part({ p }: { p: PromptPart }) {
   if ("op" in p) return <span className="op">{p.op}</span>;
   if ("w" in p) return <span className="w">{p.w}</span>;
   if ("br" in p) return <i className="br" />;
+  if ("rad" in p) return <Radical n={p.n}>{p.rad}</Radical>;
   return <span className="frac"><span>{p.frac[0]}</span><i /><span>{p.frac[1]}</span></span>;
+}
+
+/** Raíz con índice: el signo se estira y su barra tapa el número entero. */
+export function Radical({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <span className="rad">
+      {n !== 2 && <span className="rad-n">{n}</span>}
+      <svg className="rad-sign" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M1 62 L9 56 L21 97 L39 2.5" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span className="rad-body">{children}</span>
+    </span>
+  );
 }
 
 type PromptQ = Pick<DrillQuestion, "a" | "b" | "op" | "display">;
 
 const partsOf = (q: PromptQ): PromptPart[] =>
-  q.display?.parts ?? (q.op === "²" ? [fmt(q.a)] : [fmt(q.a), { op: q.op ?? "×" }, fmt(q.b)]);
+  q.display?.parts ??
+  (q.op === "²" || q.op === "^" ? [fmt(q.a)] : q.op === "√" ? [{ rad: fmt(q.a), n: q.b }] : [fmt(q.a), { op: q.op ?? "×" }, fmt(q.b)]);
 
 const partLen = (p: PromptPart) =>
-  typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : "br" in p ? 0 : Math.max(p.frac[0].length, p.frac[1].length);
+  typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : "br" in p ? 0 : "rad" in p ? p.rad.length + 1.3 : Math.max(p.frac[0].length, p.frac[1].length);
 
 /** Ancho aproximado del enunciado, en cifras (de su línea más larga): sirve para achicar los largos (10.000 − 3.740). */
 export const promptLen = (q: PromptQ) => {
@@ -93,7 +109,7 @@ export const promptLen = (q: PromptQ) => {
     if (typeof p !== "string" && "br" in p) lines.push(0);
     else lines[lines.length - 1] += partLen(p);
   }
-  return Math.max(...lines) + (q.op === "²" ? 0.6 : 0);
+  return Math.max(...lines) + (q.op === "²" || q.op === "^" ? 0.6 : 0);
 };
 
 /** El enunciado: a × b, a², a + b… o el `display` de la técnica. */
@@ -102,6 +118,7 @@ export function Prompt({ q }: { q: PromptQ }) {
     <>
       {partsOf(q).map((p, k) => <Part key={k} p={p} />)}
       {q.op === "²" && !q.display && <sup className="pow">2</sup>}
+      {q.op === "^" && !q.display && <sup className="pow">{q.b}</sup>}
     </>
   );
 }
@@ -137,15 +154,16 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
 
   const q = queue[i];
   const target = q ? answerText(q.answer) : "";
-  const quiet = mode === "diagnostic" || mode === "boss"; // sin reintentos ni pasos
+  const quiet = mode === "diagnostic" || mode === "boss" || mode === "show"; // sin reintentos ni pasos
+  const timed = mode === "boss" || mode === "show";
 
   useEffect(() => {
     t0.current = performance.now();
     setElapsed(0);
-    if (mode !== "boss") return;
+    if (!timed) return;
     const id = setInterval(() => setElapsed(performance.now() - t0.current), 100);
     return () => clearInterval(id);
-  }, [i, mode]);
+  }, [i, timed]);
 
   const next = useCallback(() => {
     inputRef.current = "";
@@ -253,7 +271,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </div>
         <div className="under">
           {status === "ok" && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
-          {mode === "boss" && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
+          {timed && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
           {q.comma && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>No sé</button>}
         </div>
 

@@ -1,5 +1,5 @@
 // Arma la sesión diaria. Ver docs/ARQUITECTURA.md §8.
-import { FACTS, TIERS, type Fact, type TierId, factsOfTier } from "./facts";
+import { FACTS, POWER_TIERS, TIERS, type Fact, type TierId, factsOfTier } from "./facts";
 import type { Display, Op } from "./generators";
 import { atLeast, isProvisional, median, rankOf } from "./mastery";
 import { overdueDays, type ItemState } from "./srs";
@@ -32,6 +32,29 @@ export function unlockedTiers(items: Items): TierId[] {
   return out;
 }
 
+/**
+ * Potencias (fuera de la cadena): Cubos siempre abiertos; Quintas con el 80% de los cubos.
+ */
+export function unlockedPowerTiers(items: Items): TierId[] {
+  const out: TierId[] = [];
+  for (const t of POWER_TIERS) {
+    out.push(t.id);
+    const facts = factsOfTier(t.id);
+    const good = facts.filter((f) => atLeast(rankOf(items[f.id], 3000, true), "fluido")).length;
+    if (good / facts.length < UNLOCK_SHARE) break;
+  }
+  return out;
+}
+
+/** Una potencia entra a la sesión diaria cuando se empieza (algún hecho del nivel ya practicado). */
+export const startedTier = (items: Items, tier: TierId) => factsOfTier(tier).some((f) => items[f.id]?.history.length);
+
+/** Niveles que alimentan la sesión diaria: la cadena desbloqueada y las potencias abiertas que ya se empezaron. */
+export const sessionTiers = (items: Items): TierId[] => [
+  ...unlockedTiers(items),
+  ...unlockedPowerTiers(items).filter((t) => startedTier(items, t)),
+];
+
 export const tierProgress = (items: Items, tier: TierId) => {
   const facts = factsOfTier(tier);
   const good = facts.filter((f) => atLeast(rankOf(items[f.id], 3000, true), "fluido")).length;
@@ -61,6 +84,7 @@ const shuffle = <T,>(xs: T[], rand: () => number) => {
 
 const toQuestion = (f: Fact, isNew: boolean, rand: () => number): Question => {
   const flip = rand() < 0.5;
+  if (f.pow) return { key: f.id, a: f.a, b: f.b, answer: f.answer, isNew, op: "^" };
   return { key: f.id, a: flip ? f.b : f.a, b: flip ? f.a : f.b, answer: f.answer, isNew };
 };
 
@@ -82,7 +106,7 @@ export function buildSession(items: Items, opts: SessionOptions = {}): Question[
   const maxNew = opts.maxNew ?? 5;
   const now = opts.now ?? Date.now();
   const rand = rng(opts.seed ?? now);
-  const tiers = new Set(unlockedTiers(items));
+  const tiers = new Set(sessionTiers(items));
   const pool = FACTS.filter((f) => tiers.has(f.tier));
 
   const seen = pool.filter((f) => items[f.id]?.history.length);
