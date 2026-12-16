@@ -38,7 +38,12 @@ export function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; no
       <Ring level={s.level} icon={l.icon} fading={s.fading} current={current} />
       <span className="node-text">
         <b>{l.title}</b>
-        <span className="small muted">{stageLine(p, l, s, now)}</span>
+        {/* qué enseña: la frase entera (hasta 2 líneas); los minutos no se separan de su número */}
+        <span className="node-what small muted">
+          {l.subtitle}
+          {s.stage === "nueva" && <span className="node-min"> · {l.minutes} min</span>}
+        </span>
+        {s.stage !== "nueva" && <span className="small node-stage">{stageLine(p, l, s, now)}</span>}
       </span>
       {current ? <span className="pill accent">Sigue</span> : <IconChevron />}
     </button>

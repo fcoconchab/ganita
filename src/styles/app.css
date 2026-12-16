@@ -27,11 +27,11 @@ p { margin: 0; }
   flex-direction: column;
   padding-top: env(safe-area-inset-top, 0px);
 }
-/* Instalada: algunos iOS 26 calculan el fondo de la pantalla como si siguiera la barra de Safari
-   y dejan una franja vacía bajo la barra de pestañas. 100lvh llega al borde real (sin barras, es la pantalla entera). */
-@media (display-mode: standalone) {
-  .app { bottom: auto; height: 100lvh; }
-}
+/* Área segura de abajo. En algunos iPhone, la app instalada recibe una ventana más baja que la pantalla
+   (iOS deja libre la franja del indicador de inicio) pero igual informa el área segura: se sumaba dos veces.
+   main.tsx lo detecta y pone .short-vp en <html>; ahí el área segura de abajo vale 0. */
+:root { --safe-b: env(safe-area-inset-bottom, 0px); }
+.short-vp { --safe-b: 0px; }
 .screen {
   flex: 1;
   overflow-y: auto;
@@ -51,7 +51,7 @@ p { margin: 0; }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   /* compacta como la del sistema: la franja del indicador de inicio ya da aire, no se suma más */
-  padding: 4px 8px max(6px, calc(env(safe-area-inset-bottom, 0px) - 12px));
+  padding: 6px 8px max(8px, calc(var(--safe-b) - 10px));
 }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; font-size: 11.5px; color: var(--ink-3); font-weight: 600; letter-spacing: .02em; }
 .tab svg { width: 24px; height: 24px; }
@@ -148,7 +148,7 @@ p { margin: 0; }
 /* teclado */
 .keypad {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  padding: 10px max(14px, env(safe-area-inset-left, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-right, 0px));
+  padding: 10px max(14px, env(safe-area-inset-left, 0px)) calc(12px + var(--safe-b)) max(14px, env(safe-area-inset-right, 0px));
   background: var(--bg-2);
   border-top: 1px solid var(--line);
 }
@@ -194,7 +194,7 @@ p { margin: 0; }
 .sheet {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
   background: var(--surface); border-radius: 24px 24px 0 0; border-top: 1px solid var(--line);
-  padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 20px calc(24px + var(--safe-b));
   display: flex; flex-direction: column; gap: 14px; animation: up .28s var(--ease);
   max-width: 640px; margin: 0 auto;
 }
@@ -211,7 +211,7 @@ p { margin: 0; }
 
 /* lección */
 .lesson-body { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 18px 22px 22px; overflow-y: auto; }
-.lesson-foot { padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.lesson-foot { padding: 12px 20px calc(16px + var(--safe-b)); }
 .visual {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   min-height: 210px; display: grid; place-items: center; position: relative; overflow: hidden; padding: 18px 18px 50px;
@@ -608,7 +608,7 @@ p { margin: 0; }
 .stage-label { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: .02em; }
 .stage-body {
   flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  padding: 12px 24px calc(20px + env(safe-area-inset-bottom, 0px)); text-align: center; animation: rise .35s var(--ease);
+  padding: 12px 24px calc(20px + var(--safe-b)); text-align: center; animation: rise .35s var(--ease);
 }
 .stage-body.tight { justify-content: flex-end; gap: 12px; padding-bottom: 14px; }
 .stage-title { font-size: 30px; line-height: 1.08; font-variation-settings: "opsz" 144, "SOFT" 50; max-width: 13em; }
@@ -1027,3 +1027,7 @@ p { margin: 0; }
 .ref-tags .pill { align-self: auto; }
 .ref-note, .ref-status { line-height: 1.45; }
 .rama-icon.one { font-size: 24px; }
+/* qué enseña cada lección: hasta 2 líneas, sin cortar con "…" en la primera */
+.node-text .node-what { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+.node-text .node-stage { font-size: 12.5px; color: var(--ink-3); }
+.node-text .node-min { white-space: nowrap; color: var(--ink-3); }

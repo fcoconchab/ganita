@@ -83,6 +83,19 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 ## Entradas
 
+### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · barra de pestañas cortada y qué enseña cada lección
+
+**Hecho**
+- La barra compacta del PR 11 quedó cortada en el iPhone: `height: 100lvh` hacía `.app` más alta que la ventana de la app instalada. Diagnóstico con las capturas de Francisco: la ventana termina unos 48 px antes del borde (iOS deja libre la franja del indicador de inicio) y además se sumaba `env(safe-area-inset-bottom)`, es decir, el área segura contaba dos veces.
+- Se quita `100lvh`. Nueva variable `--safe-b` (área segura de abajo) usada en barra, hojas, pie de lección y celebración. `main.tsx` pone `.short-vp` en `<html>` cuando la app instalada en vertical tiene la ventana más de 24 px más baja que la pantalla; ahí `--safe-b` vale 0.
+- Ruta de Aprender: cada lección muestra la frase completa de lo que enseña, hasta 2 líneas, sin "…". Los minutos quedan pegados a su número. En las aprendidas, la frase va arriba y el peldaño abajo, en gris.
+
+**Verificado**
+- 215 tests y build sin errores. Capturas 393 × 852 en `/mnt/project-files/aprender-subtitulos/` (con área segura simulada de 34 px).
+
+**Pendiente**
+- Confirmar la barra en el iPhone instalado: el tamaño real de la ventana solo se ve ahí.
+
 ### 2026-12-16 · Thread "Construir hito 3 Mundo real Chile" · hito 3
 
 **Hecho**
