@@ -118,6 +118,20 @@ Con menos de 3 intentos el rango es **provisorio** (máximo Fluido), para que el
 
 Un ítem que ya venció y no se repasa **se apaga** en el mapa: así se ve el olvido antes de que pase.
 
+### Escalera de una técnica (hito D)
+
+Las técnicas (lecciones) se miden con una escalera propia de 5 peldaños, calculada del historial de su habilidad (`s:<lección>`) en `src/core/ladder.ts`. No guarda nada nuevo.
+
+| Peldaño | Condición |
+|---|---|
+| Aprendida | Jefe aprobado |
+| Fijada | Bien en 3 días locales distintos (cuenta el día del jefe). Queda ganada aunque después haya un error |
+| Fluida | Últimos 3 intentos sin error y mediana bajo 2× la meta de la lección |
+| Automática | Igual, con mediana bajo la meta |
+| Máquina | Automática con intervalo de 21 días o más (desde el 3b exigirá además Elige la ruta y un caso) |
+
+En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea.
+
 ---
 
 ## 7. El Arsenal: qué tablas y por qué
@@ -152,6 +166,8 @@ La tabla del 12 es una convención escolar sin base cognitiva. El Arsenal llega 
 ```
 
 Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 25 o 40.
+
+**Técnicas en la sesión (hito D):** cada técnica vencida trae 3 problemas, intercalados para que nunca salgan dos seguidos de la misma, y sin etiqueta: la técnica no se nombra al preguntar. Con cada técnica vencida, su par confundible aprendido que no vence hoy entra con 1 pregunta (máximo 2 por sesión, marcadas `bonus`, no se califican). Al acertar se muestra la ruta más corta (y la distributiva si es más larga); al fallar, los pasos y el botón "Por qué funciona" con la animación de la lección. Pares y árboles viven en `src/content/learn.ts`.
 
 ---
 

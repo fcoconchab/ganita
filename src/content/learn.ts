@@ -220,7 +220,7 @@ export const COMPARE: Record<string, Compare> = {
     prompt: "98 × 97", answer: 9506,
     fast: { title: "Base cercana", steps: nikhilamSteps(98, 97) },
     slow: { title: LONG, steps: distSteps(98, 97) },
-    verdict: "2 × 3 y 98 − 3: cuentas de una cifra en vez de 8.820 + 686.",
+    verdict: "2 × 3 y 98 − 3: cuentas chicas en vez de cargar 8.820 + 686.",
   },
   dsq: {
     prompt: "47 × 53", answer: 2491,

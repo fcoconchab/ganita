@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 
 /** Color de cada peldaño, de los tokens de rangos. */
-export const STEP_COLOR = ["var(--r-aprendiz)", "var(--r-fluido)", "var(--r-fluido)", "var(--r-automatico)", "var(--r-maquina)"];
+export const STEP_COLOR = ["var(--r-aprendiz)", "color-mix(in srgb, var(--r-fluido) 55%, var(--r-aprendiz))", "var(--r-fluido)", "var(--r-automatico)", "var(--r-maquina)"];
 
 const GAP = 7; // grados entre segmentos
 

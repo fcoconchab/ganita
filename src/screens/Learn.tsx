@@ -3,9 +3,8 @@ import catalog from "../content/techniques.json";
 import { LESSONS } from "../content/lessons";
 import type { Lesson } from "../content/lessons/types";
 import { GOALS, META, OPS, TRAMOS, TREES, type Goal, type OpId } from "../content/learn";
-import { FACTS } from "../core/facts";
 import { STAGE_LABEL, daysUntilDue, lessonLadder, lessonPacing, type LadderState } from "../core/ladder";
-import { atLeast, rankOf } from "../core/mastery";
+import { tierProgress } from "../core/session";
 import { skillKey } from "../core/daily";
 import type { Progress } from "../core/storage";
 import { IconChevron } from "../ui/icons";
@@ -52,7 +51,7 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
   const next = pace.next;
   const fits = (l: Lesson) => goal === "todo" || META[l.id].goals.includes(goal);
   const learned = LESSONS.filter((l) => progress.lessons[l.id]).length;
-  const tables = FACTS.filter((f) => atLeast(rankOf(progress.items[f.id], 3000, true), "fluido")).length / FACTS.length;
+  const tables = tierProgress(progress.items, "A1").share;
 
   return (
     <div className="screen">

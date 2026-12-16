@@ -330,7 +330,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           <div className="sheet-bg" onClick={() => setWhyOpen(false)} />
           <div className="sheet why-sheet" role="dialog" aria-label={q.why.title}>
             <i className="grab" />
-            <span className="eyebrow">{q.stepsTitle} · por qué funciona</span>
+            <span className="eyebrow">{q.stepsTitle}</span>
             <h3 className="card-title">{q.why.title}</h3>
             <div className="visual">{q.why.node}</div>
             <p className="small muted">{q.why.body}</p>

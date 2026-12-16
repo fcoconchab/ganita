@@ -127,7 +127,7 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
           <div className="sheet-bg" onClick={() => setWhy(false)} />
           <div className="sheet why-sheet" role="dialog" aria-label={whyStep.title}>
             <i className="grab" />
-            <span className="eyebrow">{lesson.title} · por qué funciona</span>
+            <span className="eyebrow">{lesson.title}</span>
             <h3 className="card-title">{whyStep.title}</h3>
             <div className="visual"><Visual /></div>
             <p className="small muted">{whyStep.body}</p>
