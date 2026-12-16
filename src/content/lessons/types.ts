@@ -9,7 +9,7 @@ export type LessonStep =
   | { type: "practice"; title: string; body: string; count: number }
   | { type: "boss"; title: string; body: string; count: number; pass: number; targetMs: number };
 
-export type LessonPath = "vedico" | "trachtenberg" | "benjamin" | "banquero" | "estimador" | "nucleo";
+export type LessonPath = "vedico" | "trachtenberg" | "benjamin" | "banquero" | "estimador" | "nucleo" | "shows";
 
 export const PATH_LABEL: Record<LessonPath, string> = {
   vedico: "Védico",
@@ -18,6 +18,7 @@ export const PATH_LABEL: Record<LessonPath, string> = {
   banquero: "Banquero",
   estimador: "Estimador",
   nucleo: "Núcleo",
+  shows: "Shows",
 };
 
 export interface Lesson {

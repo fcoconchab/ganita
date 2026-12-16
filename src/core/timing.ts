@@ -10,9 +10,9 @@ export const FLUENT_MS = 3000; // umbral de Fluido
 export const BUCKETS = [0, 1000, 1500, 2000, 3000, 5000] as const;
 export const BUCKET_LABELS = ["< 1", "1–1,5", "1,5–2", "2–3", "3–5", "> 5"];
 
-/** Para calibrar sirven solo los primeros intentos reales de hechos del Arsenal. */
+/** Para calibrar sirven solo los primeros intentos reales de hechos del Arsenal (las potencias tienen su propia meta). */
 export const isCalibrationEntry = (e: LogEntry) =>
-  e.key.startsWith("f:") && !e.retry && !e.skip && e.mode !== "previo" && !!FACT_BY_ID[e.key];
+  e.key.startsWith("f:") && !e.retry && !e.skip && e.mode !== "previo" && !!FACT_BY_ID[e.key] && !FACT_BY_ID[e.key].pow;
 
 /** Cuantil con interpolación lineal sobre una lista ya ordenada. */
 export function quantile(sorted: number[], q: number): number {
@@ -101,7 +101,7 @@ const localStamp = (t: number) => {
 };
 
 const MODE_LABEL: Record<LogEntry["mode"], string> = {
-  review: "sesion", diagnostic: "diagnostico", guided: "guiada", practice: "practica", boss: "jefe", previo: "previo",
+  review: "sesion", diagnostic: "diagnostico", guided: "guiada", practice: "practica", boss: "jefe", show: "ensayo", previo: "previo",
 };
 
 /**
@@ -113,7 +113,7 @@ export function logToCSV(log: LogEntry[]): string {
   const rows = log.map((e) => {
     const f = FACT_BY_ID[e.key];
     return [
-      localStamp(e.at), e.key, f?.tier ?? "", e.a, e.b, String(e.answer ?? e.a * e.b).replace(".", ","), e.ok ? 1 : 0, Math.round(e.ms),
+      localStamp(e.at), e.key, f?.tier ?? "", e.a, e.b, String(e.answer ?? (f?.pow ? f.a ** f.b : e.a * e.b)).replace(".", ","), e.ok ? 1 : 0, Math.round(e.ms),
       MODE_LABEL[e.mode], e.retry ? 1 : 0, e.skip ? 1 : 0,
     ].join(";");
   });

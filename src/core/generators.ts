@@ -6,13 +6,13 @@ import { fmt } from "./facts";
 export type HintPart = string | { hl: string };
 
 /**
- * Operación del problema. "²" se muestra a²; las demás, a op b.
+ * Operación del problema. "²" se muestra a²; "^" es a elevado a b (7³); "√" es la raíz b-ésima de a; las demás, a op b.
  * Un problema con `display` se muestra con ese enunciado (porcentajes, fracciones, magnitudes).
  */
-export type Op = "×" | "²" | "+" | "−" | "÷" | "/" | "%" | "→";
+export type Op = "×" | "²" | "^" | "√" | "+" | "−" | "÷" | "/" | "%" | "→";
 
-/** Pieza del enunciado: número (string), operador, palabra, fracción apilada o salto de línea. */
-export type PromptPart = string | { op: string } | { w: string } | { frac: [string, string] } | { br: true };
+/** Pieza del enunciado: número (string), operador, palabra, fracción apilada, salto de línea o raíz (índice y número). */
+export type PromptPart = string | { op: string } | { w: string } | { frac: [string, string] } | { br: true } | { rad: string; n: number };
 
 export interface Display {
   parts: PromptPart[];
@@ -43,6 +43,7 @@ export const answerText = (n: number) => String(n).replace(".", ",");
 
 /** Id estable de un problema (para no repetirlo y para el registro). ×: "72×11", como antes. */
 export const problemId = (p: Pick<Problem, "a" | "b" | "op">) => (p.op === "²" ? `${p.a}²` : `${p.a}${p.op}${p.b}`);
+// raíz: "300763√3" · potencia: "7^3"
 
 /**
  * `hard` elige el caso: false = el del truco, true = el de la regla completa.
@@ -504,7 +505,66 @@ export const mag: Generator = (rand, opts = {}) => {
   };
 };
 
+// ---------------------------------------------------------------- raíces de potencias perfectas (shows)
+
+/** Cubos y quintas del 0 al 9: las anclas de los shows. */
+export const CUBES = [0, 1, 8, 27, 64, 125, 216, 343, 512, 729];
+export const FIFTHS = [0, 1, 32, 243, 1024, 3125, 7776, 16807, 32768, 59049];
+
+/** Última cifra de la raíz según la última del cubo: solo se cruzan 2↔8 y 3↔7. */
+export const CUBE_ROOT_END = [0, 1, 8, 7, 4, 5, 6, 3, 2, 9];
+
+/**
+ * Raíz de una potencia perfecta de 2 cifras, como se hace de cabeza:
+ * la última cifra sale de la terminación; la primera, de tapar 3 (cubo) o 5 (quinta) cifras
+ * y ubicar lo que queda entre dos potencias.
+ */
+export function rootParts(n: number, e: 3 | 5) {
+  const table = e === 3 ? CUBES : FIFTHS;
+  const end = n % 10;
+  const unit = e === 3 ? CUBE_ROOT_END[end] : end;
+  const lead = Math.floor(n / 10 ** e);
+  let tens = 0;
+  while (tens < 9 && table[tens + 1] <= lead) tens++;
+  return { end, unit, lead, tens, lo: table[tens], hi: tens < 9 ? table[tens + 1] : 10 ** e, root: tens * 10 + unit };
+}
+
+export function rootSteps(n: number, e: 3 | 5): string[] {
+  const r = rootParts(n, e);
+  const out = [`termina en ${r.end} → ${r.unit}`];
+  if (e === 5) out.push(`tapa 5 cifras: queda ${fmt(r.lead)}`);
+  else out.push(`tapa 3 cifras: queda ${fmt(r.lead)}`);
+  out.push(`${fmt(r.lead)} entre ${fmt(r.lo)} y ${fmt(r.hi)} → ${r.tens}`, `= ${r.root}`);
+  return out;
+}
+
+function rootProblem(root: number, e: 3 | 5): Problem {
+  const n = root ** e;
+  const r = rootParts(n, e);
+  return {
+    a: n, b: e, op: "√", answer: root, steps: rootSteps(n, e),
+    hint: [{ hl: `termina en ${r.end}` }, "·", `${fmt(r.lead)} entre ${fmt(r.lo)} y ${fmt(r.hi)}`],
+    display: { parts: [{ rad: fmt(n), n: e }] },
+  };
+}
+
+/** hard = false: cubos de 6 cifras (raíz 47 a 99) · hard = true: de 4 y 5 cifras (raíz 11 a 46). Nunca raíces terminadas en 0. */
+export const cubeRoot: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.35;
+  const root = draw(() => (hard ? int(rand, 11, 46) : int(rand, 47, 99)), (k) => k % 10 !== 0);
+  return rootProblem(root, 3);
+};
+
+/** hard = false: raíz 11 a 49 (quintas chicas) · hard = true: 51 a 99 (3.125 en adelante). Nunca terminadas en 0. */
+export const fifthRoot: Generator = (rand, opts = {}) => {
+  const hard = opts.hard ?? rand() < 0.5;
+  const root = draw(() => (hard ? int(rand, 51, 99) : int(rand, 11, 49)), (k) => k % 10 !== 0);
+  return rootProblem(root, 5);
+};
+
 export const GENERATORS: Record<string, Generator> = {
+  "rai.raiz-cubica-de-un-cubo-perfecto": cubeRoot,
+  "rai.raiz-quinta-de-una-potencia-perfecta": fifthRoot,
   "div.division-corta-de-izquierda-a-derecha": div,
   "div.fraccion-decimal": frac,
   "fin.bloques-de-10-5-y-1": pct,

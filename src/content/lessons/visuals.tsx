@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactElement, useEffect, useState } from "reac
 import { ACC, GOOD, Replay, fade, rise, useReplay } from "./kit";
 import { CASOS_VISUALS } from "./visualsCasos";
 import { METODOS_VISUALS } from "./visualsMetodos";
+import { SHOWS_VISUALS } from "./visualsShows";
 
 // ---------------------------------------------------------------- ×11
 
@@ -300,5 +301,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   "sq5-rule": Sq5Rule,
   ...METODOS_VISUALS,
   ...CASOS_VISUALS,
+  ...SHOWS_VISUALS,
 };
 

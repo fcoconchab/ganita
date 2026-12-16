@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { FACT_BY_ID, type TierId } from "../core/facts";
+import { FACT_BY_ID, factLabel, factsOfTier, fmt, isPowerTier, type TierId } from "../core/facts";
 import { isFading, isProvisional, rankOf } from "../core/mastery";
 import type { Items } from "../core/session";
 
@@ -24,12 +24,25 @@ export function FactGrid({ tier, items, now, onPick }: Props) {
         key={key}
         className={`cell r-${r}${isProvisional(st) ? " prov" : ""}${isFading(st, now) ? " fade" : ""}`}
         onClick={() => onPick?.(id)}
-        aria-label={`${f.a} por ${f.b}: ${r}${isProvisional(st) ? ", falta repetirlo" : ""}`}
+        aria-label={`${factLabel(f)}: ${r}${isProvisional(st) ? ", falta repetirlo" : ""}`}
       >
-        {f.answer}
+        {f.pow ? fmt(f.answer) : f.answer}
       </button>
     );
   };
+
+  if (isPowerTier(tier)) {
+    return (
+      <div className="fgrid pgrid">
+        {factsOfTier(tier).map((f) => (
+          <div key={f.id} className="pcell">
+            <span className="hd">{factLabel(f)}</span>
+            {cell(f.id, f.id)}
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   if (tier === "A4") {
     return (

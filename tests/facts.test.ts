@@ -7,15 +7,17 @@ describe("hechos del Arsenal", () => {
     expect(factsOfTier("A2")).toHaveLength(72);
     expect(factsOfTier("A3")).toHaveLength(45);
     expect(factsOfTier("A4")).toHaveLength(11);
-    expect(FACTS).toHaveLength(164);
+    expect(factsOfTier("P3")).toHaveLength(8);
+    expect(factsOfTier("P5")).toHaveLength(8);
+    expect(FACTS).toHaveLength(180);
     expect(TIERS.map((t) => t.id)).toEqual(["A1", "A2", "A3", "A4"]);
   });
   it("ids únicos y respuestas correctas", () => {
     expect(new Set(FACTS.map((f) => f.id)).size).toBe(FACTS.length);
-    FACTS.forEach((f) => expect(f.answer).toBe(f.a * f.b));
+    FACTS.forEach((f) => expect(f.answer).toBe(f.pow ? f.a ** f.b : f.a * f.b));
   });
   it("toda estrategia de respaldo llega al resultado correcto", () => {
-    for (const f of FACTS) {
+    for (const f of FACTS.filter((x) => !x.pow)) {
       for (const [a, b] of [[f.a, f.b], [f.b, f.a]]) {
         const s = strategyFor(a, b);
         expect(s.steps.length).toBeGreaterThan(0);
@@ -25,7 +27,7 @@ describe("hechos del Arsenal", () => {
   });
   it("los pasos intermedios son aritméticamente verdaderos", () => {
     // revisa cada "= X + Y" o "= X − Y" intermedio contra el resultado
-    for (const f of FACTS) {
+    for (const f of FACTS.filter((x) => !x.pow)) {
       const s = strategyFor(f.a, f.b);
       const nums = s.steps.map((x) => x.replace(/\./g, ""));
       for (const line of nums) {

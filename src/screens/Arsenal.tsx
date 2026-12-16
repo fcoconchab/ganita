@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { FACT_BY_ID, TIERS, fmt, strategyFor, type TierId } from "../core/facts";
+import { ALL_TIERS, FACT_BY_ID, factLabel, factStrategy, fmt, isPowerTier, sup, type TierId } from "../core/facts";
 import { RANK_LABEL, median, rankOf } from "../core/mastery";
-import { tierProgress, unlockedTiers } from "../core/session";
+import { tierProgress, unlockedPowerTiers, unlockedTiers } from "../core/session";
 import type { Progress } from "../core/storage";
 import { FactGrid } from "../ui/FactGrid";
 import { IconLock } from "../ui/icons";
@@ -21,17 +21,21 @@ const when = (due: number, now: number) => {
 };
 
 export function Arsenal({ progress, now, onPracticeTier, onDiagnostic }: Props) {
-  const unlocked = unlockedTiers(progress.items);
-  const [tier, setTier] = useState<TierId>(unlocked[unlocked.length - 1]);
+  const chain = unlockedTiers(progress.items);
+  const unlocked = [...chain, ...unlockedPowerTiers(progress.items)];
+  const [tier, setTier] = useState<TierId>(chain[chain.length - 1]);
   const [pick, setPick] = useState<string | null>(null);
-  const t = TIERS.find((x) => x.id === tier)!;
+  const t = ALL_TIERS.find((x) => x.id === tier)!;
   const open = unlocked.includes(tier);
   const tp = tierProgress(progress.items, tier);
-  const prev = TIERS[TIERS.findIndex((x) => x.id === tier) - 1];
+  const prev = ALL_TIERS[ALL_TIERS.findIndex((x) => x.id === tier) - 1];
+  const power = isPowerTier(tier);
+  /** etiqueta del nivel: A1… o n³ y n⁵ para las potencias */
+  const label = (id: TierId) => (isPowerTier(id) ? `n${sup(Number(id.slice(1)))}` : id);
 
   const f = pick ? FACT_BY_ID[pick] : null;
   const st = pick ? progress.items[pick] : undefined;
-  const strat = f ? strategyFor(f.a, f.b) : null;
+  const strat = f ? factStrategy(f) : null;
   const okMs = st?.history.filter((h) => h.ok).slice(-3).map((h) => h.ms) ?? [];
 
   return (
@@ -42,9 +46,9 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic }: Props) 
       </div>
 
       <div className="seg" role="tablist">
-        {TIERS.map((x) => (
-          <button key={x.id} aria-pressed={x.id === tier} onClick={() => setTier(x.id)}>
-            {x.id} {!unlocked.includes(x.id) && <IconLock />}
+        {ALL_TIERS.map((x) => (
+          <button key={x.id} className={isPowerTier(x.id) ? "pw" : undefined} aria-pressed={x.id === tier} onClick={() => setTier(x.id)} aria-label={x.name}>
+            {label(x.id)} {!unlocked.includes(x.id) && <IconLock />}
           </button>
         ))}
       </div>
@@ -55,6 +59,7 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic }: Props) 
           <span className="small muted">{tp.good}/{tp.total} consolidados</span>
         </div>
         <p className="small muted">{t.description} Meta: bajo {String(t.targetMs / 1000).replace(".", ",")} s. Un hecho se consolida con 3 aciertos seguidos bajo 3 s.</p>
+        {power && <p className="small muted">Van aparte de los niveles A: no esperan al A4 y entran a tu sesión diaria desde que los practicas por primera vez.</p>}
         <div className="meter two"><i style={{ width: `${tp.share * 100}%` }} /><i className="prov" style={{ width: `${tp.provShare * 100}%` }} /></div>
         {tp.provisional > 0 && (
           <p className="small muted">{tp.provisional} {tp.provisional === 1 ? "va" : "van"} en camino: se ven fluidos, pero falta repetirlos para confirmarlos.</p>
@@ -69,21 +74,21 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic }: Props) 
         </div>
         {open ? (
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn" style={{ flex: 1 }} onClick={() => onPracticeTier(tier)}>Practicar {tier}</button>
+            <button className="btn" style={{ flex: 1 }} onClick={() => onPracticeTier(tier)}>Practicar{power ? "" : ` ${tier}`}</button>
             <button className="btn line" onClick={() => onDiagnostic(tier)}>Diagnóstico</button>
           </div>
         ) : (
-          <p className="small muted">Se abre con el 80% de {prev?.id} consolidado.</p>
+          <p className="small muted">Se abre con el 80% de {power ? "los cubos" : prev?.id} consolidado.</p>
         )}
       </div>
 
       {f && (
         <>
           <div className="sheet-bg" onClick={() => setPick(null)} />
-          <div className="sheet" role="dialog" aria-label={`${f.a} por ${f.b}`}>
+          <div className="sheet" role="dialog" aria-label={factLabel(f)}>
             <span className="grab" />
             <div className="row between">
-              <div className="num" style={{ fontSize: 44, fontWeight: 500 }}>{f.a} × {f.b} = {fmt(f.answer)}</div>
+              <div className="num" style={{ fontSize: f.answer >= 10000 ? 38 : 44, fontWeight: 500 }}>{factLabel(f)} = {fmt(f.answer)}</div>
               <span className="pill">{RANK_LABEL[rankOf(st)]}</span>
             </div>
             <div className="stats3">

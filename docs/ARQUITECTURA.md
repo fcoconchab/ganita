@@ -30,7 +30,7 @@ Público: primero Francisco (parte desde cero, con tablas lentas bajo presión).
 |---|---|---|---|
 | **Caminos** | Enseña técnicas, una lección a la vez | Lección de 6 pasos | Camino Védico → Nikhilam |
 | **Arsenal** | Automatiza hechos para recordarlos en menos de 1,5 s | Hecho (pregunta → respuesta fija) | 7 × 8 = 56 |
-| **Shows** | Entrena hazañas para impresionar, con guion | Show (técnica + guion + modo público) | Raíz cúbica de 6 dígitos |
+| **Shows** | Entrena hazañas para impresionar, con guion. Pestaña propia: cada show con su lección, un ensayo de 5 con reloj (récord) y el modo público | Show (lección + ensayo + modo público, `src/core/shows.ts`) | Raíz cúbica de 6 dígitos |
 | **Mundo real** | Aplica todo a situaciones con contexto | Escenario (texto + generador) | "35 UF en dólares" |
 | **Mapa** | Muestra el progreso: lo dominado brilla, lo que se olvida se apaga | Vista del catálogo | Matriz rama × nivel |
 | **Hoy** | Arma la sesión diaria, sin que tengas que decidir | Cola de ítems | 12 minutos mezclados |
@@ -61,7 +61,7 @@ Los hechos del Arsenal son el caso más simple: no tienen lección ni generador.
 | Técnica | `src/content/techniques.json` | id, rama, nivel, nombre, ejemplo, escuelas, si es show |
 | Hecho | `src/core/facts.ts` | a, b, respuesta, nivel (tier), estrategia de respaldo |
 | Lección | `src/content/lessons/*.ts` | pasos, textos, visual del "por qué", generador |
-| Problema | `src/core/generators.ts` | a, b, operación (+ − × ÷ ²…), respuesta (con decimales), camino, ayuda; si hace falta, un enunciado propio (`display`: palabras, fracción, unidad) y la tecla de coma |
+| Problema | `src/core/generators.ts` | a, b, operación (+ − × ÷ ², potencia `^`, raíz `√` con índice), respuesta (con decimales), camino, ayuda; si hace falta, un enunciado propio (`display`: palabras, fracción, unidad) y la tecla de coma |
 | Estado de repaso | almacenamiento del teléfono | por ítem: intervalo, facilidad, próxima fecha, historial |
 
 ---
@@ -131,7 +131,11 @@ La tabla del 12 es una convención escolar sin base cognitiva. El Arsenal llega 
 | A3 | 11–19 × 11–19 | 45 | Decenas iguales: 13 × 17 = 200 + 21. Meta < 3 s |
 | A4 | Cuadrados 20–30 | 11 | Arriba-abajo. Meta < 3 s |
 
+| P3 | Cubos 2³–9³ | 8 | Para la raíz cúbica. Respaldo: 7 × 7 = 49, 49 × 7 = 280 + 63. Meta < 3 s |
+| P5 | Quintas 2⁵–9⁵ | 8 | Para la raíz quinta. Respaldo: cuadrado del cuadrado, × n. Meta < 4 s |
+
 - El 10 y el 1 no se entrenan, porque son triviales.
+- **Potencias (P3, P5) van fuera de la cadena A1–A4**: no esperan al A4. Cubos abiertos siempre; quintas con el 80% de los cubos. Entran a la sesión diaria desde que se practica el primero (son opcionales, sirven a los shows). No cuentan para calibrar los umbrales de 1,5 s y 3 s. Se guardan como `f:7^3` y se muestran 7³.
 - Un nivel se desbloquea cuando el 80% del anterior está en Fluido o mejor.
 - 7 × 8 y 8 × 7 son el mismo hecho; la app muestra los dos órdenes al azar.
 - Cada hecho tiene una **estrategia de respaldo** que se muestra al fallar: 7 × 9 → "7 × 10 − 7 = 63". La idea es que nunca te quedes en blanco.
@@ -158,7 +162,7 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 | **0 · Arsenal** | Diagnóstico, repaso espaciado de hechos, mapa del Arsenal, sesión diaria, primera lección (×11) | **En construcción** |
 | 1 · Núcleo | Unas 10 lecciones del nivel N2 (compensación, complemento, distributiva, ×5, ×9, cuadrados en 5, %) | Pendiente |
 | 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera con un modo entrevista que no se bloquea por niveles (propuesta en `docs/CASOS.md`, hito 3b) | Pendiente |
-| 3 · Shows | Raíces de potencias perfectas, calendario, 1/7, dígito escondido, con modo público | Pendiente |
+| 3 · Shows | Raíces de potencias perfectas (hito 2: cúbica y quinta, con modo público), calendario, 1/7, dígito escondido | Raíces construidas |
 | 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Pendiente |
 | 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Pendiente |
 
@@ -196,6 +200,7 @@ ganita/
 │   │   ├── mastery.ts        rangos de dominio
 │   │   ├── facts.ts          hechos del Arsenal y estrategias de respaldo
 │   │   ├── session.ts        arma la sesión diaria
+│   │   ├── shows.ts          shows: definición, número del público y récords del ensayo
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
@@ -203,7 +208,7 @@ ganita/
 │   │   ├── techniques.json   catálogo completo de técnicas
 │   │   └── lessons/          una lección por archivo
 │   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla)
-│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Lección, Sesión, Ajustes, Tiempos)
+│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, modo público, Lección, Sesión, Ajustes, Tiempos)
 │   └── styles/               tokens de diseño y estilos
 └── tests/                    pruebas de la lógica
 ```
@@ -221,7 +226,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
   lessons:  { "x11": { completedAt, bestBoss } },
   stats:    { days: ["2026-10-20", ...], sessions, answers },
   settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro" },
-  log:      [{ at, key, a, b, ms, ok, mode, retry?, skip? }, ...],                            // registro de tiempos, máx. 20.000
+  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show
   meta:     { createdAt, lastBackupAt }
 }
 ```
@@ -247,6 +252,17 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
 - **Cero culpa**: racha con días libres permitidos, sin notificaciones agresivas.
 
 ---
+
+### Modo público (hito 2)
+
+```
+intro (al que hace el show)  →  pick (al espectador)  →  power (a todos)          →  reveal
+"Pásale el teléfono"            elige 10–99 o al azar    su número desaparece;        su número gigante, la
+                                                          la potencia cifra por cifra; potencia y tu tiempo;
+                                                          el reloj parte al terminar   "Cómo lo hice" opcional
+```
+
+La pantalla queda encendida durante el show (Wake Lock, si el navegador lo permite). Los shows en vivo no se guardan; los ensayos sí (modo `show`).
 
 ## 12. Decisiones abiertas
 

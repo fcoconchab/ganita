@@ -10,6 +10,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 0.5 · Cimientos | Publicado; faltan correcciones de la prueba en iPhone y 3 días de uso | Chat "0.5 Cimientos" |
 | 1a · Victorias rápidas | Publicado (en paralelo con el 0.5, por decisión de Francisco); falta probar en iPhone y 3 días de uso | Chat "1a Victorias rápidas" |
 | 1b · Métodos generales y base de casos | Construido (8 lecciones, PR 2); falta probar en iPhone y 3 días de uso | Thread "Construir hito 1b con base de casos" |
+| 2 · Primeros shows | Construido (2 lecciones, potencias, pestaña Shows, modo público); falta el show en vivo y 3 días de uso | Thread "Construir hito 2 Primeros shows" |
 | Investigación | Pendiente | Chat "Investigación" |
 | 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
 
@@ -37,6 +38,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas por problema: 5 s (compensación, complemento, fracción), 6 s (bloques de %, variación), 8 s (distributiva, división, magnitudes). Si un jefe sale muy fácil o muy difícil, ajustar.
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 2 (Francisco, en el iPhone real)**
+- [ ] Practicar los cubos en el Arsenal (n³) y hacer la lección Raíz cúbica; después las quintas y la Raíz quinta.
+- [ ] Hacer el show en vivo ante una persona: que el reloj, el número gigante y la revelación se sientan bien. Pasar correcciones con capturas.
+- [ ] Revisar que la pantalla no se apague durante el show (Wake Lock, iOS 16.4 o más; confianza media).
+- [ ] Calibrar metas: raíz cúbica 6 s (repaso) y 8 s (jefe), raíz quinta 8 s y 10 s, show bajo 5 s.
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -54,6 +62,19 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] ×999 (está en la técnica del catálogo) y ×125 con impares (tres mitades sobre 5 cifras): para más adelante.
 
 ## Entradas
+
+### 2026-12-16 · Thread "Construir hito 2 Primeros shows"
+- **Hecho:**
+  - Ficha del hito 2 en `docs/ROADMAP.md`, aprobada tal cual (quintas al Arsenal y pestaña Shows incluidas).
+  - **Potencias en el Arsenal:** niveles n³ (cubos 2³ a 9³) y n⁵ (quintas 2⁵ a 9⁵, se abren con el 80% de los cubos), fuera de la cadena A1-A4. Entran a Hoy desde que se practica el primero. Respaldo propio (7 × 7 = 49, 49 × 7 = 280 + 63). Fuera de la calibración de umbrales. Ids `f:7^3`; el registro guarda `answer` para ellos.
+  - **Motor:** potencia `^` (7³) y raíz `√` con índice; la raíz se dibuja con un signo que se estira y una barra sobre todo el número.
+  - **Dos lecciones de 6 pasos:** Raíz cúbica (∛300.763 = 67; terminaciones 2↔8 y 3↔7; ∛39.304 = 34 y ∛1.331 = 11) y Raíz quinta (⁵√69.343.957 = 37; termina igual; las ocho anclas y "bastan los miles"; ⁵√2.073.071.593 = 73). Visuales: el número se parte en cabeza y cola con la terminación en azafrán y los miles en verde; tabla de terminaciones; escalera de potencias con el número clavado entre dos.
+  - **Pestaña Shows** (cuarta): cada show con su lección, récord del ensayo, avance de las potencias y botones Con público, Aprender y Ensayar. Ensayo = 5 raíces con reloj, guardadas en el registro con modo `show`.
+  - **Modo público:** pásale el teléfono, el espectador elige 10 a 99 (o al azar), la potencia aparece gigante cifra por cifra bajo un foco, el reloj parte cuando terminó de aparecer, tocas al responder y su número explota en pantalla con tu tiempo y "Cómo lo hice".
+  - **Arreglo:** el selector de niveles del Arsenal (y los de Tiempos y Ajustes) se veía roto desde el hito 1a: la clase `.seg` de las barras de las lecciones pisaba la del selector. Ahora las barras usan `.bar .seg`.
+- **Verificado:** 134 tests (13 nuevos en `tests/shows.test.ts`). El método da la raíz para cada raíz de 10 a 99, cúbica y quinta; terminaciones de cubos únicas y quintas que terminan igual; "bastan los miles" probado para toda raíz que no termina en 0; respaldos de potencias con cada igualdad revisada; potencias que entran a la sesión solo al empezarlas; récords del ensayo. Las dos lecciones jugadas de punta a punta en 390 × 844 (cúbica en oscuro, quinta en claro) con un error a propósito: jefe 10/10. Modo público, ensayo y Arsenal en los dos temas. Cero errores de consola. Build sin errores.
+- **Decisiones:** raíces siempre de 2 cifras; los generadores no usan raíces terminadas en 0 (el espectador sí puede elegirlas). Shows en vivo no se guardan, los ensayos sí. Meta de show: bajo 5 s.
+- **Pendiente:** ver "Para cerrar el hito 2".
 
 ### 2026-12-15 · Thread "Construir hito 1b con base de casos" (entrega 2)
 - **Hecho:**

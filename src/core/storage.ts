@@ -30,7 +30,7 @@ export interface Settings {
 }
 
 /** Modo en que se respondió. "previo": recuperado del historial de la versión 1 (sin modo conocido). */
-export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "previo";
+export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "previo";
 
 /** Una respuesta, tal como pasó. Sirve para calibrar los umbrales con datos reales. */
 export interface LogEntry {
@@ -115,7 +115,7 @@ export function cleanItem(x: unknown): ItemState | null {
   };
 }
 
-const MODES: LogMode[] = ["review", "diagnostic", "guided", "practice", "boss", "previo"];
+const MODES: LogMode[] = ["review", "diagnostic", "guided", "practice", "boss", "show", "previo"];
 
 export function cleanLogEntry(x: unknown): LogEntry | null {
   if (!isObj(x)) return null;
