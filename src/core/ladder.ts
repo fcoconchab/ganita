@@ -129,3 +129,14 @@ export const lessonLadder = (p: Progress, l: PacingLesson, now: number) =>
 /** Ritmo de lo nuevo según el progreso guardado, en el orden de `lessons`. */
 export const lessonPacing = <L extends PacingLesson>(p: Progress, lessons: L[], now: number) =>
   pacing(lessons, (id) => !!p.lessons[id], (id) => p.items[skillKey(id)], now);
+
+/**
+ * Pizarra que se borra (hito M): los parciales se apagan según el peldaño.
+ * Aprendida = a la vista · Fijada = se borran · Fluida = no se escriben · Automática o más = solo el total (null).
+ */
+export function pizarraLevel(stage: Stage): 1 | 2 | 3 | null {
+  if (stage === "nueva" || stage === "aprendida") return 1;
+  if (stage === "fijada") return 2;
+  if (stage === "fluida") return 3;
+  return null;
+}

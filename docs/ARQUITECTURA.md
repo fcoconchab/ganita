@@ -132,6 +132,8 @@ Las técnicas (lecciones) se miden con una escalera propia de 5 peldaños, calcu
 
 En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea.
 
+**Pizarra que se borra (hito M):** las técnicas largas (distributiva, división corta, decir y soltar) traen parciales (`parts` en el problema). Antes del total se escriben según el peldaño (`pizarraLevel`): Aprendida = quedan a la vista · Fijada = se borran 1 s después · Fluida = no se escriben, solo se ve qué toca · Automática o más = solo el total. En la lección: guiada a la vista, libre se borra, jefe solo el total. Un parcial mal escrito se corrige a la vista pero no cuenta como error: califica el total.
+
 ---
 
 ## 7. El Arsenal: qué tablas y por qué
@@ -168,6 +170,8 @@ La tabla del 12 es una convención escolar sin base cognitiva. El Arsenal llega 
 Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 25 o 40.
 
 **Técnicas en la sesión (hito D):** cada técnica vencida trae 3 problemas, intercalados para que nunca salgan dos seguidos de la misma, y sin etiqueta: la técnica no se nombra al preguntar. Con cada técnica vencida, su par confundible aprendido que no vence hoy entra con 1 pregunta (máximo 2 por sesión, marcadas `bonus`, no se califican). Al acertar se muestra la ruta más corta (y la distributiva si es más larga); al fallar, los pasos y el botón "Por qué funciona" con la animación de la lección. Pares y árboles viven en `src/content/learn.ts`.
+
+**Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
 ---
 

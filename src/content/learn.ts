@@ -3,7 +3,7 @@
 import { fmt } from "../core/facts";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
-  nikhilamSteps, pctSteps, rootSteps, shortDivSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
+  blocksSteps, nikhilamSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
 export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
@@ -43,12 +43,14 @@ export const META: Record<string, LessonMeta> = {
   sq5: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["dsq"] },
   comp: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["complemento"] },
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp"] },
-  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik"] },
+  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar"] },
+  soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
   div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag"] },
   frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div"] },
   pct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["var", "frac"] },
   var: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["pct"] },
-  mag: { tramo: 3, op: "mag", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["div"] },
+  bloques: { tramo: 3, op: "mag", goals: ["diario", "entrevista", "finanzas"], origin: "Memoria: agrupar de a 3 (como un teléfono)", confuses: ["mag"] },
+  mag: { tramo: 3, op: "mag", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["div", "bloques"] },
   nik: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Védico, sutra Nikhilam", confuses: ["dsq", "dist"] },
   dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5"] },
   cubica: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["quinta"] },
@@ -97,6 +99,7 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Los dos están cerca de 100?", lesson: "nik", ex: "97 × 96 = 9.312" },
     { q: "¿Están a la misma distancia de un redondo?", lesson: "dsq", ex: "47 × 53 = 2.491" },
     { q: "¿Mismas decenas y unidades que suman 10?", lesson: null, name: "Pronto", ex: "47 × 43 = 2.021" },
+    { q: "¿Uno tiene 3 o 4 cifras y el otro 1?", lesson: "soltar", ex: "347 × 6 = 2.082" },
     { q: "¿Nada calza? Red de seguridad", lesson: "dist", ex: "64 × 42 = 2.688" },
   ],
   suma: [
@@ -114,6 +117,7 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Una fracción que quieres en %?", lesson: "frac", ex: "3/8 = 37,5%" },
   ],
   mag: [
+    { q: "¿Te dicen un número grande en palabras?", lesson: "bloques", ex: "12 millones 40 mil 5 = 12.040.005" },
     { q: "¿Millones, miles de millones, muchos ceros?", lesson: "mag", ex: "3,2 millones × 4.500 = 14.400 millones" },
   ],
   raiz: [
@@ -133,6 +137,8 @@ export interface Compare {
   /** el problema, como se lee */
   prompt: string;
   answer: number;
+  /** unidad de la respuesta: "%" o " millones" */
+  unit?: string;
   /** con la técnica de la lección (los mismos pasos que muestra al fallar) */
   fast: Route;
   /** con lo que ya sabías */
@@ -192,8 +198,20 @@ export const COMPARE: Record<string, Compare> = {
     slow: { title: "División larga", steps: shortDivSteps(784, 56) },
     verdict: "Dividir por 7 y por 8 es tabla; dividir por 56 es adivinar cuántas veces cabe.",
   },
+  soltar: {
+    prompt: "347 × 6", answer: 2082,
+    fast: { title: "Decir y soltar", steps: soltarSteps(347, 6) },
+    slow: { title: "Cuenta escrita, de memoria", steps: ["7 × 6 = 42, llevo 4", "4 × 6 + 4 = 28, llevo 2", "3 × 6 + 2 = 20", "= 2.082"] },
+    verdict: "La escrita guarda cifras al revés y llevadas; soltando hay un solo número en la cabeza y desde el primer paso sabes que son unos 2.000.",
+  },
+  bloques: {
+    prompt: "12 millones 40 mil 5", answer: 12040005,
+    fast: { title: "Bloques de 3", steps: blocksSteps({ m: 12, k: 40, u: 5 }) },
+    slow: { title: "Contar ceros", steps: ["millones: 6 ceros → 12.000.000", "mil: 3 ceros → 40.000", "12.000.000 + 40.000 + 5", "= 12.040.005"] },
+    verdict: "Contar ceros obliga a sumar números largos; por bloques solo rellenas cada uno hasta 3 cifras.",
+  },
   frac: {
-    prompt: "3/8 en %", answer: 37.5,
+    prompt: "3/8 en %", answer: 37.5, unit: "%",
     fast: { title: "Fracción ancla", steps: fracSteps(3, 8) },
     slow: { title: "División larga", steps: ["30 ÷ 8 → 3, sobran 6", "60 ÷ 8 → 7, sobran 4", "40 ÷ 8 → 5", "= 37,5%"] },
     verdict: "Sabiendo que 1/8 = 12,5%, no divides: multiplicas por 3.",
@@ -205,13 +223,13 @@ export const COMPARE: Record<string, Compare> = {
     verdict: "Menos líneas, pero 240 × 15 es la cuenta difícil. Con bloques solo corres la coma y sacas una mitad.",
   },
   var: {
-    prompt: "de 80 a 100, en %", answer: 25,
+    prompt: "de 80 a 100, en %", answer: 25, unit: "%",
     fast: { title: "Cambio sobre la base", steps: varSteps(80, 100) },
     slow: { title: "Regla de tres", steps: ["80 es 100%", "100 es x", "100 × 100 ÷ 80 = 125 → 125%", "125% − 100%", "= 25%"] },
     verdict: "20 sobre 80 es un cuarto: 25%, sin regla de tres ni restar 100% al final.",
   },
   mag: {
-    prompt: "3,2 millones × 4.500", answer: 14400,
+    prompt: "3,2 millones × 4.500", answer: 14400, unit: " millones",
     fast: { title: "Mantisa y potencia", steps: magMulSteps(3.2, 4500) },
     slow: { title: "Contar ceros", steps: ["3.200.000 × 4.500", "32 × 45 = 1.440", "ceros: 5 + 2 = 7", "1.440 y 7 ceros: 14.400.000.000", "= 14.400 millones"] },
     verdict: "Multiplicas 3,2 × 4,5 y nombras la unidad: no escribes 10 ceros en la cabeza.",
@@ -246,8 +264,7 @@ export const COMPARE: Record<string, Compare> = {
 export const exampleOf = (id: string) => {
   const c = COMPARE[id];
   if (!c) return "";
-  const unit = c.prompt.includes("en %") ? "%" : c.prompt.includes("millones") ? " millones" : "";
-  return `${c.prompt.replace(", en %", "").replace(" en %", "")} = ${fmt(c.answer)}${unit}`;
+  return `${c.prompt.replace(", en %", "").replace(" en %", "")} = ${fmt(c.answer)}${c.unit ?? ""}`;
 };
 
 /**

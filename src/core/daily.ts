@@ -55,7 +55,7 @@ function skillQuestion(l: SkillRef, rand: () => number, bonus = false): Question
   return {
     key: skillKey(l.id), a: pr.a, b: pr.b, answer: pr.answer, op: pr.op, isNew: false, steps: pr.steps,
     ...(pr.display ? { display: pr.display } : {}), ...(pr.comma ? { comma: true } : {}),
-    ...(bonus ? { bonus: true } : {}),
+    ...(bonus ? { bonus: true } : {}), ...(pr.parts ? { parts: pr.parts } : {}),
   };
 }
 

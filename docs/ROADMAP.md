@@ -41,7 +41,28 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
-| M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Pendiente · va después del D y antes del 3b (propuesta aprobada junto con el D el 16-12) |
+| M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito M · Retener números
+
+Aprobada por Francisco el 16-12-2026, tal como está ("parte con M" y tarjeta). Sale de la propuesta del canvas "Ganita · Aprender y camino al dominio" (tableros Retener, Pizarra y Guarda).
+
+**Qué:** no perder los números en la cabeza en cuentas largas. La cabeza sostiene unas 4 cosas a la vez; no se agranda ese espacio, se usa mejor. Cada pieza baja lo que hay que sostener.
+
+| Pieza | Qué es | Ejemplo verificado |
+|---|---|---|
+| Lección Decir y soltar (tramo 2) | De izquierda a derecha, cada parte se suma al total y se suelta: en la cabeza queda un solo número. Truco: 3 cifras × 1 cifra. Regla: 4 cifras × 1 cifra | 347 × 6: 1.800 → 2.040 → 2.082 · 2.347 × 6: 12.000 → 13.800 → 14.040 → 14.082 |
+| Lección Bloques de 3 cifras (tramo 3, antes de Ceros y magnitudes) | Un número grande se guarda como bloques con nombre, no como cifras sueltas: 2 bloques en vez de 7 cifras. Truco: millones y mil. Regla: bloques con ceros adentro, el error típico de "dígitos bien, ceros mal" | "4 millones 380 mil" = 4.380.000 · "12 millones 40 mil 5" = 12.040.005 |
+| Pizarra que se borra | En las técnicas largas (distributiva, división corta y decir y soltar) escribes los parciales antes del total. Se apaga según el peldaño de la escalera: Aprendida = los parciales quedan a la vista · Fijada = se borran 1 s después de escribirlos · Fluida = no se escriben, solo ves qué parcial toca · Automática o más = solo el total. En la lección: guiada a la vista, libre se borra, jefe solo el total | 73 × 48: 73 × 40 = 2.920 · 73 × 8 = 584 · total 3.504 |
+| Guarda y calcula (Hoy) | Tarjeta propia en Hoy, 10 rondas de unos 2 minutos: un número aparece 2 s, se esconde y operas con él (+ 10, 15 o 20%, × 2 a 9, ÷ 2, 4 o 5, − un redondo). Empieza en 3 cifras y sube hasta 7 con 7 de 10 bien. "Se me fue" lo muestra de nuevo y cuenta como error. Es lo de una reunión: oír una cifra y trabajar con ella | 4.380 + 15% = 5.037 |
+
+**Fuera del M:** código fonético (hito 5); Pizarra en magnitudes (su segundo paso es una unidad, no un número); ábaco mental y juegos de memoria genéricos (curiosidad del catálogo, no camino).
+
+**Motor:** generadores nuevos con test; la Pizarra es un modo del juego para problemas con parciales; Guarda y calcula usa el registro (modo `guarda`, clave `g:<cifras>`) para saber el nivel: sin cambio de formato del progreso.
+
+**Listo cuando:** las 2 lecciones con 6 pasos, generador y Compara rutas con test; niveles de la Pizarra y de Guarda y calcula con test; todo jugado en 390 × 844 en oscuro y claro; 3 días de uso.
+
+**Metas:** Decir y soltar 8 s en el repaso y 10 s en el jefe; Bloques 5 s y 7 s. Guarda y calcula sin meta de tiempo: mide cifras sostenidas. Se calibran con el uso.
 
 ### Ficha del hito D · Aprender y dominio
 
