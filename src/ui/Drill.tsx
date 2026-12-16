@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "../core/facts";
-import { answerText, type Display, type Op, type Part, type PromptPart } from "../core/generators";
+import { answerText, tolText, typedNumber, withinTol, type Display, type Op, type Part, type PromptPart, type Tol } from "../core/generators";
 import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
 import { IconClose } from "./icons";
@@ -45,6 +45,8 @@ export interface DrillQuestion {
   peek?: { text: string; ms: number; label: string };
   /** texto de la tecla de saltar */
   skipLabel?: string;
+  /** margen aceptado (Mundo real): se responde con Listo y se muestra el exacto */
+  tol?: Tol;
 }
 
 export interface DrillResult {
@@ -83,6 +85,18 @@ const MAX_REQUEUE = 2;
 const COMBO_STEP = 5; // cada 5 seguidas hay una pequeña celebración
 
 const sec = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
+
+/** A qué distancia quedó una respuesta con margen: "a 0,1%" o "a 0,05 puntos". "exacto" si dio justo. */
+export function offText(x: number, answer: number, tol: Tol): string {
+  const d = Math.abs(x - answer);
+  if (d < 1e-9) return "exacto";
+  if (tol.rel) {
+    const pct = (d / Math.abs(answer)) * 100;
+    return pct < 0.05 ? "a menos de 0,1%" : `a ${String(Math.round(pct * 10) / 10).replace(".", ",")}%`;
+  }
+  const r = Math.round(d * 100) / 100;
+  return r === 0 ? "a menos de 0,01 puntos" : `a ${String(r).replace(".", ",")} ${r === 1 ? "punto" : "puntos"}`;
+}
 
 /** Lo que se va escribiendo, con miles con punto en la parte entera: 12345,6 → 12.345,6. */
 const typedText = (s: string) => {
@@ -289,11 +303,22 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
       if (!q?.comma || inputRef.current.includes(",")) return;
       if (inputRef.current === "") d = "0,"; // ",5" se escribe 0,5
     }
-    const v = (inputRef.current + d).slice(0, 9);
+    const v = (inputRef.current + d).slice(0, q?.tol ? 10 : 9);
+    if (q?.tol && /^0\d/.test(v)) return; // sin ceros a la izquierda
     inputRef.current = v;
     setInput(v);
-    if (v.length >= target.length) settle(v === target, false);
+    // con margen no se corrige al llegar al largo: se responde con Listo
+    if (!q?.tol && v.length >= target.length) settle(v === target, false);
   }, [target, settle, next, quiet, q, holdOk]);
+
+  /** Listo: solo en preguntas con margen. */
+  const onEnter = useCallback(() => {
+    const st = statusRef.current;
+    if (peekingRef.current) return;
+    if (st !== "ask") { if ((st === "bad" && !quiet) || (st === "ok" && holdOk)) next(); return; }
+    if (!q?.tol || !inputRef.current || inputRef.current.endsWith(",")) return;
+    settle(withinTol(typedNumber(inputRef.current), q.answer, q.tol), false);
+  }, [q, settle, next, quiet, holdOk]);
 
   const onDelete = useCallback(() => {
     if (statusRef.current !== "ask") return;
@@ -317,6 +342,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const answerClass = status === "ok" ? (fast ? "ok fast" : "ok") : status === "bad" ? "bad" : "";
   const routeSteps = (q.steps ?? []).filter((s) => !s.startsWith("= "));
   const tapToGo = (status === "bad" && !quiet) || (status === "ok" && holdOk);
+  const typedVal = typedNumber(input);
+  const off = q.tol && status !== "ask" && Number.isFinite(typedVal) ? offText(typedVal, q.answer, q.tol) : null;
   const pz = q.pizarra;
   const writingPart = !!pz && pz.level <= 2 && partIdx < pz.parts.length && status === "ask";
 
@@ -345,13 +372,14 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             <i className="peek-bar" style={{ animationDuration: `${q.peek.ms}ms` }} />
           </div>
         ) : (<>
+        {q.display?.lead && <span key={`l${i}`} className="lead-ctx enter">{q.display.lead}</span>}
         {q.scaffold && status === "ask" && (q.scaffoldHidden && !hintOpen
           ? <button className="hint-btn" onPointerDown={(e) => { e.preventDefault(); setHintOpen(true); }}>Ver pista</button>
           : <div className="scaffold">{q.scaffold}</div>)}
         <div key={`p${i}`} className={`problem num enter${q.display?.parts.some((p) => typeof p !== "string" && "br" in p) ? " lines" : ""}`} aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
           <Prompt q={q} />
         </div>
-        {q.display?.ask && <div className="ask">{q.display.ask}</div>}
+        {q.display?.ask && <div className="ask">{q.display.ask}{q.tol && <span className="tol-chip">{tolText(q.tol)}</span>}</div>}
         {pz && (
           <div className={`pizarra lv${pz.level}`} aria-label="Pizarra">
             {pz.parts.map((pt, k) => {
@@ -376,15 +404,16 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           </div>
         )}
         <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${fmt(q.answer).length > 8 ? " long" : ""}`}>
-          {status === "ok" ? fmt(q.answer) : shown}
+          {status === "ok" ? (q.tol ? typed : fmt(q.answer)) : shown}
           {status === "ask" && !writingPart && <span className="caret" />}
           {unit && <span className={`unit${unit.length > 2 ? " word" : ""}`}>{unit}</span>}
           {fast && <span key={`g${i}`} className="glow" aria-hidden="true" />}
         </div>
         <div className="under">
           {status === "ok" && showTime && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
+          {off && <span key={`x${i}`} className={`exact-chip${status === "bad" ? " bad" : ""}`}>exacto {unit === "US$" ? `US$ ${fmt(q.answer)}` : `${fmt(q.answer)}${unit === "%" ? "%" : unit && unit.length <= 3 ? ` ${unit}` : ""}`}{off.endsWith("%") && Number(off.slice(2, -1).replace(",", ".")) > 25 ? "" : ` · ${off}`}</span>}
           {timed && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
-          {q.comma && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>{q.skipLabel ?? "No sé"}</button>}
+          {(q.comma || q.tol) && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>{q.skipLabel ?? "No sé"}</button>}
         </div>
         </>)}
 
@@ -429,7 +458,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </>
       )}
 
-      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma ? undefined : onSkip} comma={!!q.comma} disabled={peeking} skipLabel={q.skipLabel} />
+      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma || q.tol ? undefined : onSkip} comma={!!q.comma} disabled={peeking} skipLabel={q.skipLabel}
+        {...(q.tol ? { onEnter, ready: status !== "ask" || (input !== "" && !input.endsWith(",")) } : {})} />
     </div>
   );
 }

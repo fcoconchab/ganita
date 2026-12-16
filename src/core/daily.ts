@@ -1,7 +1,7 @@
 // Sesión diaria completa: hechos del Arsenal + habilidades aprendidas que toca repasar.
 // Hito D: las habilidades se intercalan (nunca dos seguidas de la misma) y, con cada una,
 // a veces entra una pregunta de su par confundible, que no se califica.
-import { GENERATORS } from "./generators";
+import { GENERATORS, problemExtras } from "./generators";
 import { median } from "./mastery";
 import { buildSession, rng, type Question } from "./session";
 import type { Progress } from "./storage";
@@ -54,8 +54,7 @@ function skillQuestion(l: SkillRef, rand: () => number, bonus = false): Question
   const pr = GENERATORS[l.techniqueId](rand);
   return {
     key: skillKey(l.id), a: pr.a, b: pr.b, answer: pr.answer, op: pr.op, isNew: false, steps: pr.steps,
-    ...(pr.display ? { display: pr.display } : {}), ...(pr.comma ? { comma: true } : {}),
-    ...(bonus ? { bonus: true } : {}), ...(pr.parts ? { parts: pr.parts } : {}),
+    ...problemExtras(pr), ...(bonus ? { bonus: true } : {}),
   };
 }
 

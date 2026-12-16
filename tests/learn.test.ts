@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fmt } from "../src/core/facts";
-import { CONFUSES, COMPARE, META, TRAMOS, TREES, exampleOf, longRouteOf } from "../src/content/learn";
+import { CONFUSES, COMPARE, META, MUNDO, TRAMOS, TREES, exampleOf, longRouteOf } from "../src/content/learn";
 import { LESSONS } from "../src/content/lessons";
 import { CHAIN, chainValues, evalExpr } from "./expr";
 
@@ -26,6 +26,9 @@ function checkExample(ex: string) {
   else if (/ (millones|millón|mil)( |$)/.test(l) && !/[×÷+−]/.test(l)) left = blocksOf(l);
   else if ((m = l.match(/^∛(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 3));
   else if ((m = l.match(/^⁵√(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 5));
+  // Mundo real: tasa compuesta y real (Fisher), redondeadas a 2 decimales del %
+  else if ((m = l.match(/^(\S+)% mensual$/))) left = Math.round(((1 + evalExpr(m[1]) / 100) ** 12 - 1) * 10000) / 10000;
+  else if ((m = l.match(/^(\S+)% con inflación de (\S+)%$/))) left = Math.round(((1 + evalExpr(m[1]) / 100) / (1 + evalExpr(m[2]) / 100) - 1) * 10000) / 10000;
   else left = evalExpr(l);
   const right = evalExpr(r);
   if (l.startsWith("∛")) expect(left ** 3).toBe(evalExpr(l.slice(1)));
@@ -39,7 +42,7 @@ describe("orden de Aprender", () => {
     for (const id of IDS) {
       expect(META[id], id).toBeDefined();
       expect(META[id].goals.length).toBeGreaterThan(0);
-      expect(META[id].tramo === 0 || TRAMOS.some((t) => t.n === META[id].tramo)).toBe(true);
+      expect(META[id].tramo === 0 || META[id].tramo === MUNDO || TRAMOS.some((t) => t.n === META[id].tramo)).toBe(true);
     }
     expect(Object.keys(META).sort()).toEqual([...IDS].sort());
   });
