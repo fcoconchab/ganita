@@ -51,7 +51,7 @@ Ordenado de la base a lo financiero. Un caso típico usa 4 o 5 de estas filas en
 | Múltiplo tras n años | 8% por 12 años: 8 × 12 = 96 → ×2,5 (real ×2,52) · 10% por 3 años: 56 × 11 × 11 × 11 ÷ 1.000 = 74,5 | Regla nueva en `fin.reglas-del-72-114-y-144`: tabla r × n (42 → ×1,5 · 72 → ×2 · 96 → ×2,5 · 114 → ×3 · 144 → ×4 · 168 → ×5, para tasas de 6% a 10%); 10% por período = ×11 y correr la coma | ◆ regla |
 | CAGR desde un múltiplo | ×2 en 5 años ≈ 14,4% (real 14,87%) | `fin.cagr-por-multiplo` | ＋ |
 | CAGR desde un retorno total | 14% en 3 años ≈ 4,45% anual | `fin.rentabilidad-anualizada` | ✓ |
-| Proyectar n años | 5% por 10 años ≈ 62,75% | `fin.crecimiento-compuesto-binomial` · `est.1-x-1-nx` | ✓ |
+| Proyectar n años | 5% por 10 años ≈ 62,75% (real 62,89%) | `fin.crecimiento-compuesto-binomial` · `est.1-x-1-nx` | ✓ |
 
 ### D. Rentabilidad y unit economics
 
@@ -82,7 +82,7 @@ Ordenado de la base a lo financiero. Un caso típico usa 4 o 5 de estas filas en
 | Qué piden | Ejemplo | Técnica más rápida | Estado |
 |---|---|---|---|
 | Redondear sin perder precisión | 158 × 371 ≈ 160 × 370 | `est.dos-cifras-significativas` · `est.redondeo-compensado` | ✓ |
-| Saber cuánto te equivocaste al redondear | 48 × 205 ≈ 10.000 − 1,8% = 9.820 (real 9.840) | `est.control-del-error` | ＋ |
+| Saber cuánto te equivocaste al redondear | 48 × 205 ≈ 10.000 ÷ 1,0163 = 9.840 (restar 1,8% da 9.820: se queda corto) | `est.control-del-error` | ＋ |
 | Market sizing por cadena | población → hogares → penetración → frecuencia → precio | `est.problemas-de-fermi` + escenarios (regla nueva: segundo camino por oferta, locales × clientes al día × ticket, para triangular) | ✓ · ◆ regla |
 | Chequear que la respuesta tenga sentido | Magnitud y último dígito | `ver.cantidad-de-digitos` · `pru.descartar-alternativas` | ✓ |
 | Chequear las unidades | Litros = empleados × (litros ÷ empleado) | `ver.chequeo-de-unidades`: la ecuación con unidades antes de los números; paso fijo de cada mini caso | ◆ |
