@@ -35,11 +35,34 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 1a | **Victorias rápidas** | ×5 · ×25 · ×125 · ×9 · ×99 · cuadrados terminados en 5 | Publicado · 3 lecciones; falta probarlas en iPhone y 3 días de uso (en paralelo con el cierre del 0.5) |
 | 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Construido · 8 lecciones (motor general, 3 métodos y la base de casos); falta probar en iPhone y 3 días de uso · ficha abajo |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Construido · 2 lecciones, potencias P3 y P5 en el Arsenal, pestaña Shows y modo público; falta tu show en vivo y 3 días de uso · ficha abajo |
-| 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Pendiente |
+| 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones; falta tu aprobación de la ficha, probar en iPhone y 3 días de uso · ficha abajo |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Pendiente |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados | Pendiente · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Pendiente |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
+
+### Ficha del hito 1c · Védico I
+
+Propuesta del 16-12-2026, esperando la aprobación de Francisco.
+
+**Qué:** dos lecciones de 6 pasos del camino Védico, para multiplicar de 2 cifras por 2 cifras sin la distributiva cuando los números están cerca de algo redondo.
+
+| Pieza | Truco (paso 1) | Por qué funciona (paso 2, visual) | Regla completa (paso 3) |
+|---|---|---|---|
+| Base cercana (Nikhilam) | 97 × 96: a 97 le faltan 3 para 100 y a 96 le faltan 4. En cruz: 97 − 4 = 93. Abajo: 3 × 4 = 12. Resultado 9.312 | Un cuadrado de 100 × 100 a escala. Se quita una franja de 3 y otra de 4: quedan 100 × 93 = 9.300. La esquina de 3 × 4 se quitó dos veces y vuelve: + 12 | Sobre 100 se suma: 104 × 107 → 111 \| 28 = 11.128. La derecha siempre lleva dos cifras: 98 × 97 → 95 \| 06 = 9.506 |
+| Diferencia de cuadrados | 47 × 53: los dos están a 3 de 50. 50² − 3² = 2.500 − 9 = 2.491 | El rectángulo de 47 × 53 suelta su franja de arriba, que gira y se pega al costado: queda un cuadrado de 50 × 50 al que le falta una esquina de 3 × 3 | Centro terminado en 5 (usa los cuadrados del 1a): 63 × 67 = 65² − 2² = 4.225 − 4 = 4.221. Centro 100: 97 × 103 = 10.000 − 9 = 9.991, el caso que Nikhilam no cubre |
+
+**Problemas:** Nikhilam, truco con los dos entre 91 y 99, regla con los dos entre 101 y 109. Diferencia de cuadrados, truco con centro 20 a 90 y distancia 1 a 9; regla con centro terminado en 5 (distancia 1 a 4) o centro 100.
+
+**Por qué ahora:** son los dos atajos de multiplicación más usados del método védico y Benjamin. Se apoyan en lo que ya tienes: tablas (3 × 4), cuadrados terminados en 5 y cuadrados redondos.
+
+**Motor:** no cambia. Son problemas de × normales; el progreso sigue en `ganita:v2`.
+
+**Listo cuando:** las dos lecciones con 6 pasos y generador con test; el método probado con código en todo su rango (cada par de 91 a 99 y de 101 a 109; cada centro y distancia); cada cuenta de textos y visuales recalculada; jugadas de punta a punta en 390 × 844 en oscuro y claro; 3 días de uso.
+
+**Metas:** Nikhilam 5 s en el repaso y 7 s en el jefe; diferencia de cuadrados 6 s y 8 s. Se calibran con el uso.
+
+**Fuera del 1c:** base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 con Nikhilam (lo cubre la diferencia de cuadrados cuando son equidistantes), productos de la derecha de 3 cifras (88 × 87) y la base de referencia 50, 200 (técnica aparte del catálogo).
 
 ### Ficha del hito 2 · Primeros shows
 

@@ -11,6 +11,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 1a · Victorias rápidas | Publicado (en paralelo con el 0.5, por decisión de Francisco); falta probar en iPhone y 3 días de uso | Chat "1a Victorias rápidas" |
 | 1b · Métodos generales y base de casos | Construido (8 lecciones, PR 2); falta probar en iPhone y 3 días de uso | Thread "Construir hito 1b con base de casos" |
 | 2 · Primeros shows | Construido (2 lecciones, potencias, pestaña Shows, modo público); falta el show en vivo y 3 días de uso | Thread "Construir hito 2 Primeros shows" |
+| 1c · Védico I | Construido (2 lecciones: Nikhilam y diferencia de cuadrados); falta aprobar la ficha, probar en iPhone y 3 días de uso | Thread "Construir hito 1c Védico I" |
 | Investigación | Pendiente | Chat "Investigación" |
 | 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
 
@@ -45,6 +46,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: raíz cúbica 6 s (repaso) y 8 s (jefe), raíz quinta 8 s y 10 s, show bajo 5 s.
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 1c (Francisco, en el iPhone real)**
+- [ ] Aprobar la ficha (o pedir base 1.000).
+- [ ] Hacer las 2 lecciones (Nikhilam primero; diferencia de cuadrados usa los cuadrados terminados en 5) y pasar correcciones con capturas.
+- [ ] Revisar en el iPhone las dos animaciones del "por qué": el cuadrado de 100 con las franjas finas de 3 y 4, y la franja de 47 × 3 que gira y se pega al costado.
+- [ ] Calibrar metas: Nikhilam 5 s (repaso) y 7 s (jefe); diferencia de cuadrados 6 s y 8 s.
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -60,8 +68,19 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Compensación en multiplicación (37 × 89 = 3.330 − 37): quedó fuera del 1b.
 - [ ] Actualizar el conteo del catálogo en las instrucciones del proyecto en claude.ai (dicen 122; ahora son 132).
 - [ ] ×999 (está en la técnica del catálogo) y ×125 con impares (tres mitades sobre 5 cifras): para más adelante.
+- [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+
+### 2026-12-16 · Thread "Construir hito 1c Védico I"
+- **Hecho:**
+  - Ficha del hito 1c en `docs/ROADMAP.md` (esperando la aprobación de Francisco; se construyó con la opción recomendada, base 100).
+  - **Base cercana (Nikhilam)**, 6 pasos: truco 97 × 96 (faltan 3 y 4; en cruz 97 − 4 = 93; abajo 3 × 4 = 12; 9.312), por qué con el sutra "todos de 9 y el último de 10" y un cuadrado de 100 × 100 a escala al que se le quitan franjas de 3 y 4 (10.000 − 300 − 400 = 9.300; la esquina de 12 se quitó dos veces y vuelve), regla sobre 100 (104 × 107 = 11.128) y derecha con dos cifras (98 × 97 = 9.506). Generador: truco 91 a 99, regla 101 a 109.
+  - **Diferencia de cuadrados**, 6 pasos: truco 47 × 53 en la recta (a 3 de 50; 2.500 − 9 = 2.491), por qué con el rectángulo de 47 × 53 cuya franja de 47 × 3 gira y se pega al costado (50 × 50 sin una esquina de 3 × 3), regla con centro en 5 (63 × 67 = 4.221, con la lección de los terminados en 5) y centro 100 (97 × 103 = 9.991). Generador: truco centro 20 a 90 y distancia 1 a 9; regla centro en 5 (distancia 1 a 4) o 100.
+  - Aprender: la sección "Próximamente" se oculta cuando no quedan lecciones anunciadas.
+- **Verificado:** 144 tests (10 nuevos en `tests/vedico.test.ts`). Nikhilam probado para los 162 pares de 91 a 99 y de 101 a 109 (en cruz da igual desde los dos lados, la derecha nunca pasa de 81); diferencia de cuadrados para cada centro y distancia que se generan (117 casos, los dos órdenes); cada cuenta de textos y visuales recalculada, incluida la geometría de la franja que gira. Las dos lecciones jugadas de punta a punta en 390 × 844 (Nikhilam en oscuro, diferencia de cuadrados en claro) con un error a propósito: jefe 10/10. Cero errores de consola. Build sin errores.
+- **Decisiones:** solo base 100 y los dos números del mismo lado; el caso mixto (97 × 103) se enseña con diferencia de cuadrados. Las dos lecciones van al final de la lista, después de los shows.
+- **Pendiente:** ver "Para cerrar el hito 1c".
 
 ### 2026-12-16 · Thread "Construir hito 2 Primeros shows"
 - **Hecho:**

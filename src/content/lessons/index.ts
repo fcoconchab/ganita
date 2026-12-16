@@ -4,8 +4,10 @@ import { cubicaLesson } from "./cubica";
 import { complementLesson } from "./complement";
 import { distLesson } from "./dist";
 import { divLesson } from "./div";
+import { dsqLesson } from "./dsq";
 import { fracLesson } from "./frac";
 import { magLesson } from "./mag";
+import { nikLesson } from "./nik";
 import { pctLesson } from "./pct";
 import { quintaLesson } from "./quinta";
 import { sq5Lesson } from "./sq5";
@@ -20,4 +22,5 @@ export const LESSONS: Lesson[] = [
   compLesson, complementLesson, distLesson,
   divLesson, fracLesson, pctLesson, variationLesson, magLesson,
   cubicaLesson, quintaLesson,
+  nikLesson, dsqLesson,
 ];

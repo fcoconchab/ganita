@@ -5,6 +5,7 @@ import { ACC, GOOD, Replay, fade, rise, useReplay } from "./kit";
 import { CASOS_VISUALS } from "./visualsCasos";
 import { METODOS_VISUALS } from "./visualsMetodos";
 import { SHOWS_VISUALS } from "./visualsShows";
+import { VEDICO_VISUALS } from "./visualsVedico";
 
 // ---------------------------------------------------------------- ×11
 
@@ -302,5 +303,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   ...METODOS_VISUALS,
   ...CASOS_VISUALS,
   ...SHOWS_VISUALS,
+  ...VEDICO_VISUALS,
 };
 
