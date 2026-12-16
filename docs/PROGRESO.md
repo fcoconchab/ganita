@@ -75,6 +75,18 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 ## Entradas
 
+### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · arreglo: la app instalada no se actualizaba
+
+**Hecho**
+- Francisco seguía viendo el Aprender viejo en el iPhone horas después de publicar el hito D. Causa: `public/sw.js` era idéntico entre publicaciones (`CACHE = "ganita-v4"` fijo), así que `reg.update()` no encontraba service worker nuevo, no había `controllerchange` y la app suspendida nunca recargaba.
+- `vite.config.ts`: plugin `ganita-sw-version` que, al terminar el build, reemplaza la versión de `CACHE` en `dist/sw.js` por un hash de los nombres de `dist/assets`. Cada publicación con cambios trae un sw.js distinto; al volver a la app se instala, toma el control y la página se recarga sola una vez.
+
+**Verificado**
+- 189 tests y build sin errores. Prueba en Chromium con dos builds servidos uno tras otro: con sw.js igual no recarga; con sw.js versionado, `update()` instala el nuevo y la página recarga con el CSS nuevo.
+
+**Pendiente**
+- Confirmar en el iPhone con la próxima publicación. Para salir de la versión vieja esta vez: cerrar la app desde el selector de apps y abrirla (o respaldo + reinstalar).
+
 ### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · hito M
 
 **Hecho**

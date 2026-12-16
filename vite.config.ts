@@ -1,9 +1,34 @@
-import { defineConfig } from "vitest/config";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { defineConfig, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
+
+// Cada build deja una versión distinta en dist/sw.js (sale de los nombres con hash de los assets).
+// Sin esto, sw.js quedaba idéntico entre publicaciones, el iPhone no veía un service worker nuevo
+// y la app instalada seguía mostrando la versión anterior hasta cerrarla a mano.
+function versionServiceWorker(): Plugin {
+  return {
+    name: "ganita-sw-version",
+    apply: "build",
+    closeBundle() {
+      const dist = resolve(__dirname, "dist");
+      const sw = resolve(dist, "sw.js");
+      const assets = resolve(dist, "assets");
+      if (!existsSync(sw) || !existsSync(assets)) return;
+      const names = readdirSync(assets).sort().join("|");
+      const version = createHash("sha256").update(names).digest("hex").slice(0, 10);
+      const src = readFileSync(sw, "utf8");
+      const out = src.replace(/const CACHE = "ganita-[^"]*";/, `const CACHE = "ganita-${version}";`);
+      if (out === src) throw new Error("sw.js: no encontré la línea const CACHE para versionarla");
+      writeFileSync(sw, out);
+    },
+  };
+}
 
 // base relativa: funciona en GitHub Pages (/ganita/) y en local.
 export default defineConfig({
   base: "./",
-  plugins: [react()],
+  plugins: [react(), versionServiceWorker()],
   test: { environment: "node", include: ["tests/**/*.test.ts"] },
 });
