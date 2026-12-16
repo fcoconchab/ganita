@@ -62,6 +62,11 @@ describe("catálogo: técnicas de casos y finanzas", () => {
     expect(Math.round((72 * Math.log(1.5)) / Math.log(2))).toBe(42);
     // "Subestima sobre 10%": con 5 años la regla queda bajo el real
     expect(72 / 5).toBeLessThan(cagr(2, 5));
+    // y más en plazos cortos: ×2 en 3 años, ×3 en 3 años
+    expect(72 / 3).toBe(24);
+    expect(cagr(2, 3).toFixed(1)).toBe("26.0");
+    expect(114 / 3).toBe(38);
+    expect(cagr(3, 3).toFixed(1)).toBe("44.2");
   });
 
   it("control del error al redondear", () => {
@@ -70,8 +75,15 @@ describe("catálogo: técnicas de casos y finanzas", () => {
     expect(subida.toFixed(1)).toBe("4.2");
     expect(bajada.toFixed(1)).toBe("2.4");
     expect((4.2 - 2.4).toFixed(1)).toBe("1.8");
-    expect(10000 - 180).toBe(9820);
+    expect(10000 - 180).toBe(9820); // restar porcentajes: se queda corto
     expect(48 * 205).toBe(9840);
+    // dividir por el factor neto da el exacto
+    const factor = (50 / 48) * (200 / 205);
+    expect(factor.toFixed(4)).toBe("1.0163");
+    expect(Math.round(10000 / factor)).toBe(9840);
+    // o restar e y sumar e²
+    const e = factor - 1;
+    expect(Math.round(10000 * (1 - e + e * e))).toBe(9840);
   });
 
   it("anualizar", () => {
@@ -112,5 +124,39 @@ describe("catálogo: técnicas de casos y finanzas", () => {
     expect(100 / (0.08 - 0.03)).toBeCloseTo(2000);
     expect(r2(((1.14 ** (1 / 3)) - 1) * 100)).toBe(4.46);
     expect(doc).not.toContain("—");
+  });
+});
+
+describe("correcciones del catálogo (investigación del 16-12)", () => {
+  it("reglas del 72: sobre 15% se aleja", () => {
+    expect(72 / 24).toBe(3);
+    expect((Math.log(2) / Math.log(1.24)).toFixed(1)).toBe("3.2");
+    // entre 6% y 10% sigue precisa
+    expect((Math.log(2) / Math.log(1.08)).toFixed(2)).toBe("9.01");
+  });
+
+  it("dos cifras significativas: error típico y máximo", () => {
+    // error relativo de redondear a s cifras, sobre una grilla logarítmica de 1 a 10
+    const rel = (x: number, s: number) => {
+      const p = Math.pow(10, Math.floor(Math.log10(x)) - s + 1);
+      return Math.abs(Math.round(x / p) * p - x) / x;
+    };
+    const N = 200_000;
+    const xs = Array.from({ length: N }, (_, i) => Math.pow(10, (i + 0.5) / N));
+    const rms = (s: number) => Math.sqrt(xs.reduce((a, x) => a + rel(x, s) ** 2, 0) / N);
+    const max = (s: number) => xs.reduce((m, x) => Math.max(m, rel(x, s)), 0);
+    expect(Math.round(rms(1) * 100)).toBe(13); // ~13% típico
+    expect(Math.round(max(1) * 100)).toBe(33); // hasta 33%
+    expect(Math.round(rms(2) * 1000) / 10).toBe(1.3); // ~1,3% típico
+    expect(Math.round(max(2) * 100)).toBe(5); // hasta 5%
+    expect(158 * 371).toBe(58618);
+  });
+
+  it("prueba del 9: no detecta un cero de más", () => {
+    expect(1234 % 9).toBe(12340 % 9);
+  });
+
+  it("CASOS: 5% por 10 años", () => {
+    expect(((1.05 ** 10 - 1) * 100).toFixed(2)).toBe("62.89");
   });
 });

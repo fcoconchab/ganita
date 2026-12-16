@@ -275,7 +275,8 @@
     "Soroban"
    ],
    "kind": "Representación",
-   "show": false
+   "show": false,
+   "note": "Curiosidad opcional: en adultos la evidencia de que el ábaco mental acelere el cálculo es débil (el mejor ensayo es en niños). No es el camino a la velocidad práctica."
   },
   {
    "id": "mem.flash-anzan",
@@ -283,12 +284,13 @@
    "level": 5,
    "name": "Flash Anzan",
    "summary": "Sumar números que aparecen en pantalla a gran velocidad usando el ábaco mental.",
-   "example": "Récord: 15 números de 3 dígitos en 1,61 s",
+   "example": "15 números de 3 cifras que aparecen y desaparecen en pantalla, sumados con el ábaco imaginado",
    "schools": [
     "Soroban"
    ],
    "kind": "Representación",
-   "show": true
+   "show": true,
+   "note": "Curiosidad opcional: en adultos la evidencia de que el ábaco mental acelere el cálculo es débil (el mejor ensayo es en niños). No es el camino a la velocidad práctica. Los récords cambian: se buscan antes de citarlos."
   },
   {
    "id": "sum.izquierda-a-derecha",
@@ -1032,7 +1034,7 @@
    "branch": "EST",
    "level": 2,
    "name": "Dos cifras significativas",
-   "summary": "Redondear a dos cifras, no a una: el error baja de ~30% a ~1%.",
+   "summary": "Redondear a dos cifras, no a una: el error típico baja de ~13% (hasta 33%) a ~1,3% (hasta 5%).",
    "example": "158 × 371 ≈ 160 × 370 = 59200 (real 58618)",
    "schools": [
     "Común"
@@ -1159,7 +1161,7 @@
    ],
    "kind": "Verificación",
    "show": false,
-   "note": "No detecta cifras permutadas: 1569 en vez de 1596 pasa la prueba."
+   "note": "No detecta cifras permutadas: 1569 en vez de 1596 pasa la prueba. Tampoco un cero de más o de menos: 1.234 y 12.340 dan el mismo resto."
   },
   {
    "id": "ver.prueba-del-11",
@@ -1231,7 +1233,7 @@
    "branch": "FIN",
    "level": 2,
    "name": "Reglas del 72, 114 y 144",
-   "summary": "Años para duplicar, triplicar o cuadruplicar ≈ 72, 114 o 144 ÷ tasa. Precisa entre 6% y 10%.",
+   "summary": "Años para duplicar, triplicar o cuadruplicar ≈ 72, 114 o 144 ÷ tasa. Precisa entre 6% y 10%; sobre 15% se aleja: al 24%, 72/24 = 3 años y el real es 3,2.",
    "example": "8%: duplica en 72/8 = 9 años (real 9,01); triplica en 114/8 = 14,3 (real 14,27)",
    "schools": [
     "Nugmanov",
@@ -1781,7 +1783,7 @@
    "branch": "FIN",
    "level": 3,
    "name": "CAGR por múltiplo",
-   "summary": "La regla del 72 al revés: tasa anual ≈ 72 ÷ años si duplica, 114 ÷ años si triplica, 42 ÷ años si crece 1,5 veces. Subestima sobre 10%.",
+   "summary": "La regla del 72 al revés: tasa anual ≈ 72 ÷ años si duplica, 114 ÷ años si triplica, 42 ÷ años si crece 1,5 veces. Subestima, más en plazos cortos: ×2 en 3 años da 24% (real 26,0%) y ×3 en 3 años, 38% (real 44,2%).",
    "example": "Ventas ×2 en 5 años → 72 ÷ 5 = 14,4% (real 14,87%)\n×3 en 10 años → 114 ÷ 10 = 11,4% (real 11,61%)",
    "schools": [
     "Común"
@@ -1794,8 +1796,8 @@
    "branch": "EST",
    "level": 3,
    "name": "Control del error al redondear",
-   "summary": "En × y ÷ los errores relativos de cada redondeo se suman (o restan): se estima el error neto y se corrige el resultado.",
-   "example": "48 × 205 ≈ 50 × 200 = 10.000; subiste 4,2% y bajaste 2,4% → sobra ≈ 1,8% → 9.820 (real 9.840)",
+   "summary": "En × y ÷ cada redondeo mueve el resultado por un factor: se multiplican los factores y se divide por el neto (o se resta el error e y se suma e²). Restar porcentajes se queda corto.",
+   "example": "48 × 205 ≈ 50 × 200 = 10.000; factor neto (50/48) × (200/205) = 1,0163 → 10.000 ÷ 1,0163 = 9.840, el exacto. Restar 4,2% − 2,4% = 1,8% da 9.820: se queda corto",
    "schools": [
     "Común"
    ],
