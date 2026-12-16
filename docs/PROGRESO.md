@@ -11,7 +11,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 1a · Victorias rápidas | Publicado (en paralelo con el 0.5, por decisión de Francisco); falta probar en iPhone y 3 días de uso | Chat "1a Victorias rápidas" |
 | 1b · Métodos generales y base de casos | Construido (8 lecciones, PR 2); falta probar en iPhone y 3 días de uso | Thread "Construir hito 1b con base de casos" |
 | 2 · Primeros shows | Construido (2 lecciones, potencias, pestaña Shows, modo público); falta el show en vivo y 3 días de uso | Thread "Construir hito 2 Primeros shows" |
-| 1c · Védico I | Construido (2 lecciones: Nikhilam y diferencia de cuadrados); falta aprobar la ficha, probar en iPhone y 3 días de uso | Thread "Construir hito 1c Védico I" |
+| 1c · Védico I | Construido (2 lecciones: Nikhilam y diferencia de cuadrados), ficha aprobada; falta probar en iPhone y 3 días de uso | Thread "Construir hito 1c Védico I" |
 | Investigación | Pendiente | Chat "Investigación" |
 | 3b · Casos y matemática financiera | Agregado al roadmap con ficha; se construye después del hito 3 | Pendiente |
 
@@ -47,7 +47,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Usar 3 días sin bloqueos.
 
 **Para cerrar el hito 1c (Francisco, en el iPhone real)**
-- [ ] Aprobar la ficha (o pedir base 1.000).
+- [x] Aprobar la ficha: aprobada tal cual el 16-12 (solo base 100).
 - [ ] Hacer las 2 lecciones (Nikhilam primero; diferencia de cuadrados usa los cuadrados terminados en 5) y pasar correcciones con capturas.
 - [ ] Revisar en el iPhone las dos animaciones del "por qué": el cuadrado de 100 con las franjas finas de 3 y 4, y la franja de 47 × 3 que gira y se pega al costado.
 - [ ] Calibrar metas: Nikhilam 5 s (repaso) y 7 s (jefe); diferencia de cuadrados 6 s y 8 s.
@@ -74,7 +74,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 ### 2026-12-16 · Thread "Construir hito 1c Védico I"
 - **Hecho:**
-  - Ficha del hito 1c en `docs/ROADMAP.md` (esperando la aprobación de Francisco; se construyó con la opción recomendada, base 100).
+  - Ficha del hito 1c en `docs/ROADMAP.md` (aprobada tal cual el 16-12: solo base 100).
   - **Base cercana (Nikhilam)**, 6 pasos: truco 97 × 96 (faltan 3 y 4; en cruz 97 − 4 = 93; abajo 3 × 4 = 12; 9.312), por qué con el sutra "todos de 9 y el último de 10" y un cuadrado de 100 × 100 a escala al que se le quitan franjas de 3 y 4 (10.000 − 300 − 400 = 9.300; la esquina de 12 se quitó dos veces y vuelve), regla sobre 100 (104 × 107 = 11.128) y derecha con dos cifras (98 × 97 = 9.506). Generador: truco 91 a 99, regla 101 a 109.
   - **Diferencia de cuadrados**, 6 pasos: truco 47 × 53 en la recta (a 3 de 50; 2.500 − 9 = 2.491), por qué con el rectángulo de 47 × 53 cuya franja de 47 × 3 gira y se pega al costado (50 × 50 sin una esquina de 3 × 3), regla con centro en 5 (63 × 67 = 4.221, con la lección de los terminados en 5) y centro 100 (97 × 103 = 9.991). Generador: truco centro 20 a 90 y distancia 1 a 9; regla centro en 5 (distancia 1 a 4) o 100.
   - Aprender: la sección "Próximamente" se oculta cuando no quedan lecciones anunciadas.
