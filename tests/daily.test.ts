@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aggregateSkills, buildDaily, skillKey } from "../src/core/daily";
+import { BONUS_MAX, aggregateSkills, bonusSkills, buildDaily, hasRepeats, interleave, separate, skillKey } from "../src/core/daily";
+import { CONFUSES } from "../src/content/learn";
+import { LESSONS } from "../src/content/lessons";
 import { DAY } from "../src/core/srs";
 import { emptyProgress } from "../src/core/storage";
 
@@ -57,5 +59,56 @@ describe("sesión diaria con habilidades", () => {
     const b = aggregateSkills([{ key: "s:x11", ok: false, ms: 5000 }, { key: "s:x11", ok: true, ms: 800, retry: true }]);
     expect(b["s:x11"]).toEqual({ ok: false, ms: 5000 });
     expect(a["f:7x8"]).toBeUndefined();
+  });
+});
+
+describe("intercalado y pares confundibles (hito D)", () => {
+  const k = (s: string) => s.split("").map((key) => ({ key }));
+  it("intercala: nunca dos seguidas de la misma, si se puede", () => {
+    const out = interleave(k("aaabbbccc"));
+    expect(hasRepeats(out)).toBe(false);
+    expect(out.map((x) => x.key).sort().join("")).toBe("aaabbbccc");
+    expect(hasRepeats(interleave(k("aaab")))).toBe(true); // imposible separar 3 de 4
+    expect(interleave(k("aaab")).map((x) => x.key).join("")).toBe("abaa");
+  });
+  it("separar arregla choques sin perder preguntas", () => {
+    const out = separate(k("xaaxyz"));
+    expect(hasRepeats(out)).toBe(false);
+    expect(out).toHaveLength(6);
+  });
+  it("con varias técnicas vencidas, la sesión nunca pone dos seguidas de la misma", () => {
+    const p = emptyProgress();
+    for (const l of LESSONS) p.lessons[l.id] = { completedAt: T0 - DAY, bestBoss: 10 };
+    for (let seed = 1; seed <= 20; seed++) {
+      const q = buildDaily(p, LESSONS, T0, seed, CONFUSES);
+      expect(hasRepeats(q), `semilla ${seed}`).toBe(false);
+      // todas vencidas: no hay pares extra (todas se califican)
+      expect(q.some((x) => x.bonus)).toBe(false);
+      for (const l of LESSONS) expect(q.filter((x) => x.key === skillKey(l.id))).toHaveLength(3);
+    }
+  });
+  it("una técnica vencida trae una pregunta de su par aprendido, que no se califica", () => {
+    const p = emptyProgress();
+    p.lessons.nik = { completedAt: T0 - DAY, bestBoss: 10 };
+    p.lessons.dsq = { completedAt: T0 - DAY, bestBoss: 10 };
+    p.items["s:dsq"] = { interval: 3, ease: 2.5, due: T0 + 2 * DAY, reps: 2, lapses: 0, history: [] };
+    const q = buildDaily(p, LESSONS, T0, 5, CONFUSES);
+    expect(q.filter((x) => x.key === "s:nik" && !x.bonus)).toHaveLength(3);
+    const extra = q.filter((x) => x.bonus);
+    expect(extra).toHaveLength(1);
+    expect(extra[0].key).toBe("s:dsq");
+    expect(extra[0].answer).toBe(extra[0].a * extra[0].b);
+    expect(hasRepeats(q)).toBe(false);
+    const agg = aggregateSkills([{ key: "s:dsq", ok: false, ms: 9000, bonus: true }, { key: "s:nik", ok: true, ms: 3000 }]);
+    expect(agg["s:dsq"]).toBeUndefined();
+  });
+  it("máximo BONUS_MAX pares por sesión y solo de técnicas aprendidas", () => {
+    const p = emptyProgress();
+    for (const id of ["x11", "x9", "nik", "dsq", "pct", "var"]) p.lessons[id] = { completedAt: T0 - DAY, bestBoss: 10 };
+    for (const id of ["x9", "dsq", "var"]) p.items[`s:${id}`] = { interval: 3, ease: 2.5, due: T0 + 2 * DAY, reps: 2, lapses: 0, history: [] };
+    const due = LESSONS.filter((l) => ["x11", "nik", "pct"].includes(l.id));
+    const b = bonusSkills(p, LESSONS, due, CONFUSES);
+    expect(b.length).toBe(BONUS_MAX);
+    expect(b.map((l) => l.id)).toEqual(["x9", "var"]); // en el orden de la ruta: ×11 y % antes que Nikhilam
   });
 });

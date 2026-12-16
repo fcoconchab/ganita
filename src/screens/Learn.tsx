@@ -1,71 +1,233 @@
+import { useState } from "react";
 import catalog from "../content/techniques.json";
 import { LESSONS } from "../content/lessons";
-import { PATH_LABEL } from "../content/lessons/types";
+import type { Lesson } from "../content/lessons/types";
+import { GOALS, META, OPS, TRAMOS, TREES, type Goal, type OpId } from "../content/learn";
+import { STAGE_LABEL, daysUntilDue, lessonLadder, lessonPacing, type LadderState } from "../core/ladder";
+import { tierProgress } from "../core/session";
+import { skillKey } from "../core/daily";
 import type { Progress } from "../core/storage";
-import { IconChevron, IconLock } from "../ui/icons";
+import { IconChevron } from "../ui/icons";
+import { Ring, STEP_COLOR } from "../ui/Ring";
 
 interface Props {
   progress: Progress;
+  now: number;
   onLesson: (id: string) => void;
+  onTechnique: (id: string) => void;
+  onArsenal: () => void;
+  onShows: () => void;
 }
 
-/** Próximas lecciones. Se muestran bloqueadas hasta que existan; sin ninguna, la sección no aparece. */
-const SOON: { icon: string; title: string; path: string }[] = [];
+type Lens = "ruta" | "herramientas";
 
-export function Learn({ progress, onLesson }: Props) {
+/** Estado corto bajo el nombre: "Fijada · repaso en 3 días". */
+export function stageLine(p: Progress, l: Lesson, s: LadderState, now: number) {
+  if (s.stage === "nueva") return `${l.minutes} min · ${l.subtitle}`;
+  const d = daysUntilDue(p.items[skillKey(l.id)], now);
+  const when = s.fading ? "toca repasarla" : d === 0 ? "repaso hoy" : d === 1 ? "repaso mañana" : `repaso en ${d} días`;
+  return `${STAGE_LABEL[s.stage]} · ${when}`;
+}
+
+function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; now: number; current: boolean; onTap: () => void }) {
+  const s = lessonLadder(p, l, now);
+  return (
+    <button className={`node${s.stage === "nueva" ? " new" : ""}`} onClick={onTap}>
+      <Ring level={s.level} icon={l.icon} fading={s.fading} current={current} />
+      <span className="node-text">
+        <b>{l.title}</b>
+        <span className="small muted">{stageLine(p, l, s, now)}</span>
+      </span>
+      {current ? <span className="pill accent">Sigue</span> : <IconChevron />}
+    </button>
+  );
+}
+
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows }: Props) {
+  const [lens, setLens] = useState<Lens>("ruta");
+  const [goal, setGoal] = useState<Goal | "todo">("todo");
+  const [op, setOp] = useState<OpId>("mult");
+  const pace = lessonPacing(progress, LESSONS, now);
+  const next = pace.next;
+  const fits = (l: Lesson) => goal === "todo" || META[l.id].goals.includes(goal);
+  const learned = LESSONS.filter((l) => progress.lessons[l.id]).length;
+  const tables = tierProgress(progress.items, "A1").share;
+
   return (
     <div className="screen">
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <span className="eyebrow">Caminos</span>
+        <span className="eyebrow">Caminos · {learned} de {LESSONS.length} aprendidas</span>
         <h1 className="title-xl">Aprender</h1>
-        <p className="muted">Cada técnica en 6 pasos: el truco, por qué funciona, la regla, práctica guiada, práctica libre y el jefe.</p>
       </div>
 
-      <div className="path-head">
-        <span className="eyebrow">Disponible</span>
+      <div className="lens" role="tablist">
+        <button role="tab" aria-selected={lens === "ruta"} onClick={() => setLens("ruta")}>Ruta</button>
+        <button role="tab" aria-selected={lens === "herramientas"} onClick={() => setLens("herramientas")}>Herramientas</button>
       </div>
-      {LESSONS.map((l) => {
-        const done = progress.lessons[l.id];
-        const boss = l.steps.find((s) => s.type === "boss");
-        return (
-          <button key={l.id} className="card lesson-card" onClick={() => onLesson(l.id)}>
-            <span className="lesson-icon">{l.icon}</span>
-            <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="eyebrow">{PATH_LABEL[l.path]} · {l.minutes} min</span>
-              <b style={{ fontFamily: "var(--display)", fontSize: 19, fontWeight: 600 }}>{l.title}</b>
-              <span className="small muted">{done ? `Dominada · jefe ${done.bestBoss}/${boss && "count" in boss ? boss.count : 10}` : l.subtitle}</span>
-            </span>
-            {done ? <span className="pill good">Hecha</span> : <IconChevron />}
-          </button>
-        );
-      })}
 
-      {SOON.length > 0 && (<>
-      <div className="path-head" style={{ marginTop: 6 }}>
-        <span className="eyebrow">Próximamente</span>
-      </div>
-      <div className="card" style={{ gap: 4, padding: "8px 18px" }}>
-        {SOON.map((s) => (
-          <div key={s.title} className="lesson-card locked" style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
-            <span className="lesson-icon" style={{ width: 44, height: 44, fontSize: 18 }}>{s.icon}</span>
-            <span style={{ display: "flex", flexDirection: "column" }}>
-              <span className="eyebrow" style={{ fontSize: 11 }}>{s.path}</span>
-              <span style={{ fontWeight: 650 }}>{s.title}</span>
-            </span>
-            <IconLock />
+      {lens === "ruta" ? (
+        <>
+          <div className="seg" aria-label="Meta">
+            {GOALS.map((g) => (
+              <button key={g.id} aria-pressed={goal === g.id} onClick={() => setGoal(g.id)}>{g.label}</button>
+            ))}
           </div>
-        ))}
-      </div>
-      </>)}
 
-      <a className="card" href="./atlas.html" target="_blank" rel="noopener" style={{ textDecoration: "none", color: "inherit" }}>
-        <span className="eyebrow">El mapa completo</span>
-        <div className="row between">
-          <h3 style={{ fontSize: 20 }}>Atlas: {catalog.techniques.length} técnicas</h3>
-          <IconChevron />
-        </div>
-        <p className="small muted">{catalog.branches.length} ramas, 5 niveles. Todo lo que la app va a enseñar.</p>
-      </a>
+          {next ? (
+            <div className="card hero next-card">
+              <span className="eyebrow">Sigue aquí · {META[next.id].tramo ? `tramo ${META[next.id].tramo}` : "shows"}</span>
+              <div className="row">
+                <Ring level={0} icon={next.icon} size={64} current />
+                <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+                  <b className="card-title" style={{ fontSize: 22 }}>{next.title}</b>
+                  <span className="small muted">{next.subtitle} · {next.minutes} min</span>
+                </span>
+              </div>
+              {pace.ready ? (
+                <button className="btn block" onClick={() => onLesson(next.id)}>Seguir</button>
+              ) : (
+                <>
+                  <p className="small muted">
+                    Antes de sumar otra, fija {pace.fixing.slice(0, 2).map((l) => l.title).join(" y ")}
+                    {pace.fixing.length > 2 ? ` y ${pace.fixing.length - 2} más` : ""}: lo nuevo de a uno es lo que no se olvida. Los repasos de Hoy se encargan.
+                  </p>
+                  <button className="btn block ghost" onClick={() => onLesson(next.id)}>Empezar igual</button>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="card hero next-card">
+              <span className="eyebrow">Ruta al día</span>
+              <b className="card-title">Todas las técnicas disponibles están aprendidas</b>
+              <p className="small muted">Ahora toca subirlas de peldaño en los repasos de Hoy. Las que vienen aparecen tenues abajo.</p>
+            </div>
+          )}
+
+          {TRAMOS.map((t) => {
+            const ls = LESSONS.filter((l) => META[l.id].tramo === t.n && fits(l));
+            const soon = goal === "todo" ? t.soon : [];
+            const showTables = t.n === 1 && goal !== "shows";
+            if (!ls.length && !soon.length && !showTables) return null;
+            const all = LESSONS.filter((l) => META[l.id].tramo === t.n);
+            const done = all.filter((l) => progress.lessons[l.id]).length;
+            const empty = all.length === 0;
+            return (
+              <section key={t.n} className={`tramo${empty ? " later" : ""}`}>
+                <div className="tramo-head">
+                  <span className="tramo-n num">{t.n}</span>
+                  <span className="tramo-name">
+                    <b>{t.title}</b>
+                    <span className="small muted">{t.subtitle}</span>
+                  </span>
+                  {!empty && <span className="tramo-count num">{done}/{all.length}</span>}
+                </div>
+                <div className="nodes">
+                  {showTables && (
+                    <button className="node" onClick={onArsenal}>
+                      <Ring level={Math.round(tables * 5)} icon="7×8" />
+                      <span className="node-text">
+                        <b>Tablas del 2 al 9</b>
+                        <span className="small muted">Arsenal · {Math.round(tables * 100)}% consolidado</span>
+                      </span>
+                      <IconChevron />
+                    </button>
+                  )}
+                  {ls.map((l) => (
+                    <Node key={l.id} l={l} p={progress} now={now} current={next?.id === l.id} onTap={() => onTechnique(l.id)} />
+                  ))}
+                  {soon.map((s) => (
+                    <div key={s.title} className="node soon">
+                      <Ring level={0} icon={s.icon} locked />
+                      <span className="node-text">
+                        <b>{s.title}</b>
+                        <span className="small muted">Próximamente</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+
+          {(() => {
+            const shows = LESSONS.filter((l) => META[l.id].tramo === 0 && fits(l));
+            if (!shows.length) return null;
+            return (
+              <section className="tramo">
+                <div className="tramo-head">
+                  <span className="tramo-n shows">✦</span>
+                  <span className="tramo-name">
+                    <b>Shows</b>
+                    <span className="small muted">Aparte de la ruta: para impresionar</span>
+                  </span>
+                  <button className="link small" onClick={onShows}>Ver shows</button>
+                </div>
+                <div className="nodes">
+                  {shows.map((l) => (
+                    <Node key={l.id} l={l} p={progress} now={now} current={next?.id === l.id} onTap={() => onTechnique(l.id)} />
+                  ))}
+                </div>
+              </section>
+            );
+          })()}
+
+          <a className="card" href="./atlas.html" target="_blank" rel="noopener" style={{ textDecoration: "none", color: "inherit" }}>
+            <span className="eyebrow">El mapa completo</span>
+            <div className="row between">
+              <h3 style={{ fontSize: 20 }}>Atlas: {catalog.techniques.length} técnicas</h3>
+              <IconChevron />
+            </div>
+            <p className="small muted">{catalog.branches.length} ramas, 5 niveles. Todo lo que la app va a enseñar.</p>
+          </a>
+        </>
+      ) : (
+        <>
+          <div className="op-grid">
+            {OPS.map((o) => (
+              <button key={o.id} className="op-tile" aria-pressed={op === o.id} onClick={() => setOp(o.id)}>
+                <b className="num">{o.icon}</b>
+                <span>{o.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="card tree">
+            <span className="eyebrow">{OPS.find((o) => o.id === op)!.label}</span>
+            <h3 className="card-title" style={{ fontSize: 22 }}>¿Qué técnica uso?</h3>
+            <p className="small muted">Pregúntate en orden: la primera que calza es la ruta más corta.</p>
+            <ol className="tree-rows">
+              {TREES[op].map((r, k) => {
+                const l = r.lesson ? LESSONS.find((x) => x.id === r.lesson) : undefined;
+                const s = l ? lessonLadder(progress, l, now) : null;
+                const body = (
+                  <>
+                    <span className="tree-k num">{k + 1}</span>
+                    <span className="tree-q">
+                      <span className="tree-ask">{r.q}</span>
+                      <span className="tree-to">
+                        <b>{r.name ?? l?.title}</b>
+                        <span className="num">{r.ex}</span>
+                      </span>
+                    </span>
+                    <i className="tree-dot" style={{ background: s && s.level > 0 ? STEP_COLOR[s.level - 1] : "var(--line)" }} title={s ? STAGE_LABEL[s.stage] : "Próximamente"} />
+                  </>
+                );
+                return (
+                  <li key={k}>
+                    {l ? <button className="tree-row" onClick={() => onTechnique(l.id)}>{body}</button> : <div className="tree-row soon">{body}</div>}
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+
+          <div className="legend ladder-legend">
+            {(["aprendida", "fijada", "fluida", "automatica", "maquina"] as const).map((st, k) => (
+              <span key={st}><i style={{ background: STEP_COLOR[k] }} />{STAGE_LABEL[st]}</span>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

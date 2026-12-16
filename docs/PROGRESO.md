@@ -13,7 +13,8 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 2 · Primeros shows | Construido (2 lecciones, potencias, pestaña Shows, modo público); falta el show en vivo y 3 días de uso | Thread "Construir hito 2 Primeros shows" |
 | 1c · Védico I | Construido (2 lecciones: Nikhilam y diferencia de cuadrados), ficha aprobada; falta probar en iPhone y 3 días de uso | Thread "Construir hito 1c Védico I" |
 | Investigación | Hecha el 16-12 (doc "Cálculo rápido y preciso: lo que falta en Ganita"); correcciones del catálogo aplicadas el 16-12 | Thread "Rediseñar Aprender y camino al dominio" |
-| D · Aprender y dominio · M · Retener números | Propuestos el 16-12, esperan aprobación | Thread "Rediseñar Aprender y camino al dominio" |
+| D · Aprender y dominio | Construido (PR 8); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
+| M · Retener números | Aprobado con el D el 16-12; se construye después | Pendiente |
 | 3b · Casos y matemática financiera | Ficha ampliada el 16-12 con el cruce de los libros de Francisco (8 técnicas, 5 reglas, Elige la ruta, Papel rápido); se construye después del hito 3 | Pendiente |
 
 ## Pendientes abiertos
@@ -74,7 +75,31 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 ## Entradas
 
-### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio"
+### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · hito D
+
+**Hecho**
+- Ficha del hito D en `docs/ROADMAP.md` (aprobada por Francisco tal cual el 16-12).
+- Motor: `src/core/ladder.ts` (escalera Aprendida → Fijada → Fluida → Automática → Máquina, días hasta el repaso, ritmo de lo nuevo); `daily.ts` intercala las técnicas (nunca dos seguidas), agrega preguntas de pares confundibles que no califican (`bonus`) y separa choques.
+- Contenido como datos en `src/content/learn.ts`: 7 tramos (Shows aparte), metas, origen y pares confundibles por lección, árboles "¿Qué técnica uso?" para × ± ÷ % 10⁶ y raíces, y Compara rutas para las 16 lecciones.
+- Pantallas: Aprender con Ruta (filtros de meta, "Sigue aquí", tramos con anillos de 5 segmentos, próximamente tenue) y Herramientas; ficha de técnica (`TechniqueSheet.tsx`) con escalera, se confunde con, próximo repaso, Repasar ahora, Ver la lección y Por qué funciona; Hoy muestra la técnica que se está fijando antes de sugerir otra.
+- Repaso: al acertar una técnica se ve la ruta más corta (y la distributiva cuando aplica) y espera un toque; al fallar, botón "Por qué funciona" con la animación de la lección.
+- Lección: paso Compara rutas antes del jefe, desafío de entrada de 3 (salta a la práctica libre), guiada desvanecida (segunda mitad con "Ver pista") y sin reloj a la vista en guiada y libre.
+
+**Verificado**
+- 177 tests (nuevos: `ladder.test.ts`, `learn.test.ts`, intercalado y pares en `daily.test.ts`); cada ejemplo de los árboles y cada ruta comparada se evalúa con código. `npm run build` sin errores.
+- Jugado en 390 × 844 en oscuro y claro con progreso sembrado: Hoy, Ruta, Herramientas, fichas, repaso con ruta, error con porqué, guiada con pista escondida y Compara rutas.
+
+**Decisiones**
+- Fijada cuenta el día del jefe como uno de los 3 días; queda ganada aunque haya un error después.
+- "Lo nuevo de a uno" es recomendación: Hoy muestra "Empezar igual" y Aprender abre cualquier lección.
+- "Repasar ahora" cuenta como repaso solo si la técnica vence hoy; si no, es práctica y no mueve el calendario.
+- El progreso sigue en `ganita:v2` sin migración.
+
+**Pendiente**
+- Probar en iPhone y 3 días de uso.
+- Hito M (retener números). FSRS con 14 días y 300 respuestas. Elige la ruta y caso real para Máquina (3b).
+
+## 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio"
 - **Hecho:**
   - Propuesta visual para ordenar Aprender, interiorizar las técnicas y retener números en la cabeza: canvas [Ganita · Aprender y camino al dominio](https://claude.ai/artifact/CTBwqy5DsE9v2eSWh5iPVa) (12 tableros: resumen, 4 formas de ordenar, pantallas Ruta, Herramientas y ficha de técnica, escalera del dominio, 7 reglas, repaso sin etiqueta, retener números, pizarra que se borra, guarda y calcula, orden de hitos). Hitos D y M agregados al roadmap como propuestos.
   - Correcciones del catálogo de la investigación del 16-12, cada una con test: `est.control-del-error` (dividir por el factor 1,0163 da 9.840; restar 1,8% da 9.820), `est.dos-cifras-significativas` (error típico ~13% a ~1,3%, máximos 33% y 5%), reglas del 72 y CAGR por múltiplo (se alejan sobre 15% y en plazos cortos: ×2 en 3 años 24% vs 26,0%; ×3 en 3 años 38% vs 44,2%), prueba del 9 (no detecta ceros), ábaco mental y flash anzan como curiosidad opcional (el ejemplo de flash anzan ya no cita un récord sin verificar). Mismos textos en `docs/atlas.html`, `public/atlas.html` y `docs/CASOS.md` (filas "Proyectar n años" y "control del error").

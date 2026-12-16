@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { aggregateSkills, buildDaily, skillKey } from "./core/daily";
+import { SKILL_PROBLEMS, aggregateSkills, buildDaily, skillKey } from "./core/daily";
 import { FACT_BY_ID, factStrategy, factsOfTier, tierOf, type TierId } from "./core/facts";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, type Items, type Question } from "./core/session";
@@ -7,6 +7,9 @@ import { newItem, relearn, review } from "./core/srs";
 import { mergeProgress } from "./core/backup";
 import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type Progress, type Settings as SettingsT } from "./core/storage";
 import { LESSONS } from "./content/lessons";
+import { VISUALS } from "./content/lessons/visuals";
+import { CONFUSES, longRouteOf } from "./content/learn";
+import { TechniqueSheet } from "./screens/TechniqueSheet";
 import { GENERATORS, problemId } from "./core/generators";
 import { REHEARSAL_COUNT, SHOW_BY_ID, SHOW_GOAL_MS, showKey, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
@@ -29,7 +32,8 @@ type View =
   | { type: "tabs" }
   | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items }
   | { type: "summary"; title: string; results: DrillResult[]; fastMs: number; note?: string; before: Items }
-  | { type: "lesson"; id: string }
+  | { type: "lesson"; id: string; from: "tabs" | "technique" }
+  | { type: "technique"; id: string }
   | { type: "stage"; id: ShowId }
   | { type: "settings" }
   | { type: "times" };
@@ -43,7 +47,22 @@ function toDrill(q: Question): DrillQuestion {
     return { ...q, steps: s.steps, stepsTitle: s.name };
   }
   const lesson = LESSONS.find((l) => skillKey(l.id) === q.key);
-  return { ...q, stepsTitle: lesson?.title ?? "El camino" };
+  return lesson ? skillDrill(q, lesson.id) : { ...q, stepsTitle: "El camino" };
+}
+
+/** Pregunta de una técnica en el repaso: sin etiqueta al preguntar; al acertar, la ruta; al fallar, el porqué. */
+function skillDrill(q: Question, lessonId: string): DrillQuestion {
+  const lesson = LESSONS.find((l) => l.id === lessonId)!;
+  const why = lesson.steps.find((s) => s.type === "why");
+  const Visual = why && "visual" in why ? VISUALS[why.visual] : undefined;
+  const long = longRouteOf(lesson.id, q.a, q.b);
+  return {
+    ...q,
+    stepsTitle: lesson.title,
+    route: lesson.title,
+    ...(long ? { longRoute: `${long.title} · ${long.steps[long.steps.length - 1]}` } : {}),
+    ...(why && Visual ? { why: { title: why.title, body: why.body, node: <Visual /> } } : {}),
+  };
 }
 
 export default function App() {
@@ -122,7 +141,8 @@ export default function App() {
   }, []);
 
   const startDaily = () => {
-    const qs = buildDaily(progress, LESSONS, Date.now()).map(toDrill);
+    const t = Date.now();
+    const qs = buildDaily(progress, LESSONS, t, t, CONFUSES).map(toDrill);
     setView({ type: "drill", title: "Sesión de hoy", mode: "review", questions: qs, fastMs: 1500, before: progress.items });
   };
 
@@ -148,6 +168,32 @@ export default function App() {
         return toDrill({ key: f.id, a: flip ? f.b : f.a, b: flip ? f.a : f.b, answer: f.answer, isNew });
       });
     setView({ type: "drill", title: `Práctica ${tier}`, mode: "review", questions: weak, fastMs: targetOf(weak[0].key), before: progress.items });
+  };
+
+  /**
+   * "Repasar ahora" desde la ficha: 5 problemas de la técnica con su ruta.
+   * Si le toca repaso, cuenta como repaso (se califica una vez); si no, es práctica y no mueve el calendario.
+   */
+  const reviewTechnique = (id: string) => {
+    const lesson = LESSONS.find((l) => l.id === id)!;
+    const gen = GENERATORS[lesson.techniqueId];
+    const st = progress.items[skillKey(id)];
+    const due = !!progress.lessons[id] && (!st || st.due <= Date.now());
+    const rand = rng(Date.now());
+    const seen = new Set<string>();
+    const qs: DrillQuestion[] = [];
+    for (let k = 0; qs.length < SKILL_PROBLEMS + 2 && k < 200; k++) {
+      const p = gen(rand);
+      const pid = problemId(p);
+      if (seen.has(pid)) continue;
+      seen.add(pid);
+      const key = due ? skillKey(id) : `l:${id}:${pid}`;
+      qs.push(skillDrill({ key, a: p.a, b: p.b, answer: p.answer, op: p.op, isNew: false, steps: p.steps, ...(p.display ? { display: p.display } : {}), ...(p.comma ? { comma: true } : {}) }, id));
+    }
+    setView({
+      type: "drill", title: lesson.title, mode: "review", questions: qs, fastMs: lesson.targetMs / 2, before: progress.items,
+      note: due ? "Contó como el repaso de hoy de esta técnica." : "Práctica extra: no cambia la fecha de su próximo repaso.",
+    });
   };
 
   /** Ensayo de un show: 5 raíces con reloj, sin reintentos. Queda en el registro con modo "show". */
@@ -201,13 +247,32 @@ export default function App() {
     );
   }
 
+  if (view.type === "technique") {
+    return (
+      <div className="app">
+        <TechniqueSheet
+          key={view.id}
+          lesson={LESSONS.find((l) => l.id === view.id)!}
+          progress={progress}
+          now={now}
+          onBack={() => setView({ type: "tabs" })}
+          onLesson={(id) => setView({ type: "lesson", id, from: "technique" })}
+          onReview={reviewTechnique}
+          onOpen={(id) => setView({ type: "technique", id })}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "lesson") {
     const lesson = LESSONS.find((l) => l.id === view.id)!;
+    const back = () => (view.from === "technique" ? setView({ type: "technique", id: lesson.id }) : setView({ type: "tabs" }));
     return (
       <div className="app">
         <LessonPlayer
           lesson={lesson}
-          onExit={() => setView({ type: "tabs" })}
+          learned={!!progress.lessons[lesson.id]}
+          onExit={back}
           onAnswer={onAnswer}
           onComplete={(correct, med) => {
             const at = Date.now();
@@ -219,8 +284,8 @@ export default function App() {
                 items: prev ? p.items : { ...p.items, [skillKey(lesson.id)]: review(newItem(at), { ok: true, ms: Number.isFinite(med) ? med : lesson.targetMs, at }, lesson.targetMs) },
               };
             });
-            setView({ type: "tabs" });
-            setTab("hoy");
+            if (view.from === "technique") setView({ type: "technique", id: lesson.id });
+            else { setView({ type: "tabs" }); setTab("hoy"); }
           }}
         />
       </div>
@@ -260,17 +325,26 @@ export default function App() {
           progress={progress} now={now}
           onDiagnostic={() => startDiagnostic("A1")}
           onSession={startDaily}
-          onLesson={(id) => setView({ type: "lesson", id })}
+          onLesson={(id) => setView({ type: "lesson", id, from: "tabs" })}
+          onTechnique={(id) => setView({ type: "technique", id })}
           onSettings={() => setView({ type: "settings" })}
           onArsenal={() => setTab("arsenal")}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} />}
-      {tab === "aprender" && <Learn progress={progress} onLesson={(id) => setView({ type: "lesson", id })} />}
+      {tab === "aprender" && (
+        <Learn
+          progress={progress} now={now}
+          onLesson={(id) => setView({ type: "lesson", id, from: "tabs" })}
+          onTechnique={(id) => setView({ type: "technique", id })}
+          onArsenal={() => setTab("arsenal")}
+          onShows={() => setTab("shows")}
+        />
+      )}
       {tab === "shows" && (
         <Shows
           progress={progress}
-          onLesson={(id) => setView({ type: "lesson", id })}
+          onLesson={(id) => setView({ type: "lesson", id, from: "tabs" })}
           onStage={(id) => setView({ type: "stage", id })}
           onRehearse={rehearse}
           onPracticeTier={practiceTier}
