@@ -1909,6 +1909,20 @@
    ],
    "kind": "Aproximada",
    "show": false
+  },
+  {
+   "id": "fin.puente-ev-patrimonio",
+   "branch": "FIN",
+   "level": 3,
+   "name": "De EV a patrimonio",
+   "summary": "El valor de la empresa entera (EV = múltiplo × EBITDA) menos la deuda y más la caja es lo que vale el patrimonio; dividido por las acciones, el precio por acción.",
+   "example": "8 × EBITDA 50 = 400; 400 − 120 + 20 = 300; con 20 millones de acciones, $15 por acción",
+   "schools": [
+    "Finanzas corporativas",
+    "Consultoría"
+   ],
+   "kind": "Exacta",
+   "show": false
   }
  ]
 }

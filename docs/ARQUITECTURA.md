@@ -179,6 +179,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Márgenes y decisiones (hito 3b·3):** 5 lecciones del tramo 6 con generadores en `src/core/decidir.ts` (que no importa `generators.ts`, para no crear un ciclo; `generators.ts` los suma a `GENERATORS`) y visuales en `src/content/lessons/visualsDecidir.tsx`. Operación nueva `dec` en `src/content/learn.ts` (árbol "Márgenes y decisiones") y en `src/core/route.ts`. Los mini casos pasan a 7. Las reglas de puntos vs % y anualizar son ramas de los generadores de variación y magnitudes.
 
+**Valorar (hito 3b·4):** 3 lecciones del tramo 6 (operación `fin`, árbol "Crecer y valorar") con generadores en `src/core/valorar.ts` (solo importa tipos de `generators.ts`) y visuales en `src/content/lessons/visualsValorar.tsx`. Traer al presente lleva margen de 2% (`TOL_PV`). La regla de anualizar es una rama del generador de CAGR (`ANNUAL_PAIRS` en `finanzas.ts`), que `route.ts` reconoce como de CAGR. Los mini casos pasan a 10.
+
 **Papel rápido (hito 3b·2):** dos usos. (1) Interruptor "Con papel" en el enunciado de cada mini caso: mismo caso, récord aparte (claves `cp:<caso>` y `cp:<caso>:<paso>`); no cuenta para Máquina. (2) Práctica de 8 cuentas largas desde Aprender (tramo 6): 4 cifras × 2 cifras, columna de 5 números y división de 5 cifras, con metas de 40, 30 y 35 s (`src/core/papel.ts`, modo `papel`, clave `p:<tipo>`). Pantalla `src/screens/PaperIntro.tsx` con el protocolo de 5 pasos y enlace a `public/hoja.html`, la hoja de dos columnas para imprimir. El service worker solo trata como app las rutas que terminan en `/` o `index.html`, para que la hoja no reemplace la página guardada.
 
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
@@ -235,6 +237,7 @@ ganita/
 │   │   ├── indicadores.ts    UF y dólar del día: leer, guardar, anclas y estado
 │   │   ├── finanzas.ts       generadores de regla del 72, CAGR, MOIC a TIR y punto de equilibrio
 │   │   ├── decidir.ts        generadores de márgenes y decisiones: total desde %, meta, mezcla, elasticidad, valor esperado
+│   │   ├── valorar.ts        generadores de valorar: payback y LTV/CAC, traer al presente, de EV a patrimonio
 │   │   ├── casos.ts          mini casos: generadores, calificación, caso del día
 │   │   ├── route.ts          Elige la ruta: qué técnica corresponde a cada problema
 │   │   ├── papel.ts          Papel rápido: cuentas largas, metas y protocolo

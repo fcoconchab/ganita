@@ -16,7 +16,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | D · Aprender y dominio | Publicado (PR 8); Francisco lo usó el 16-12 sin molestias; faltan 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
-| 3b · Casos y matemática financiera | Partido en 4 entregas. 3b·1 publicado (PR 14). 3b·2 publicado (PR 15). 3b·3 construido (márgenes y decisiones: 5 lecciones, 4 mini casos; PR abierto). 3b·4 Valorar pendiente | Thread "Construir hito 3b Casos" |
+| 3b · Casos y matemática financiera | Construido entero en 4 entregas: 3b·1, 3b·2 y 3b·3 publicados (PR 14, 15 y 16); 3b·4 Valorar construido (3 lecciones, 3 mini casos; PR abierto). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
 
 ## Pendientes abiertos
 
@@ -85,6 +85,12 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: total 7 s, meta 9 s, mezcla 8 s, elasticidad 9 s, valor esperado 8 s en el repaso (2 s más en el jefe); casos 1:30 (café y licitación) y 1:40 (tienda y gimnasios).
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 3b·4 (Francisco, en el iPhone real)**
+- [ ] Hacer las 3 lecciones (Payback y LTV/CAC, Traer al presente, De EV a patrimonio) y pasar correcciones con capturas.
+- [ ] Resolver los 3 mini casos nuevos (mover la fábrica, retener clientes, oferta por acción); el del hito: uno de 4 pasos bajo 2 minutos y sin errores de magnitud.
+- [ ] Calibrar metas: payback 7 s, presente y EV 8 s en el repaso (2 s más en el jefe); casos 1:40.
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -103,6 +109,26 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+
+### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·4
+
+**Hecho**
+- **3 lecciones de 6 pasos** en el tramo 6 (árbol "Crecer y valorar", antes "Crecer y empatar"), con visuales propios: Payback y LTV/CAC (lo que cuesta ÷ lo que deja cada año; vida = 100 ÷ fuga, LTV = margen × vida), Traer al presente (factores ancla al 10%: 0,91, 0,83, 0,75, 0,62, 0,51 a los 7 años y 0,39 a los 10; flujo parejo de 5 años × 3,79) y De EV a patrimonio (EV − deuda + caja, ÷ acciones; la prima sobre la bolsa). Generadores en `src/core/valorar.ts`.
+- **Regla nueva en CAGR:** de un retorno total en 2 o 3 años al % anual con los cuadrados y cubos de 1,1, 1,2, 1,3 (44% en 2 años son 20%, no 22%). Sale 1 de cada 5 problemas sueltos de CAGR.
+- **3 mini casos** (total 10): mover la fábrica (ahorro, payback, valor hoy con 3,79 y lo que sobra o falta; a veces se paga antes de 5 años y aun así no conviene), retener clientes (LTV antes y después, por cliente y en total, miles × miles = millones) y oferta por acción (EV, patrimonio, por acción y prima; las opciones falsas son los errores de signo).
+- Catálogo 138: `fin.puente-ev-patrimonio`. El tramo 6 ya no tiene "pronto".
+
+**Verificado**
+- 282 tests (nuevo `tests/valorar.test.ts`; casos nuevos en `tests/mini-casos.test.ts`): factores ancla a menos de 1,2% del exacto (1 ÷ 1,1ⁿ a 2 decimales) y la suma 3,79 a menos de 0,03%; vida promedio con fuga de 5% = 20 meses (suma de la serie); los pasos cuadran; la respuesta con el ancla cae en el margen de 2%; el enunciado y las preguntas de los casos no delatan la conclusión. `npm run build` sin errores.
+- Jugado en 393 × 852 en oscuro y claro: Aprender con el tramo 6 completo, lista de 10 casos, truco, porqué y regla de las 3 lecciones, enunciado y primer paso de los 3 casos. Ajustados en pantalla: títulos que se repetían, cuentas que se partían en dos líneas, datos de los casos más cortos y pasos que delataban si convenía. Capturas en `/mnt/project-files/hito-3b-4/`.
+
+**Decisiones**
+- Traer al presente se responde con margen de 2% (el ancla tiene 2 decimales); payback, LTV/CAC y el puente, exactos.
+- Los pasos con signo (lo que sobra o falta, lo que gana o pierde) se responden en positivo; el signo se decide en la conclusión.
+- Temas de los casos de CaseCoach, con números propios. Sin cambio de formato del progreso.
+
+**Pendiente**
+- Cerrar el 3b en el iPhone: lecciones, casos y 3 días de uso (ver "Para cerrar" del 3b·1 al 3b·4).
 
 ### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·3
 

@@ -530,7 +530,181 @@ function mixLine(sHi: number, mHi: number, mLo: number): string[] {
 }
 
 /** Los mini casos, en el orden en que se sugieren. */
-export const CASES: CaseDef[] = [cafe, lanzamiento, compra, latte, tienda, gimnasio, licitacion];
+// ---------------------------------------------------------------- Valorar (3b·4): mover la fábrica
+
+/** Factor de 5 años al 10% para un flujo parejo (suma de factores ancla). */
+const ANN5 = 3.79;
+
+export const fabrica: CaseDef = {
+  id: "fabrica", title: "Mover la fábrica", icon: "PB", subtitle: "Ahorro, payback, valor hoy y la diferencia", uses: ["payback", "presente"], after: "presente",
+  goalMs: 100_000, stepCount: 4,
+  make(rand) {
+    const S = pick(rand, [40, 50, 60, 80, 100, 120, 150, 200]);
+    const n = pick(rand, [2, 2.5, 3, 4, 4.5]);
+    const I = S * n;
+    const C = 10 * int(rand, 8, 40);
+    const A = C + S;
+    const PV = r2(S * ANN5);
+    const diff = r2(Math.abs(PV - I));
+    const ok = PV > I;
+    const steps: CaseStep[] = [
+      {
+        title: "Ahorro al año", formula: "costo hoy − costo en la nueva planta",
+        problem: problem(S, [fmt(A), { op: "−" }, fmt(C)], "¿Cuánto ahorra al año?", [`${fmt(A)} − ${fmt(C)}`, `= ${fmt(S)} millones`], { unit: "millones", lead: "Paso 1 · Ahorro" }),
+      },
+      {
+        title: "Payback", formula: "costo de mudarse ÷ ahorro al año",
+        problem: problem(n, [fmt(I), { op: "÷" }, fmt(S)], "¿En cuántos años se paga?", [`${fmt(I)} ÷ ${fmt(S)}`, `= ${fmt(n)} años`], { unit: "años", lead: "Paso 2 · Payback" }),
+      },
+      {
+        title: "Valor hoy del ahorro", formula: "ahorro × 3,79 (5 años al 10%)",
+        problem: problem(PV, [fmt(S), { op: "×" }, "3,79"], "¿Cuánto vale hoy?", [`5 años al 10% → × 3,79`, `${fmt(S)} × 3,79`, `= ${fmt(PV)} millones`], { unit: "millones", tol: { rel: 0.02 }, lead: "Paso 3 · Traer al presente" }),
+      },
+      {
+        title: "Lo que sobra o falta", formula: "valor hoy del ahorro contra el costo de mudarse",
+        problem: problem(diff, [fmt(PV), { w: "contra" }, fmt(I)], "¿Cuánto sobra o falta?",
+          [ok ? `${fmt(PV)} − ${fmt(I)}` : `${fmt(I)} − ${fmt(PV)}`, ok ? "sobra" : "falta", `= ${fmt(diff)} millones`], { unit: "millones", lead: "Paso 4 · Valor neto" }),
+      },
+    ];
+    return {
+      brief: `Producir en la planta actual cuesta $${fmt(A)} millones al año y en una nueva, $${fmt(C)} millones. Mudarse cuesta $${fmt(I)} millones y el arriendo nuevo es por 5 años. Con una tasa de 10%, ¿conviene mudarse?`,
+      facts: [
+        { label: "Costo hoy, al año", value: `$${fmt(A)} millones` },
+        { label: "En la nueva, al año", value: `$${fmt(C)} millones` },
+        { label: "Costo de mudarse", value: `$${fmt(I)} millones` },
+        { label: "Horizonte", value: "5 años" },
+        { label: "Tasa", value: "10%" },
+      ],
+      steps,
+      conclusion: shuffle(rand, [
+        ok ? `Mudarse: el ahorro vale hoy $${fmt(PV)} millones, $${fmt(diff)} más de lo que cuesta` : `No mudarse: aunque se paga en ${fmt(n)} años, el ahorro vale hoy $${fmt(PV)} millones, menos que los $${fmt(I)} que cuesta`,
+        ok ? `No mudarse: ${fmt(n)} años de payback es mucho` : `Mudarse: se paga en ${fmt(n)} años, antes de los 5`,
+        ok ? `Mudarse: sobran $${fmt(5 * S - I)} millones` : `Mudarse: el ahorro de 5 años suma $${fmt(5 * S)} millones, más que el costo`,
+      ]),
+    };
+  },
+};
+
+// ---------------------------------------------------------------- retener clientes
+
+/** Pares de fuga mensual (hoy, con el programa) con vida 100 ÷ fuga exacta. */
+const CHURN_PAIRS: [number, number][] = [[5, 4], [10, 8], [4, 2], [5, 2.5], [10, 5], [20, 10], [8, 5]];
+
+export const retencion: CaseDef = {
+  id: "retencion", title: "Retener clientes", icon: "LTV", subtitle: "LTV antes y después, por cliente y en total", uses: ["payback", "mag"], after: "payback",
+  goalMs: 100_000, stepCount: 4,
+  make(rand) {
+    let m = 0, c1 = 0, c2 = 0, k = 0, N = 0, L1 = 0, L2 = 0, net = 0;
+    for (;;) {
+      m = pick(rand, [10, 12, 15, 20, 25, 30, 40]);
+      [c1, c2] = pick(rand, CHURN_PAIRS);
+      L1 = r2((m * 100) / c1);
+      L2 = r2((m * 100) / c2);
+      k = 5 * int(rand, 2, 40);
+      N = pick(rand, [5, 8, 10, 12, 20, 25, 50]);
+      net = r2(L2 - L1 - k);
+      if (decimals1(L1) && decimals1(L2) && Math.abs(net) >= 0.15 * (L2 - L1) && decimals1(net)) break;
+    }
+    const ok = net > 0;
+    const a = Math.abs(net), total = r2(a * N);
+    const steps: CaseStep[] = [
+      {
+        title: "LTV hoy", formula: "margen al mes × (100 ÷ fuga al mes)",
+        problem: problem(L1, [fmt(m), { op: "×" }, `(100 ÷ ${fmt(c1)})`], "¿LTV hoy, en miles?", [`100 ÷ ${fmt(c1)} = ${fmt(r2(100 / c1))} → meses`, `${fmt(m)} × ${fmt(r2(100 / c1))}`, `= ${fmt(L1)} mil`], { unit: "mil", lead: "Paso 1 · LTV hoy" }),
+      },
+      {
+        title: "LTV con el programa", formula: "margen al mes × (100 ÷ fuga nueva)",
+        problem: problem(L2, [fmt(m), { op: "×" }, `(100 ÷ ${fmt(c2)})`], "¿LTV con el programa?", [`100 ÷ ${fmt(c2)} = ${fmt(r2(100 / c2))} → meses`, `${fmt(m)} × ${fmt(r2(100 / c2))}`, `= ${fmt(L2)} mil`], { unit: "mil", lead: "Paso 2 · LTV nuevo" }),
+      },
+      {
+        title: "Lo que gana o pierde cada cliente", formula: "(LTV nuevo − LTV hoy) contra el costo del programa",
+        problem: problem(a, [`(${fmt(L2)} − ${fmt(L1)})`, { w: "contra" }, fmt(k)], "¿Cuánto gana o pierde cada cliente?",
+          [`${fmt(L2)} − ${fmt(L1)} = ${fmt(r2(L2 - L1))}`, ok ? `${fmt(r2(L2 - L1))} − ${fmt(k)} → gana` : `${fmt(k)} − ${fmt(r2(L2 - L1))} → pierde`, `= ${fmt(a)} mil`], { unit: "mil", lead: "Paso 3 · Por cliente" }),
+      },
+      {
+        title: "En total", formula: "por cliente (miles) × clientes (miles) = millones",
+        problem: problem(total, [`${fmt(a)} mil`, { op: "×" }, `${fmt(N)} mil`], "¿Cuánto en total?", [`mil × mil = millones`, `${fmt(a)} × ${fmt(N)}`, `= ${fmt(total)} millones`], { unit: "millones", lead: "Paso 4 · Total" }),
+      },
+    ];
+    return {
+      brief: `Una app tiene ${fmt(N)} mil clientes que dejan $${fmt(m)} mil al mes cada uno. Cada mes se va el ${fmt(c1)}%. Un programa de lealtad bajaría la fuga a ${fmt(c2)}% y cuesta $${fmt(k)} mil por cliente. ¿Lo lanzas?`,
+      facts: [
+        { label: "Clientes", value: `${fmt(N)} mil` },
+        { label: "Margen al mes, por cliente", value: `$${fmt(m)} mil` },
+        { label: "Fuga hoy, al mes", value: `${fmt(c1)}%` },
+        { label: "Fuga con el programa", value: `${fmt(c2)}%` },
+        { label: "Programa, por cliente", value: `$${fmt(k)} mil` },
+      ],
+      steps,
+      conclusion: shuffle(rand, [
+        ok ? `Lanzarlo: cada cliente deja $${fmt(a)} mil más, $${fmt(total)} millones en total` : `No lanzarlo: cada cliente sube su LTV en $${fmt(r2(L2 - L1))} mil, menos que los $${fmt(k)} mil del programa`,
+        ok ? `No lanzarlo: cuesta $${fmt(r2(k * N))} millones` : `Lanzarlo: el LTV sube de $${fmt(L1)} mil a $${fmt(L2)} mil`,
+        ok ? `Lanzarlo: cada cliente deja $${fmt(r2(L2 - L1))} mil más` : `Lanzarlo: la fuga baja ${fmt(r2(c1 - c2))} puntos`,
+      ]),
+    };
+  },
+};
+
+// ---------------------------------------------------------------- oferta por acción
+
+export const oferta: CaseDef = {
+  id: "oferta", title: "Oferta por acción", icon: "EV", subtitle: "EV, patrimonio, por acción y la prima", uses: ["evpat", "pct"], after: "evpat",
+  goalMs: 100_000, stepCount: 4,
+  make(rand) {
+    let k = 0, E = 0, D = 0, Cj = 0, sh = 0, EV = 0, P = 0, px = 0, prem = 0, mkt = 0;
+    for (;;) {
+      k = pick(rand, [6, 7, 8, 9, 10, 12]);
+      E = 10 * int(rand, 3, 25);
+      EV = k * E;
+      D = 10 * int(rand, 2, Math.floor((EV * 0.5) / 10));
+      Cj = 10 * int(rand, 1, 6);
+      P = EV - D + Cj;
+      sh = pick(rand, [10, 20, 25, 40, 50]);
+      px = r2(P / sh);
+      prem = pick(rand, [10, 20, 25, 40, 50]);
+      mkt = r2(px / (1 + prem / 100));
+      if (P > 0 && D !== Cj && decimals1(px) && px >= 2 && decimals1(mkt) && Math.abs(mkt * (1 + prem / 100) - px) < 1e-9) break;
+    }
+    const wrongNoDebt = r2(EV / sh), wrongSigns = r2((EV + D - Cj) / sh);
+    const steps: CaseStep[] = [
+      {
+        title: "Valor de la empresa (EV)", formula: "múltiplo × EBITDA",
+        problem: problem(EV, [String(k), { op: "×" }, fmt(E)], "¿EV?", [`${k} × ${fmt(E)}`, `= ${fmt(EV)} millones`], { unit: "millones", lead: "Paso 1 · EV" }),
+      },
+      {
+        title: "Patrimonio", formula: "EV − deuda + caja",
+        problem: problem(P, [fmt(EV), { op: "−" }, fmt(D), { op: "+" }, fmt(Cj)], "¿Patrimonio?", [`${fmt(EV)} − ${fmt(D)} = ${fmt(EV - D)}`, `${fmt(EV - D)} + ${fmt(Cj)}`, `= ${fmt(P)} millones`], { unit: "millones", lead: "Paso 2 · Patrimonio" }),
+      },
+      {
+        title: "Precio por acción", formula: "patrimonio ÷ acciones",
+        problem: problem(px, [fmt(P), { op: "÷" }, fmt(sh)], "¿Por acción?", [`${fmt(P)} ÷ ${fmt(sh)}`, `= ${fmt(px)}`], { lead: "Paso 3 · Por acción" }),
+      },
+      {
+        title: "Prima sobre la bolsa", formula: "(oferta − bolsa) ÷ bolsa",
+        problem: problem(prem, [`(${fmt(px)}`, { op: "−" }, `${fmt(mkt)})`, { op: "÷" }, fmt(mkt)], "¿Prima?", [`${fmt(px)} − ${fmt(mkt)} = ${fmt(r2(px - mkt))}`, `${fmt(r2(px - mkt))} ÷ ${fmt(mkt)}`, `= ${prem}%`], { unit: "%", lead: "Paso 4 · Prima" }),
+      },
+    ];
+    return {
+      brief: `Un fondo ofrece comprar una empresa a ${k} veces su EBITDA de $${fmt(E)} millones. La empresa debe $${fmt(D)} millones, tiene $${fmt(Cj)} millones en caja y ${fmt(sh)} millones de acciones, que en bolsa están a $${fmt(mkt)}. ¿Cuánto ofrecen por acción?`,
+      facts: [
+        { label: "EBITDA", value: `$${fmt(E)} millones` },
+        { label: "Múltiplo", value: `${k} veces` },
+        { label: "Deuda", value: `$${fmt(D)} millones` },
+        { label: "Caja", value: `$${fmt(Cj)} millones` },
+        { label: "Acciones", value: `${fmt(sh)} millones` },
+        { label: "Precio en bolsa", value: `$${fmt(mkt)}` },
+      ],
+      steps,
+      conclusion: shuffle(rand, [
+        `$${fmt(px)} por acción: ${prem}% sobre la bolsa`,
+        `$${fmt(wrongNoDebt)} por acción: el EV repartido entre las acciones`,
+        `$${fmt(wrongSigns)} por acción: sumando la deuda y restando la caja`,
+      ]),
+    };
+  },
+};
+
+export const CASES: CaseDef[] = [cafe, lanzamiento, compra, latte, tienda, gimnasio, licitacion, fabrica, retencion, oferta];
 export const CASE_BY_ID: Record<string, CaseDef> = Object.fromEntries(CASES.map((c) => [c.id, c]));
 
 // ---------------------------------------------------------------- calificación

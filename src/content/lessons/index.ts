@@ -34,6 +34,9 @@ import { metaLesson } from "./meta";
 import { mezclaLesson } from "./mezcla";
 import { elastLesson } from "./elast";
 import { veLesson } from "./ve";
+import { paybackLesson } from "./payback";
+import { presenteLesson } from "./presente";
+import { evpatLesson } from "./evpat";
 
 export const LESSONS: Lesson[] = [
   x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
@@ -43,6 +46,7 @@ export const LESSONS: Lesson[] = [
   nikLesson, dsqLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
   totLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
+  paybackLesson, presenteLesson, evpatLesson,
   ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, tasaLesson, realLesson,
 ];
 
@@ -54,3 +58,5 @@ export const FINANZAS_LESSON_IDS = ["r72", "cagr", "moic", "be"];
 
 /** Lecciones de Márgenes y decisiones (hito 3b·3), también en el tramo 6. */
 export const DECIDIR_LESSON_IDS = ["tot", "meta", "mezcla", "elast", "ve"];
+/** Lecciones de Valorar (hito 3b·4). */
+export const VALORAR_LESSON_IDS = ["payback", "presente", "evpat"];

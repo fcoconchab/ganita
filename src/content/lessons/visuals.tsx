@@ -5,6 +5,7 @@ import { ACC, GOOD, Replay, fade, rise, useReplay } from "./kit";
 import { CASOS_VISUALS } from "./visualsCasos";
 import { CHILE_VISUALS } from "./visualsChile";
 import { DECIDIR_VISUALS } from "./visualsDecidir";
+import { VALORAR_VISUALS } from "./visualsValorar";
 import { FINANZAS_VISUALS } from "./visualsFinanzas";
 import { METODOS_VISUALS } from "./visualsMetodos";
 import { RETENER_VISUALS } from "./visualsRetener";
@@ -312,5 +313,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   ...CHILE_VISUALS,
   ...FINANZAS_VISUALS,
   ...DECIDIR_VISUALS,
+  ...VALORAR_VISUALS,
 };
 
