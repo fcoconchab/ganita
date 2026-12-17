@@ -72,7 +72,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Usar 3 días sin bloqueos.
 
 **Para cerrar el hito 3b·2 (Francisco, en el iPhone real)**
-- [ ] Aprobar la ficha del 3b·2 (tarjeta del 17-12).
+- [x] Aprobar la ficha del 3b·2: aprobada tal cual el 17-12.
 - [ ] Jugar Elige la ruta desde Hoy (aparece con 4 técnicas aprendidas): que los 3 chips se lean rápido y que "Era …" explique bien el error.
 - [ ] Resolver un mini caso con el interruptor "Con papel" y hacer la práctica de 8 cuentas largas; imprimir la hoja de dos columnas.
 - [ ] Calibrar metas: elegir la ruta bajo 4 s; papel 40 s (4 × 2 cifras), 30 s (columna de 5) y 35 s (división de 5 cifras).
