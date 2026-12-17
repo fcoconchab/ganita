@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CASES, CASE_BY_ID, bestCaseMs, caseKey, caseOfDay, caseOkFor, casePassed, casesUsing, clock, compra, cafe, gimnasio, gradeCase, lanzamiento, latte, licitacion, tienda,
+  CASES, CASE_BY_ID, bestCaseMs, caseKey, caseOfDay, caseOkFor, casePassed, casesUsing, clock, compra, cafe, gimnasio, gradeCase, lanzamiento, latte, licitacion, tienda, fabrica, retencion, oferta,
   ruleTir, twoSig, type CaseRun,
 } from "../src/core/casos";
 import { fmt } from "../src/core/facts";
@@ -163,6 +163,67 @@ describe("mini casos del 3b·3: números", () => {
       expect(VE).toBeCloseTo((q * E) / 100, 6);
       expect(ratio).toBeCloseTo(VE / c, 6);
       expect(good(run).startsWith(VE >= c ? "Postula" : "No postules")).toBe(true);
+    }
+  });
+});
+
+describe("mini casos del 3b·4: números", () => {
+  const good = (run: CaseRun) => run.conclusion.options[run.conclusion.correct];
+  const num = (v: string) => Number(v.replace(/[^\d,]/g, "").replace(",", "."));
+
+  it("mover la fábrica: ahorro, payback, valor hoy con 3,79 y lo que sobra o falta; conviene solo si el valor hoy supera el costo", () => {
+    let twist = 0;
+    for (const run of runs(fabrica.make)) {
+      const [S, n, PV, diff] = run.steps.map((s) => s.problem.answer);
+      const A = num(run.facts[0].value), C = num(run.facts[1].value), I = num(run.facts[2].value);
+      expect(S).toBe(A - C);
+      expect(n * S).toBeCloseTo(I, 9);
+      expect(PV).toBeCloseTo(S * 3.79, 9);
+      // 3,79 queda a menos de 0,03% de la suma exacta de 5 factores al 10%
+      let exact = 0;
+      for (let t = 1; t <= 5; t++) exact += S / 1.1 ** t;
+      expect(Math.abs(PV - exact) / exact).toBeLessThan(0.0003);
+      expect(diff).toBeCloseTo(Math.abs(PV - I), 9);
+      expect(Math.sign(exact - I)).toBe(Math.sign(PV - I));
+      expect(good(run).startsWith(PV > I ? "Mudarse" : "No mudarse")).toBe(true);
+      if (PV < I && n < 5) twist++;
+    }
+    // el giro: a veces se paga antes de 5 años y aun así no conviene
+    expect(twist).toBeGreaterThan(20);
+  });
+
+  it("retener clientes: LTV con 100 ÷ fuga, lo que gana o pierde cada cliente y el total en millones", () => {
+    for (const run of runs(retencion.make)) {
+      const [L1, L2, per, total] = run.steps.map((s) => s.problem.answer);
+      const N = num(run.facts[0].value), m = num(run.facts[1].value), c1 = num(run.facts[2].value), c2 = num(run.facts[3].value), k = num(run.facts[4].value);
+      expect(L1).toBeCloseTo(m / (c1 / 100), 6);
+      expect(L2).toBeCloseTo(m / (c2 / 100), 6);
+      const net = L2 - L1 - k;
+      expect(per).toBeCloseTo(Math.abs(net), 6);
+      // miles × miles = millones
+      expect(total * 1e6).toBeCloseTo(per * 1e3 * N * 1e3, 0);
+      expect(good(run).startsWith(net > 0 ? "Lanzarlo" : "No lanzarlo")).toBe(true);
+    }
+  });
+
+  it("oferta por acción: EV, patrimonio, por acción y la prima; las otras dos opciones son los errores de signo", () => {
+    for (const run of runs(oferta.make)) {
+      const [EV, P, px, prem] = run.steps.map((s) => s.problem.answer);
+      const E = num(run.facts[0].value), k = num(run.facts[1].value), D = num(run.facts[2].value), C = num(run.facts[3].value), sh = num(run.facts[4].value), mkt = num(run.facts[5].value);
+      expect(EV).toBe(k * E);
+      expect(P).toBe(EV - D + C);
+      expect(px).toBeCloseTo(P / sh, 9);
+      expect(prem).toBeCloseTo(((px - mkt) / mkt) * 100, 6);
+      expect(good(run)).toBe(`$${fmt(px)} por acción: ${fmt(prem)}% sobre la bolsa`);
+      expect(new Set(run.conclusion.options).size).toBe(3);
+    }
+  });
+
+  it("el enunciado y las preguntas de los pasos no delatan la conclusión", () => {
+    for (const c of [fabrica, retencion, oferta]) {
+      const shown = (run: CaseRun) => run.steps.map((s) => `${s.title} | ${s.formula} | ${s.problem.display?.ask}`);
+      const all = runs(c.make).map(shown);
+      for (const x of all) expect(x).toEqual(all[0]);
     }
   });
 });

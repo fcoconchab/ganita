@@ -5,6 +5,7 @@ import { DEFAULT_RATES } from "../core/indicadores";
 import { ivaAddSteps, ivaOutSteps, rateSteps, realSteps, ufToPesosSteps, usdToPesosSteps } from "../core/chile";
 import { beUnitsSteps, cagrSteps, moicSteps, r72Steps } from "../core/finanzas";
 import { elastVolSteps, metaSteps, mixSteps, totHardSteps, veAndSteps } from "../core/decidir";
+import { evSteps, paybackSteps, pvSteps } from "../core/valorar";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
@@ -29,7 +30,7 @@ export const OPS: { id: OpId; icon: string; label: string }[] = [
   { id: "mag", icon: "10⁶", label: "Magnitudes" },
   { id: "raiz", icon: "∛", label: "Raíces" },
   { id: "plata", icon: "$", label: "Plata en Chile" },
-  { id: "fin", icon: "72", label: "Crecer y empatar" },
+  { id: "fin", icon: "72", label: "Crecer y valorar" },
   { id: "dec", icon: "Σ%", label: "Márgenes y decisiones" },
 ];
 
@@ -63,14 +64,17 @@ export const META: Record<string, LessonMeta> = {
   mag: { tramo: 3, op: "mag", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["div", "bloques"] },
   nik: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Védico, sutra Nikhilam", confuses: ["dsq", "dist"] },
   dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5"] },
-  r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr"] },
+  r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente"] },
   cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic"] },
-  moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr"] },
-  be: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Contabilidad de costos: margen de contribución", confuses: ["div", "elast"] },
+  moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr", "evpat"] },
+  be: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Contabilidad de costos: margen de contribución", confuses: ["div", "elast", "payback"] },
   tot: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas", "diario"], origin: "Regla de tres, dicha en dos pasos", confuses: ["pct", "meta"] },
   meta: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Consultoría: comparar contra el umbral, sin dividir", confuses: ["var", "tot"] },
   mezcla: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Promedio ponderado: partir del menor", confuses: ["pct", "ve"] },
   elast: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Microeconomía: elasticidad precio de la demanda", confuses: ["be"] },
+  payback: { tramo: 6, op: "fin", goals: ["entrevista", "finanzas"], origin: "Presupuesto de capital; LTV/CAC de las empresas por suscripción", confuses: ["be"] },
+  presente: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Valor del dinero en el tiempo: 1 ÷ 1,1ⁿ", confuses: ["r72"] },
+  evpat: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Finanzas corporativas: del valor de la empresa al del accionista", confuses: ["moic"] },
   ve: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Probabilidad: valor esperado (Pascal y Fermat, 1654)", confuses: ["mezcla"] },
   cubica: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["quinta"] },
   quinta: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["cubica"] },
@@ -103,7 +107,7 @@ export const TRAMOS: Tramo[] = [
   { n: 3, title: "Porcentajes y magnitudes", subtitle: "La base de los casos", soon: [] },
   { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }, { icon: "+10", title: "Mismas decenas, unidades suman 10" }] },
   { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [{ icon: "≈", title: "Control del error" }, { icon: "2c", title: "Dos cifras significativas" }, { icon: "9", title: "Prueba del 9" }] },
-  { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [{ icon: "PB", title: "Payback" }, { icon: "1,1ⁿ", title: "Traer al presente" }, { icon: "EV", title: "De EV a patrimonio" }] },
+  { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [] },
   { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [{ icon: "n²", title: "Cuadrados de 3 cifras" }, { icon: "3×3", title: "3 cifras por 3 cifras" }, { icon: "31", title: "El día de cualquier fecha" }] },
 ];
 
@@ -167,6 +171,9 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Creció ×2 o ×3 y quieres el % anual?", lesson: "cagr", ex: "72 ÷ 6 = 12" },
     { q: "¿Retorno alto en 3 a 5 años (MOIC)?", lesson: "moic", ex: "3x en 3 años = 44,2%" },
     { q: "¿Cuánto hay que vender para no perder?", lesson: "be", ex: "12 millones ÷ 2.000 = 6.000" },
+    { q: "¿En cuántos años se recupera lo invertido?", lesson: "payback", ex: "600 ÷ 150 = 4 años" },
+    { q: "¿Plata que llega en unos años y quieres su valor hoy?", lesson: "presente", ex: "1.000 × 0,62 = 620" },
+    { q: "¿Del valor de la empresa al de la acción?", lesson: "evpat", ex: "8 × 50 − 120 + 20 = 300" },
   ],
   dec: [
     { q: "¿Te dan una parte y su %, y quieres el total?", lesson: "tot", ex: "35% son 42 = 120" },
@@ -420,6 +427,27 @@ Object.assign(COMPARE, {
     fast: { title: "\"Y\" multiplica", steps: noUnit(veAndSteps(60, 50, 800)) },
     slow: { title: "100 intentos", steps: ["de 100: 60 llegan a la final", "y ganas la mitad: 30", "30 × 800 = 24.000", "24.000 ÷ 100 = 240", "= 240"] },
     verdict: "Imaginar 100 intentos sirve para entender; multiplicar las probabilidades es más corto.",
+  },
+} satisfies Record<string, Compare>);
+
+Object.assign(COMPARE, {
+  payback: {
+    prompt: "600 ÷ 150", answer: 4, unit: " años",
+    fast: { title: "Dividir", steps: noUnit(paybackSteps(600, 150)) },
+    slow: { title: "Sumar año a año", steps: ["año 1: 150", "año 2: 150 + 150 = 300", "año 3: 300 + 150 = 450", "año 4: 450 + 150 = 600, se pagó", "= 4"] },
+    verdict: "Sumar sirve si el flujo cambia cada año. Si es parejo, una división lo da de una.",
+  },
+  presente: {
+    prompt: "1.000 en 5 años al 10%", answer: 620.92,
+    fast: { title: "Factor ancla", steps: pvSteps(1000, 5) },
+    slow: { title: "Dividir por 1,1 cada año", steps: ["1.000 ÷ 1,1 ≈ 909,09", "909,09 ÷ 1,1 ≈ 826,45", "826,45 ÷ 1,1 ≈ 751,31", "751,31 ÷ 1,1 ≈ 683,01", "683,01 ÷ 1,1 ≈ 620,92", "= 620,92"] },
+    verdict: "Cinco divisiones por 1,1 con decimales. El ancla 0,62 es una multiplicación y queda a 0,15% del exacto.",
+  },
+  evpat: {
+    prompt: "8 × 50 − 120 + 20", answer: 300,
+    fast: { title: "El puente", steps: evSteps(8, 50, 120, 20) },
+    slow: { title: "Deuda neta primero", steps: ["deuda neta: 120 − 20 = 100", "EV: 8 × 50 = 400", "400 − 100 = 300", "= 300"] },
+    verdict: "Las dos llegan. Lo que importa es el signo: la deuda resta y la caja suma, o se resta la deuda neta.",
   },
 } satisfies Record<string, Compare>);
 

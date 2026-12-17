@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ANNUAL_MULTS, ANNUAL_PAIRS, annualizedSteps,
   BE_PCT, CAGR_YEARS, GRID_MOIC, GRID_YEARS, MOIC_HARD, R72_EASY, R72_HARD, RULE_K, TOL_ANOS, TOL_CAGR, TOL_TIR,
   beSalesSteps, beUnitsSteps, breakEven, cagr, cagrExact, cagrSteps, gridRows, gridTir, highK, moicSteps, moicTir,
   r72Steps, regla72, tirByGrid, tirExact, yearsExact,
@@ -58,8 +59,28 @@ describe("CAGR por múltiplo", () => {
     for (let i = 0; i < 300; i++) {
       const p = cagr(rand);
       expect(last(p.steps)).toBeCloseTo(p.answer, 9);
-      expect(withinTol(RULE_K[p.a] / p.b, p.answer, p.tol)).toBe(true);
+      // anualizar (3b·4): el % sale exacto del cuadrado o del cubo; el resto, con la regla
+      if (ANNUAL_MULTS.includes(p.a)) expect((1 + p.answer / 100) ** p.b).toBeCloseTo(p.a, 9);
+      else expect(withinTol(RULE_K[p.a] / p.b, p.answer, p.tol)).toBe(true);
     }
+  });
+  it("anualizar: 44% en 2 años son 20% al año, no 22%; los cuadrados y cubos de la tabla son exactos", () => {
+    expect(annualizedSteps(1.44, 2, 20)).toEqual(["+44% → ×1,44", "1,2 × 1,2 = 1,44", "= 20%"]);
+    expect(annualizedSteps(1.331, 3, 10)).toEqual(["+33,1% → ×1,331", "1,1 × 1,1 × 1,1 = 1,331", "= 10%"]);
+    for (const [m, n, r] of ANNUAL_PAIRS) {
+      expect((1 + r / 100) ** n).toBeCloseTo(m, 9);
+      expect(cagrExact(m, n)).toBe(r);
+      expect((m - 1) * 100 / n).toBeGreaterThan(r); // dividir el total por los años siempre se pasa
+    }
+    const rand = rng(9);
+    let seen = 0;
+    for (let i = 0; i < 400; i++) {
+      const p = cagr(rand);
+      if (!ANNUAL_MULTS.includes(p.a)) continue;
+      seen++;
+      expect(p.display?.ask).toBe("¿Cuánto al año?");
+    }
+    expect(seen).toBeGreaterThan(40);
   });
 });
 

@@ -103,8 +103,36 @@ export function cagrSteps(m: number, n: number): string[] {
 
 const CAGR_LEAD = ["Ventas de la empresa", "Clientes de una app", "Precio de las casas", "Tu sueldo", "Utilidad de un banco", "Patrimonio de un fondo"];
 
-/** hard = false: ×2 (72) · hard = true: ×1,5 (42), ×3 (114) o ×4 (144). Margen medio punto. */
+/**
+ * Rentabilidad anualizada (3b·4): de un retorno total en 2 o 3 años al % anual, con los cuadrados y cubos que ya sabes.
+ * 44% en 2 años no es 22% al año: 1,2 × 1,2 = 1,44, o sea 20%.
+ */
+export const ANNUAL_PAIRS: [number, number, number][] = [
+  [1.21, 2, 10], [1.44, 2, 20], [1.69, 2, 30], [1.96, 2, 40], [2.25, 2, 50],
+  [1.331, 3, 10], [1.728, 3, 20], [2.197, 3, 30],
+];
+export const ANNUAL_MULTS = ANNUAL_PAIRS.map(([m]) => m);
+
+/** +44% en 2 años → +44% → ×1,44 · 1,2 × 1,2 = 1,44 · = 20% */
+export function annualizedSteps(m: number, n: number, r: number): string[] {
+  const b = fmt(r2(1 + r / 100));
+  const total = fmt(r2((m - 1) * 1000) / 10);
+  return [`+${total}% → ×${fmt(m)}`, `${Array(n).fill(b).join(" × ")} = ${fmt(m)}`, `= ${fmt(r)}%`];
+}
+
+function anualizada(rand: () => number) {
+  const [m, n, r] = pick(rand, ANNUAL_PAIRS);
+  const total = fmt(r2((m - 1) * 1000) / 10);
+  return {
+    a: m, b: n, op: "→" as const, answer: cagrExact(m, n), steps: annualizedSteps(m, n, r), tol: TOL_CAGR, comma: true,
+    hint: [{ hl: `¿qué número${n === 3 ? " al cubo" : " al cuadrado"} da ${fmt(m)}?` }],
+    display: { parts: [`+${total}%`, { w: "en" }, String(n), { w: "años" }], ask: "¿Cuánto al año?", unit: "%", lead: pick(rand, CAGR_LEAD) },
+  };
+}
+
+/** hard = false: ×2 (72) · hard = true: ×1,5 (42), ×3 (114) o ×4 (144). Margen medio punto. Sin `hard`, 1 de cada 5 es anualizar. */
 export const cagr: Generator = (rand, opts = {}) => {
+  if (opts.hard === undefined && rand() < 0.2) return anualizada(rand);
   const hard = opts.hard ?? rand() < 0.5;
   const m = hard ? pick(rand, [1.5, 3, 4]) : 2;
   const n = pick(rand, CAGR_YEARS[m]);

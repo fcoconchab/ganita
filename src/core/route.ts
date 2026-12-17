@@ -3,6 +3,7 @@
 // Lógica pura: los árboles, la operación de cada lección y los generadores llegan como parámetros (desde src/content).
 // Todo se prueba en tests/ruta.test.ts.
 import { FACTOR_DIVISORS, roundOf, type Problem } from "./generators";
+import { ANNUAL_MULTS } from "./finanzas";
 import type { LogEntry } from "./storage";
 
 /** Una fila del árbol: la pregunta, la lección que responde (null = todavía no existe) y su nombre corto. */
@@ -17,7 +18,7 @@ export const ROUTE_OPS = ["mult", "suma", "div", "pct", "fin", "dec"] as const;
 export type RouteOp = (typeof ROUTE_OPS)[number];
 
 /** Lecciones que entran a Elige la ruta: las de los árboles de ROUTE_OPS (lo comprueba un test). */
-export const ROUTED = ["x5", "x9", "x11", "sq5", "nik", "dsq", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve"];
+export const ROUTED = ["x5", "x9", "x11", "sq5", "nik", "dsq", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat"];
 
 const has = (p: Problem, ...xs: number[]) => xs.includes(p.a) || xs.includes(p.b);
 const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
@@ -50,10 +51,11 @@ export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
     case "div":
       if (p.op !== "÷") return false;
       return row.name === "Por factores" ? p.b in FACTOR_DIVISORS : p.b >= 2 && p.b <= 9;
-    case "cagr": return (from === "cagr" || from === "moic") && [1.5, 2, 3, 4].includes(p.a) && (p.a ** (1 / p.b) - 1) * 100 <= 15;
+    case "cagr": return (from === "cagr" || from === "moic") && (ANNUAL_MULTS.includes(p.a) || ([1.5, 2, 3, 4].includes(p.a) && (p.a ** (1 / p.b) - 1) * 100 <= 15));
     case "moic": return (from === "cagr" || from === "moic") && p.b >= 3 && p.b <= 5 && p.a >= 1.5 && p.a <= 3;
     case "frac": case "pct": case "var": case "r72": case "be":
     case "tot": case "meta": case "mezcla": case "elast": case "ve":
+    case "payback": case "presente": case "evpat":
       return from === l;
     default: return false;
   }

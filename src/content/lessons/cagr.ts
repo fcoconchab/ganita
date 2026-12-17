@@ -25,7 +25,7 @@ export const cagrLesson: Lesson = {
     {
       type: "rule",
       title: "Funciona hasta 15% al año",
-      body: "×3 en 10 años: 114 ÷ 10 = 11,4, o sea 11,4% al año (exacto 11,61). ×1,5 en 5 años: 42 ÷ 5 = 8,4 (exacto 8,45). Si el resultado pasa de 15%, la regla se queda corta: ×3 en 3 años da 38 y el exacto es 44,2. Ahí se usa la grilla de MOIC a TIR.",
+      body: "×3 en 10 años: 114 ÷ 10 = 11,4, o sea 11,4% al año (exacto 11,61). ×1,5 en 5 años: 42 ÷ 5 = 8,4 (exacto 8,45). Si el resultado pasa de 15%, la regla se queda corta: ×3 en 3 años da 38 y el exacto es 44,2. Ahí se usa la grilla de MOIC a TIR. Y si te dan el total: ganar 44% en 2 años no es 22% al año. Busca qué número al cuadrado da 1,44: 1,2 × 1,2 = 1,44, o sea 20%.",
       visual: "cagr-rule",
     },
     {
