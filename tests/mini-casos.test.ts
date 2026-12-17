@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CASES, CASE_BY_ID, bestCaseMs, caseKey, caseOfDay, caseOkFor, casePassed, casesUsing, clock, compra, cafe, gradeCase, lanzamiento,
+  CASES, CASE_BY_ID, bestCaseMs, caseKey, caseOfDay, caseOkFor, casePassed, casesUsing, clock, compra, cafe, gimnasio, gradeCase, lanzamiento, latte, licitacion, tienda,
   ruleTir, twoSig, type CaseRun,
 } from "../src/core/casos";
 import { fmt } from "../src/core/facts";
@@ -106,6 +106,64 @@ describe("mini casos: números", () => {
     expect(twoSig(10950)).toBe(11000);
     expect(twoSig(7300)).toBe(7300);
     expect(twoSig(1825)).toBe(1800);
+  });
+});
+
+describe("mini casos del 3b·3: números", () => {
+  const good = (run: CaseRun) => run.conclusion.options[run.conclusion.correct];
+  const num = (v: string) => Number(v.replace(/[^\d,]/g, "").replace(",", "."));
+
+  it("café más barato: margen, margen con descuento, volumen para empatar y utilidad; conviene si el piloto alcanza", () => {
+    for (const run of runs(latte.make)) {
+      const [m1, m2, need, profit2] = run.steps.map((s) => s.problem.answer);
+      const N = num(run.facts[0].value), P = num(run.facts[1].value), C = num(run.facts[2].value), d = num(run.facts[3].value), v = num(run.facts[4].value);
+      expect(m1).toBe(P - C);
+      expect(m2).toBeCloseTo(P * (1 - d / 100) - C, 6);
+      // d ÷ (m − d) en pesos: lo que se pierde por café ÷ lo que queda, igual que en %
+      expect(need).toBeCloseTo(((m1 - m2) / m2) * 100, 6);
+      expect(profit2).toBeCloseTo(N * (1 + v / 100) * m2, 6);
+      // con el piloto gana más o igual justo cuando el volumen alcanza lo que hacía falta
+      expect(profit2 >= N * m1).toBe(v >= need);
+      expect(good(run).startsWith(v >= need ? "Conviene" : "No conviene")).toBe(true);
+    }
+  });
+
+  it("mezcla de una tienda: total desde el %, mezcla antes y después, y los puntos sobre las ventas", () => {
+    for (const run of runs(tienda.make)) {
+      const [V, m1, m2, extra] = run.steps.map((s) => s.problem.answer);
+      const A = num(run.facts[0].value), mA = num(run.facts[2].value), mR = num(run.facts[3].value);
+      const [s1, s2] = run.facts[1].value.split(" → ").map(num);
+      expect(V).toBeCloseTo((A * 100) / s1, 6);
+      expect(m1).toBeCloseTo((s1 * mA + (100 - s1) * mR) / 100, 6);
+      expect(m2).toBeCloseTo((s2 * mA + (100 - s2) * mR) / 100, 6);
+      expect(extra).toBeCloseTo(((m2 - m1) * V) / 100, 6);
+      expect(good(run)).toContain(`unos $${fmt(extra)} millones`);
+    }
+  });
+
+  it("gimnasios: demanda y oferta quedan a menos de 20% y el mercado anual sale de la demanda", () => {
+    for (const run of runs(gimnasio.make)) {
+      const [socios, oferta, month, year] = run.steps.map((s) => s.problem.answer);
+      const Pm = num(run.facts[0].value), pen = num(run.facts[1].value), G = num(run.facts[2].value), S = num(run.facts[3].value), cuota = num(run.facts[4].value);
+      expect(socios * 1000).toBeCloseTo(Pm * 1e6 * (pen / 100), 3);
+      expect(oferta * 1000).toBe(G * S);
+      expect(Math.abs(oferta - socios) / socios).toBeLessThanOrEqual(0.2);
+      expect(month * 1e6).toBeCloseTo(socios * 1000 * cuota * 1000, 0);
+      expect(year).toBe(month * 12);
+      expect(good(run)).toMatch(/^Cuadran \(/);
+    }
+  });
+
+  it("licitación: EBITDA por cascada, \"y\" multiplica, valor esperado y veces que cubre el costo", () => {
+    for (const run of runs(licitacion.make)) {
+      const [E, q, VE, ratio] = run.steps.map((s) => s.problem.answer);
+      const [M, dir, gas, p1, p2, c] = run.facts.map((f) => num(f.value));
+      expect(E).toBe(M - dir - gas);
+      expect(q).toBeCloseTo((p1 * p2) / 100, 6);
+      expect(VE).toBeCloseTo((q * E) / 100, 6);
+      expect(ratio).toBeCloseTo(VE / c, 6);
+      expect(good(run).startsWith(VE >= c ? "Postula" : "No postules")).toBe(true);
+    }
   });
 });
 

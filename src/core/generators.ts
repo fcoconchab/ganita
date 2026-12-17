@@ -2,6 +2,7 @@
 // con su respuesta, usando un generador aleatorio inyectable (para tests).
 import { CHILE_GENERATORS } from "./chile";
 import { FINANZAS_GENERATORS } from "./finanzas";
+import { DECIDIR_GENERATORS } from "./decidir";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -548,8 +549,26 @@ export function varOneSteps(from: number, to: number): string[] {
 export const VAR_ROUND_BASES = [200, 300, 400, 600, 700, 800];
 export const VAR_ROUND_PCTS = [3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 18];
 
+/** Puntos vs % (3b·3): margen de 20% a 25% → 25 − 20 = 5 puntos · 5 ÷ 20 = 0,25 · = 25% */
+export function ppSteps(from: number, to: number): string[] {
+  const d = to - from, ratio = Math.round((d / from) * 10000) / 10000;
+  return [`${fmt(to)} − ${fmt(from)} = ${fmt(d)} puntos`, `${fmt(d)} ÷ ${fmt(from)} = ${fmt(ratio)}`, `= ${fmt(Math.round(ratio * 1000) / 10)}%`];
+}
+
+/** Pares de % (desde, hasta) en que el cambio relativo queda con a lo más un decimal. */
+export const PP_PAIRS: [number, number][] = [[20, 25], [10, 12], [40, 50], [25, 30], [15, 18], [30, 33], [50, 60], [8, 10], [12, 15], [20, 22], [40, 42], [5, 6], [16, 20], [60, 75]];
+
 export const variation: Generator = (rand, opts = {}) => {
   const up = !(opts.hard ?? rand() < 0.5);
+  if (up && rand() < 0.2) {
+    const [from, to] = pick(rand, PP_PAIRS);
+    const lead = pick(rand, ["Margen", "Tasa de interés", "Participación de mercado", "Tasa de desempleo", "Clientes que se van"]);
+    return {
+      a: from, b: to, op: "→", answer: Math.round(((to - from) / from) * 1000) / 10, comma: true, steps: ppSteps(from, to),
+      hint: [{ hl: `${to - from} puntos` }, "·", `÷ ${from}`],
+      display: { parts: [`${from}%`, { op: "→" }, `${to}%`], ask: "¿Cuánto sube, en % (no en puntos)?", unit: "%", lead: `${lead}: puntos o %` },
+    };
+  }
   if (up && rand() < 0.3) {
     const from = pick(rand, VAR_ROUND_BASES), p = pick(rand, VAR_ROUND_PCTS), to = from + (from * p) / 100;
     return {
@@ -602,8 +621,25 @@ export function decimalSteps(a: number, b: number): string[] {
   return [`${A} × ${B} = ${fmt(A * B)}`, "2 decimales: corre la coma 2 lugares", `= ${fmt(r2(a * b))}`];
 }
 
+/** Anualizar (3b·3): ×52 = ×50 + ×2 y ×365 = ×400 − ×35. */
+export function annualSteps(x: number, per: 52 | 365): string[] {
+  if (per === 52) return ["×52 = ×50 + ×2", `${fmt(x)} × 50 = ${fmt(x * 50)}`, `${fmt(x)} × 2 = ${fmt(x * 2)}`, `${fmt(x * 50)} + ${fmt(x * 2)} = ${fmt(x * 52)}`, `= ${fmt(x * 52)}`];
+  return ["×365 = ×400 − ×35", `${fmt(x)} × 400 = ${fmt(x * 400)}`, `${fmt(x)} × 35 = ${fmt(x * 35)}`, `${fmt(x * 400)} − ${fmt(x * 35)} = ${fmt(x * 365)}`, `= ${fmt(x * 365)}`];
+}
+export const ANNUAL_WEEK = [1500, 2000, 2500, 3000, 3500, 4000, 4500, 6000, 8000, 12000, 15000];
+export const ANNUAL_DAY = [4000, 6000, 8000, 12000, 15000, 20000, 25000];
+
 export const mag: Generator = (rand, opts = {}) => {
   const hard = opts.hard ?? rand() < 0.5;
+  if (!hard && rand() < 0.3) {
+    const per = rand() < 0.5 ? 52 : 365;
+    const x = pick(rand, per === 52 ? ANNUAL_WEEK : ANNUAL_DAY);
+    return {
+      a: x, b: per, op: "×", answer: x * per, steps: annualSteps(x, per),
+      hint: [{ hl: per === 52 ? "×50 + ×2" : "×400 − ×35" }],
+      display: { parts: [`$${fmt(x)}`, { w: per === 52 ? "a la semana" : "al día" }], ask: "¿Cuánto al año?", lead: per === 52 ? "Anualizar · 52 semanas" : "Anualizar · 365 días" },
+    };
+  }
   if (!hard) {
     const m = pick(rand, MAG_M), k = pick(rand, MAG_K);
     return {
@@ -915,5 +951,6 @@ export const GENERATORS: Record<string, Generator> = {
   "mem.decir-los-parciales-en-voz-alta": soltar,
   "mem.bloques-de-3-digitos": bloques,
   ...CHILE_GENERATORS,
+  ...DECIDIR_GENERATORS,
   ...FINANZAS_GENERATORS,
 };

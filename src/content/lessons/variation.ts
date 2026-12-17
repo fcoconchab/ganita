@@ -25,7 +25,7 @@ export const variationLesson: Lesson = {
     {
       type: "rule",
       title: "Bajadas y la trampa de la base",
-      body: "Para bajar es la misma cuenta: de 80 a 68 baja 12 ÷ 80 = 15%. Ojo con la base: de 92 a 80 también cambia 12, pero contra 92 es 12 ÷ 92, cerca de 13%. Subir 15% y después bajar 15% no te deja donde partiste. Con base redonda, primero cuánto vale 1%: de 300 a 336, 1% de 300 = 3 y 36 ÷ 3 = 12, o sea 12%.",
+      body: "Para bajar es la misma cuenta: de 80 a 68 baja 12 ÷ 80 = 15%. Ojo con la base: de 92 a 80 también cambia 12, pero contra 92 es 12 ÷ 92, cerca de 13%. Subir 15% y después bajar 15% no te deja donde partiste. Con base redonda, primero cuánto vale 1%: de 300 a 336, 1% de 300 = 3 y 36 ÷ 3 = 12, o sea 12%. Entre dos %, la resta da puntos, no %: un margen de 20% a 25% sube 5 puntos, y en % sube 5 ÷ 20 = 25%.",
       visual: "var-rule",
     },
     {

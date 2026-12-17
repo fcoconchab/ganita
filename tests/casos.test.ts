@@ -226,6 +226,14 @@ describe("ceros y magnitudes", () => {
     for (let i = 0; i < 400; i++) {
       for (const p of [mag(r, { hard: false }), mag(r, { hard: true })]) {
         asks.add(p.display!.ask!);
+        if (p.display!.ask === "¿Cuánto al año?") {
+          // anualizar (3b·3): ×52 = ×50 + ×2 y ×365 = ×400 − ×35, exacto en pesos
+          expect([52, 365]).toContain(p.b);
+          expect(p.answer).toBe(p.a * p.b);
+          expect(p.b === 52 ? p.a * 50 + p.a * 2 : p.a * 400 - p.a * 35).toBe(p.answer);
+          checkSteps(p, "");
+          continue;
+        }
         // decimales como enteros: hasta 2 decimales (21,28); el resto, a lo más 1
         const dec = p.op === "×" && !p.display!.unit;
         expect(dec ? /^\d{1,3}(,\d{1,2})?$/.test(answerText(p.answer)) : typeable(p.answer), answerText(p.answer)).toBe(true);
@@ -242,6 +250,6 @@ describe("ceros y magnitudes", () => {
         checkSteps(p, p.display!.unit ? ` ${p.display!.unit}` : "");
       }
     }
-    expect(asks).toEqual(new Set(["¿Cuántos millones?", "¿Cuánto da?", "¿Cuántos millones de dólares?"]));
+    expect(asks).toEqual(new Set(["¿Cuántos millones?", "¿Cuánto da?", "¿Cuántos millones de dólares?", "¿Cuánto al año?"]));
   });
 });
