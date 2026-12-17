@@ -7,7 +7,7 @@ import { CHAIN, chainValues, evalExpr } from "./expr";
 const IDS = LESSONS.map((l) => l.id);
 
 /** Valor del lado derecho de "… = 37,5%", "= 14.400 millones", "= 67". */
-const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!.replace(/ (años|unidades)$/, ""));
+const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!.replace(/ (años|unidades|más volumen)$/, ""));
 
 /** "12 millones 40 mil 5" → 12.040.005 */
 function blocksOf(t: string) {
@@ -33,6 +33,11 @@ function checkExample(ex: string) {
   else if ((m = l.match(/^(\S+)% para duplicar$/))) left = Math.round((Math.log(2) / Math.log(1 + evalExpr(m[1]) / 100)) * 100) / 100;
   else if ((m = l.match(/^×(\S+) en (\S+) años$/))) left = Math.round((evalExpr(m[1]) ** (1 / evalExpr(m[2])) - 1) * 10000) / 10000;
   else if ((m = l.match(/^(\S+)x en (\S+) años$/))) left = Math.round((evalExpr(m[1]) ** (1 / evalExpr(m[2])) - 1) * 1000) / 1000;
+  // Márgenes y decisiones (3b·3): total desde un %, meta en pesos, mezcla y volumen para empatar un descuento
+  else if ((m = l.match(/^(\S+)% son (\S+)$/))) left = (evalExpr(m[2]) * 100) / evalExpr(m[1]);
+  else if ((m = l.match(/^(\S+) con meta (\S+)%$/))) left = evalExpr(m[1]) * (1 + evalExpr(m[2]) / 100);
+  else if ((m = l.match(/^(\S+)% al (\S+)% y (\S+)% al (\S+)%$/))) left = (evalExpr(m[1]) * evalExpr(m[2]) + evalExpr(m[3]) * evalExpr(m[4])) / 1e4;
+  else if ((m = l.match(/^margen (\S+)% y descuento (\S+)%$/))) left = evalExpr(m[2]) / (evalExpr(m[1]) - evalExpr(m[2]));
   else left = evalExpr(l);
   const right = evalExpr(r.replace(/ (años|unidades)$/, ""));
   if (l.startsWith("∛")) expect(left ** 3).toBe(evalExpr(l.slice(1)));

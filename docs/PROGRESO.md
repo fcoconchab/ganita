@@ -16,7 +16,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | D · Aprender y dominio | Publicado (PR 8); Francisco lo usó el 16-12 sin molestias; faltan 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
-| 3b · Casos y matemática financiera | Partido en 3 entregas. 3b·1 publicado (PR 14). 3b·2 construido (Elige la ruta, Papel rápido, 4 reglas; PR abierto). 3b·3 pendiente | Thread "Construir hito 3b Casos" |
+| 3b · Casos y matemática financiera | Partido en 4 entregas. 3b·1 publicado (PR 14). 3b·2 publicado (PR 15). 3b·3 construido (márgenes y decisiones: 5 lecciones, 4 mini casos; PR abierto). 3b·4 Valorar pendiente | Thread "Construir hito 3b Casos" |
 
 ## Pendientes abiertos
 
@@ -78,6 +78,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: elegir la ruta bajo 4 s; papel 40 s (4 × 2 cifras), 30 s (columna de 5) y 35 s (división de 5 cifras).
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 3b·3 (Francisco, en el iPhone real)**
+- [x] Partir lo que quedaba del 3b en dos (3b·3 y 3b·4): elegido el 17-12.
+- [ ] Hacer las 5 lecciones (Total desde un %, ¿Cumple la meta?, Margen de una mezcla, Elasticidad y descuentos, Valor esperado) y pasar correcciones con capturas; revisar que los visuales de áreas y la grilla de 100 se lean bien.
+- [ ] Resolver los 4 mini casos nuevos (café más barato, mezcla de una tienda, mercado de gimnasios, licitación).
+- [ ] Calibrar metas: total 7 s, meta 9 s, mezcla 8 s, elasticidad 9 s, valor esperado 8 s en el repaso (2 s más en el jefe); casos 1:30 (café y licitación) y 1:40 (tienda y gimnasios).
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -96,6 +103,29 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+
+### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·3
+
+**Hecho**
+- Francisco eligió partir lo que quedaba del 3b en dos: 3b·3 "Márgenes y decisiones" (este) y 3b·4 "Valorar".
+- **5 lecciones de 6 pasos** en el tramo 6, con visuales propios: Total desde un % (primero el 1%, con 10/20/25/40/50% multiplica), ¿Cumple la meta? (armar la meta en pesos y comparar, sin dividir), Margen de una mezcla (áreas: parte del menor y suma el peso por la diferencia; con 3 líneas, peso × margen), Elasticidad y descuentos (volumen para empatar = descuento ÷ lo que queda de margen; ingreso = precio × volumen) y Valor esperado ("y" multiplica, "o" suma, grilla de 100 intentos). Generadores en `src/core/decidir.ts`.
+- **Árbol nuevo** "Márgenes y decisiones" en Herramientas, que también usa Elige la ruta; pares confundibles (% ↔ total desde %, variación ↔ meta, equilibrio ↔ elasticidad, mezcla ↔ valor esperado).
+- **Reglas nuevas:** puntos vs % en Variación (de 20% a 25% sube 5 puntos, en % sube 25%) y anualizar en Magnitudes (×52 = ×50 + ×2; ×365 = ×400 − ×35), con su paso a paso y problemas.
+- **4 mini casos:** café más barato (margen, descuento y volumen del piloto), mezcla de una tienda (total desde %, margen de mezcla, utilidad extra), mercado de gimnasios (demanda y revisión por oferta: el Fermi por oferta; cifras de ejemplo) y licitación (cascada a EBITDA, probabilidad, valor esperado y veces que cubre el costo). Total: 7 casos.
+- Catálogo 137: `fin.total-desde-porcentaje`, `fin.umbral-sin-dividir`, `fin.elasticidad` y `pru.valor-esperado`.
+
+**Verificado**
+- 271 tests (nuevo `tests/decidir.test.ts`; casos nuevos en `tests/mini-casos.test.ts`): pasos que cuadran con la respuesta, textos de las lecciones con sus igualdades verificadas, ejemplos de los árboles, rutas y números de los 4 casos sin decimales sueltos. `npm run build` sin errores.
+- Jugado en 393 × 852 en oscuro y claro: Aprender con el tramo 6, lista de casos, truco, porqué y regla de las 5 lecciones, enunciado y primer paso de los 4 casos. Corregidos en pantalla: etiquetas encimadas en el gráfico de mezcla (pasaron a leyenda), áreas de la elasticidad que no eran proporcionales, la cadena de la licitación y una nota que se salía. Capturas en `/mnt/project-files/hito-3b-3/`.
+
+**Decisiones**
+- Las 5 lecciones van en el tramo 6 "Finanzas y casos" y no en un tramo 7 nuevo como decía la ficha: el tramo 7 ya es "Grandes ligas" y estas usan las mismas bases que el 6.
+- Temas de los casos tomados de CaseCoach (promociones, mezcla, market sizing, licitación), con números propios; ningún texto copiado.
+- Fermi por oferta vive en el caso de gimnasios (paso 2) y no como lección aparte.
+- Sin cambio de formato del progreso.
+
+**Pendiente**
+- 3b·4 Valorar: Payback (con LTV/CAC), Traer al presente (1,1⁵ ≈ 1,61), De EV a patrimonio, regla de rentabilidad anualizada en CAGR y 3 mini casos (mover la fábrica, retener clientes, oferta por acción).
 
 ### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·2
 

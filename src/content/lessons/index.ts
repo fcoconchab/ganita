@@ -29,6 +29,11 @@ import { r72Lesson } from "./r72";
 import { cagrLesson } from "./cagr";
 import { moicLesson } from "./moic";
 import { beLesson } from "./be";
+import { totLesson } from "./tot";
+import { metaLesson } from "./meta";
+import { mezclaLesson } from "./mezcla";
+import { elastLesson } from "./elast";
+import { veLesson } from "./ve";
 
 export const LESSONS: Lesson[] = [
   x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
@@ -37,6 +42,7 @@ export const LESSONS: Lesson[] = [
   cubicaLesson, quintaLesson,
   nikLesson, dsqLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
+  totLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
   ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, tasaLesson, realLesson,
 ];
 
@@ -45,3 +51,6 @@ export const CHILE_LESSON_IDS = ["iva", "siniva", "propina", "uf", "dolar", "tas
 
 /** Lecciones de Finanzas y casos (hito 3b·1), tramo 6 de la ruta. */
 export const FINANZAS_LESSON_IDS = ["r72", "cagr", "moic", "be"];
+
+/** Lecciones de Márgenes y decisiones (hito 3b·3), también en el tramo 6. */
+export const DECIDIR_LESSON_IDS = ["tot", "meta", "mezcla", "elast", "ve"];

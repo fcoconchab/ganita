@@ -177,6 +177,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Elige la ruta (hito 3b·2):** tarjeta en Hoy (aparece con 4 o más técnicas aprendidas que tienen ruta), 10 problemas, nunca 2 seguidos de la misma lección. Cada problema sale del generador de una lección aprendida; antes del teclado aparecen 3 chips con técnicas. La correcta es la primera fila del árbol (`TREES` de `src/content/learn.ts`) que calza con el problema y cuya lección está aprendida; los distractores son otras filas aprendidas del mismo árbol que no calzan y, si faltan, sus pares confundibles. Lógica en `src/core/route.ts` (predicados por fila, probados contra todos los generadores). La elección se guarda en el registro (modo `ruta`, clave `r:<lección>`); la cuenta que sigue es práctica (clave `l:<lección>:<id>`, no mueve repasos). Máquina pide las últimas 3 elecciones de la técnica bien.
 
+**Márgenes y decisiones (hito 3b·3):** 5 lecciones del tramo 6 con generadores en `src/core/decidir.ts` (que no importa `generators.ts`, para no crear un ciclo; `generators.ts` los suma a `GENERATORS`) y visuales en `src/content/lessons/visualsDecidir.tsx`. Operación nueva `dec` en `src/content/learn.ts` (árbol "Márgenes y decisiones") y en `src/core/route.ts`. Los mini casos pasan a 7. Las reglas de puntos vs % y anualizar son ramas de los generadores de variación y magnitudes.
+
 **Papel rápido (hito 3b·2):** dos usos. (1) Interruptor "Con papel" en el enunciado de cada mini caso: mismo caso, récord aparte (claves `cp:<caso>` y `cp:<caso>:<paso>`); no cuenta para Máquina. (2) Práctica de 8 cuentas largas desde Aprender (tramo 6): 4 cifras × 2 cifras, columna de 5 números y división de 5 cifras, con metas de 40, 30 y 35 s (`src/core/papel.ts`, modo `papel`, clave `p:<tipo>`). Pantalla `src/screens/PaperIntro.tsx` con el protocolo de 5 pasos y enlace a `public/hoja.html`, la hoja de dos columnas para imprimir. El service worker solo trata como app las rutas que terminan en `/` o `index.html`, para que la hoja no reemplace la página guardada.
 
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
@@ -232,6 +234,7 @@ ganita/
 │   │   ├── chile.ts          generadores de Mundo real (IVA, propina, UF, dólar, tasas)
 │   │   ├── indicadores.ts    UF y dólar del día: leer, guardar, anclas y estado
 │   │   ├── finanzas.ts       generadores de regla del 72, CAGR, MOIC a TIR y punto de equilibrio
+│   │   ├── decidir.ts        generadores de márgenes y decisiones: total desde %, meta, mezcla, elasticidad, valor esperado
 │   │   ├── casos.ts          mini casos: generadores, calificación, caso del día
 │   │   ├── route.ts          Elige la ruta: qué técnica corresponde a cada problema
 │   │   ├── papel.ts          Papel rápido: cuentas largas, metas y protocolo

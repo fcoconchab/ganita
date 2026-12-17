@@ -11,6 +11,7 @@ import type { LogEntry } from "./storage";
 const int = (rand: () => number, lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
 const pick = <T,>(rand: () => number, xs: readonly T[]) => xs[Math.floor(rand() * xs.length)];
 const r1 = (x: number) => Math.round(x * 10) / 10;
+const r2 = (x: number) => Math.round(x * 100) / 100;
 
 export interface CaseStep {
   /** qué se calcula: "Ventas al día" */
@@ -257,8 +258,279 @@ export const compra: CaseDef = {
   },
 };
 
+// ---------------------------------------------------------------- 3b·3: café más barato (elasticidad)
+
+/** Pares (margen %, descuento %) del café: el volumen para empatar, d ÷ (m − d), sale exacto. */
+export const LATTE_PAIRS: [number, number][] = [[50, 10], [30, 10], [60, 20], [40, 20], [60, 10], [35, 10], [70, 20]];
+
+export const latte: CaseDef = {
+  id: "latte", title: "Café más barato", icon: "−%", subtitle: "Margen, descuento y volumen para empatar", uses: ["elast", "pct"], after: "elast",
+  goalMs: 90_000, stepCount: 4,
+  make(rand) {
+    let N = 0, P = 0, m = 0, d = 0, C = 0, P2 = 0, need = 0, v = 0, N2 = 0;
+    for (;;) {
+      N = pick(rand, [200, 300, 400, 500, 600]);
+      P = pick(rand, [2000, 2500, 3000, 3500, 4000]);
+      [m, d] = pick(rand, LATTE_PAIRS);
+      C = (P * (100 - m)) / 100;
+      P2 = (P * (100 - d)) / 100;
+      need = r2((d / (m - d)) * 100);
+      const vs = [10, 15, 20, 30, 40, 50, 60].filter((x) => Math.abs(x - need) >= 5);
+      v = pick(rand, vs);
+      N2 = (N * (100 + v)) / 100;
+      if (C % 50 === 0 && P2 % 50 === 0 && Number.isInteger(N2)) break;
+    }
+    const m1 = P - C, m2 = P2 - C;
+    const profit = N * m1, profit2 = N2 * m2;
+    const ok = v >= need;
+    const steps: CaseStep[] = [
+      {
+        title: "Margen por café hoy", formula: "precio − costo por café",
+        problem: problem(m1, [`$${fmt(P)}`, { op: "−" }, `$${fmt(C)}`], "¿Cuánto deja cada café?", [`${fmt(P)} − ${fmt(C)}`, `= ${fmt(m1)}`], { lead: "Paso 1 · Margen hoy" }),
+      },
+      {
+        title: "Margen con descuento", formula: `precio con ${d}% menos − costo`,
+        problem: problem(m2, [`${100 - d}%`, { w: "de" }, `$${fmt(P)}`, { op: "−" }, `$${fmt(C)}`], "¿Cuánto deja ahora?",
+          [`${100 - d}% de ${fmt(P)} = ${fmt(P2)}`, `${fmt(P2)} − ${fmt(C)}`, `= ${fmt(m2)}`], { lead: "Paso 2 · Margen con descuento" }),
+      },
+      {
+        title: "Volumen para empatar", formula: "lo que se pierde por café ÷ lo que queda",
+        problem: problem(need, [fmt(m1 - m2), { op: "÷" }, fmt(m2)], "¿Cuánto más volumen para empatar?",
+          [`${fmt(m1 - m2)} ÷ ${fmt(m2)} = ${fmt(Math.round((need / 100) * 10000) / 10000)}`, `= ${fmt(need)}%`], { unit: "%", lead: "Paso 3 · Para empatar" }),
+      },
+      {
+        title: "Utilidad al día con el piloto", formula: `cafés × (100% + ${v}%) × margen nuevo`,
+        problem: problem(profit2, [fmt(N2), { op: "×" }, `$${fmt(m2)}`], "¿Utilidad al día?",
+          [`${fmt(N)} × ${fmt(1 + v / 100)} = ${fmt(N2)} cafés`, `${fmt(N2)} × ${fmt(m2)}`, `= ${fmt(profit2)}`], { lead: "Paso 4 · Con el piloto" }),
+      },
+    ];
+    return {
+      brief: `Una cafetería vende ${N} lattes al día a $${fmt(P)}; cada uno cuesta $${fmt(C)}. Quiere bajar el precio ${d}%, y en un piloto el volumen subió ${v}%. Hoy gana $${fmt(profit)} al día. ¿Conviene?`,
+      facts: [
+        { label: "Lattes al día", value: String(N) },
+        { label: "Precio", value: `$${fmt(P)}` },
+        { label: "Costo por café", value: `$${fmt(C)}` },
+        { label: "Descuento", value: `${d}%` },
+        { label: "Volumen en el piloto", value: `+${v}%` },
+        { label: "Utilidad hoy", value: `$${fmt(profit)} al día` },
+      ],
+      steps,
+      conclusion: shuffle(rand, [
+        ok ? `Conviene: hacía falta ${fmt(need)}% más de volumen y el piloto dio ${v}%` : `No conviene: hacía falta ${fmt(need)}% más de volumen y el piloto dio ${v}%`,
+        ok ? `No conviene: cada café deja $${fmt(m1 - m2)} menos` : `Conviene: el piloto vende ${v}% más cafés`,
+        ok ? `No conviene: hacía falta ${fmt(need * 10)}% más de volumen` : `Conviene: el precio baja solo ${d}%`,
+      ]),
+    };
+  },
+};
+
+// ---------------------------------------------------------------- 3b·3: mezcla de una tienda
+
+export const tienda: CaseDef = {
+  id: "tienda", title: "Mezcla de una tienda", icon: "Σ%", subtitle: "Total desde un %, mezcla y puntos", uses: ["tot", "mezcla", "var"], after: "mezcla",
+  goalMs: 100_000, stepCount: 4,
+  make(rand) {
+    let V = 0, s = 0, mA = 0, mR = 0, A = 0, m1 = 0, m2 = 0, extra = 0;
+    const s2Of = (x: number) => x + 10;
+    for (;;) {
+      V = pick(rand, [80, 120, 140, 160, 200, 240, 300, 400]);
+      s = pick(rand, [20, 25, 30, 40]);
+      mA = pick(rand, [40, 45, 50, 60]);
+      mR = pick(rand, [15, 20, 25, 30]);
+      A = (V * s) / 100;
+      const g = mA - mR;
+      m1 = r2(mR + (s * g) / 100);
+      m2 = r2(mR + (s2Of(s) * g) / 100);
+      extra = r2(((m2 - m1) * V) / 100);
+      if (Number.isInteger(A) && decimals1(m1) && decimals1(m2) && decimals1(extra) && g >= 15) break;
+    }
+    const s2 = s2Of(s), pp = Math.round((m2 - m1) * 10) / 10;
+    const steps: CaseStep[] = [
+      {
+        title: "Ventas totales", formula: "ventas de accesorios ÷ su %",
+        problem: problem(V, [`${s}%`, { w: "son" }, `$${fmt(A)}`, { w: "millones" }], "¿Ventas totales?",
+          totSteps(s, A), { unit: "millones", lead: "Paso 1 · Total desde un %" }),
+      },
+      {
+        title: "Margen total hoy", formula: "margen de ropa + peso de accesorios × la diferencia",
+        problem: problem(m1, [`${s}%`, { w: "al" }, `${mA}%`, { br: true }, `${100 - s}%`, { w: "al" }, `${mR}%`], "¿Margen total?",
+          mixLine(s, mA, mR), { unit: "%", lead: "Paso 2 · Mezcla hoy" }),
+      },
+      {
+        title: "Margen con el plan", formula: `lo mismo, con accesorios en ${s2}%`,
+        problem: problem(m2, [`${s2}%`, { w: "al" }, `${mA}%`, { br: true }, `${100 - s2}%`, { w: "al" }, `${mR}%`], "¿Margen total?",
+          mixLine(s2, mA, mR), { unit: "%", lead: "Paso 3 · Mezcla con el plan" }),
+      },
+      {
+        title: "Utilidad extra al año", formula: "puntos de margen × ventas",
+        problem: problem(extra, [`${fmt(pp)}`, { w: "puntos de" }, `$${fmt(V)}`, { w: "millones" }], "¿Utilidad extra?",
+          [`${fmt(m2)} − ${fmt(m1)} = ${fmt(pp)} puntos`, `${fmt(pp)}% de ${fmt(V)} = ${fmt(extra)}`, `= ${fmt(extra)} millones`], { unit: "millones", lead: "Paso 4 · Lo que se gana" }),
+      },
+    ];
+    const rel = r1(((m2 - m1) / m1) * 100);
+    return {
+      brief: `Una tienda vende ropa y accesorios. Los accesorios venden $${fmt(A)} millones al año, ${s}% del total, con margen de ${mA}%; la ropa deja ${mR}%. El plan sube los accesorios a ${s2}% de las ventas, con las mismas ventas totales. ¿Cuánto gana?`,
+      facts: [
+        { label: "Accesorios", value: `$${fmt(A)} millones` },
+        { label: "Peso de accesorios", value: `${s}% → ${s2}%` },
+        { label: "Margen accesorios", value: `${mA}%` },
+        { label: "Margen ropa", value: `${mR}%` },
+      ],
+      steps,
+      conclusion: shuffle(rand, [
+        `El margen sube ${fmt(pp)} puntos (${fmt(rel)}% más): unos $${fmt(extra)} millones al año`,
+        `El margen sube ${fmt(rel)} puntos: unos $${fmt(r1((rel * V) / 100))} millones al año`,
+        `El margen queda en ${fmt((mA + mR) / 2)}%, el promedio de ${mA}% y ${mR}%`,
+      ]),
+    };
+  },
+};
+
+// ---------------------------------------------------------------- 3b·3: mercado de gimnasios (Fermi por demanda y por oferta)
+
+export const gimnasio: CaseDef = {
+  id: "gym", title: "Mercado de gimnasios", icon: "≈", subtitle: "Por demanda y por oferta, y que cuadren", uses: ["mag", "pct"], after: "mag",
+  goalMs: 100_000, stepCount: 4,
+  make(rand) {
+    let Pm = 0, pen = 0, socios = 0, G = 0, S = 0, oferta = 0;
+    for (;;) {
+      Pm = pick(rand, [2, 4, 5, 6, 8]);
+      pen = pick(rand, [5, 6, 8, 10, 12]);
+      socios = Pm * pen * 10; // miles: 6 millones × 8% = 480 mil
+      G = pick(rand, [100, 150, 200, 250, 300, 400, 500, 600]);
+      S = pick(rand, [800, 1000, 1200, 1500, 2000]);
+      oferta = (G * S) / 1000;
+      const gap = Math.abs(oferta - socios) / socios;
+      if (gap <= 0.2 && Number.isInteger(oferta)) break;
+    }
+    const cuota = pick(rand, [20, 25, 30, 35, 40]); // miles de pesos al mes
+    const month = socios * cuota; // millones de pesos al mes
+    const year = month * 12;
+    const yearMM = year / 1000; // miles de millones
+    const steps: CaseStep[] = [
+      {
+        title: "Socios, por demanda", formula: "personas × % que va a un gimnasio",
+        problem: problem(socios, [`${Pm}`, { w: "millones" }, { op: "×" }, `${pen}%`], "¿Cuántos socios?",
+          [`${pen}% de ${Pm} millones = ${fmt(r2((Pm * pen) / 100))} millones`, `= ${fmt(socios)} mil`], { unit: "mil", lead: "Paso 1 · Demanda" }),
+      },
+      {
+        title: "Socios, por oferta", formula: "gimnasios × socios por gimnasio",
+        problem: problem(oferta, [fmt(G), { op: "×" }, fmt(S)], "¿Cuántos socios?",
+          [`${fmt(G)} × ${fmt(S)} = ${fmt(G * S)}`, `= ${fmt(oferta)} mil`], { unit: "mil", lead: "Paso 2 · Oferta, para triangular" }),
+      },
+      {
+        title: "Mercado al mes", formula: "socios (demanda) × cuota mensual",
+        problem: problem(month, [`${fmt(socios)} mil`, { op: "×" }, `$${cuota} mil`], "¿Millones al mes?",
+          [`${fmt(socios)} × ${cuota} = ${fmt(month)}`, "mil × mil = millón", `= ${fmt(month)} millones`], { unit: "millones", lead: "Paso 3 · Al mes" }),
+      },
+      {
+        title: "Mercado al año", formula: "al mes × 12",
+        problem: problem(year, [`${fmt(month)} millones`, { op: "×" }, "12"], "¿Millones al año?",
+          [`${fmt(month)} × 10 = ${fmt(month * 10)}`, `${fmt(month)} × 2 = ${fmt(month * 2)}`, `= ${fmt(year)} millones`], { unit: "millones", lead: "Paso 4 · Al año" }),
+      },
+    ];
+    const mm = (x: number) => (x >= 10 ? fmt(Math.round(x)) : fmt(Math.round(x * 10) / 10));
+    return {
+      brief: `Un cliente quiere entrar al negocio de gimnasios en una ciudad de ${Pm} millones de personas (cifras de ejemplo). ¿De qué tamaño es el mercado? Estímalo por demanda y revísalo por oferta.`,
+      facts: [
+        { label: "Población", value: `${Pm} millones` },
+        { label: "Va a un gimnasio", value: `${pen}%` },
+        { label: "Gimnasios", value: fmt(G) },
+        { label: "Socios por gimnasio", value: fmt(S) },
+        { label: "Cuota mensual", value: `$${cuota} mil` },
+      ],
+      steps,
+      conclusion: shuffle(rand, [
+        `Cuadran (${fmt(socios)} mil contra ${fmt(oferta)} mil socios): unos $${mm(yearMM)} mil millones al año`,
+        `Cuadran: unos $${mm(r2(yearMM / 10))} mil millones al año`,
+        `No cuadran: oferta y demanda tendrían que dar el mismo número`,
+      ]),
+    };
+  },
+};
+
+// ---------------------------------------------------------------- 3b·3: licitación (valor esperado y EBITDA)
+
+export const licitacion: CaseDef = {
+  id: "licita", title: "Licitación", icon: "VE", subtitle: "EBITDA, probabilidad y valor esperado", uses: ["ve", "pct"], after: "ve",
+  goalMs: 90_000, stepCount: 4,
+  make(rand) {
+    let M = 0, e = 0, gx = 0, p1 = 0, p2 = 0, c = 0, E = 0, q = 0, VE = 0, ratio = 0;
+    for (;;) {
+      M = pick(rand, [400, 500, 600, 800, 1000, 1200]);
+      e = pick(rand, [10, 15, 20, 25, 30]);
+      gx = pick(rand, [5, 10, 15]);
+      p1 = pick(rand, [40, 50, 60, 75, 80]);
+      p2 = pick(rand, [20, 25, 40, 50, 60]);
+      c = pick(rand, [5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60]);
+      E = (M * e) / 100;
+      q = r2((p1 * p2) / 100);
+      VE = r2((q * E) / 100);
+      ratio = r2(VE / c);
+      if (Number.isInteger(E) && Number.isInteger((M * gx) / 100) && decimals1(q) && decimals1(VE) && Math.abs(ratio - 1) >= 0.2 && decimals2(VE / c)) break;
+    }
+    const gastos = (M * gx) / 100, directos = M - E - gastos;
+    const ok = ratio >= 1;
+    const steps: CaseStep[] = [
+      {
+        title: "EBITDA del contrato", formula: "ingresos − costos directos − gastos",
+        problem: problem(E, [fmt(M), { op: "−" }, fmt(directos), { op: "−" }, fmt(gastos)], "¿EBITDA?",
+          [`${fmt(M)} − ${fmt(directos)} = ${fmt(M - directos)}`, `${fmt(M - directos)} − ${fmt(gastos)}`, `= ${fmt(E)} millones`], { unit: "millones", lead: "Paso 1 · EBITDA" }),
+      },
+      {
+        title: "Probabilidad de ganar", formula: "pasar el filtro × ganar la final",
+        problem: problem(q, [`${p1}%`, { op: "×" }, `${p2}%`], "¿Probabilidad de ganar?", [`${p1}% × ${p2}%`, `= ${fmt(q)}%`], { unit: "%", lead: "Paso 2 · \"Y\" multiplica" }),
+      },
+      {
+        title: "Valor esperado", formula: "probabilidad × EBITDA",
+        problem: problem(VE, [`${fmt(q)}%`, { w: "de" }, fmt(E)], "¿Valor esperado?", [`${fmt(q)}% de ${fmt(E)} = ${fmt(VE)}`, `= ${fmt(VE)} millones`], { unit: "millones", lead: "Paso 3 · Valor esperado" }),
+      },
+      {
+        title: "Veces que cubre el costo", formula: "valor esperado ÷ costo de la propuesta",
+        problem: problem(ratio, [fmt(VE), { op: "÷" }, fmt(c)], "¿Cuántas veces?", [`${fmt(VE)} ÷ ${fmt(c)}`, `= ${fmt(ratio)}`], { unit: "veces", lead: "Paso 4 · Contra el costo" }),
+      },
+    ];
+    return {
+      brief: `Tu empresa puede postular a un contrato de $${fmt(M)} millones. Hay ${p1}% de pasar el filtro y, en la final, ${p2}% de ganar. Preparar la propuesta cuesta $${fmt(c)} millones. ¿Postulas?`,
+      facts: [
+        { label: "Ingresos del contrato", value: `$${fmt(M)} millones` },
+        { label: "Costos directos", value: `$${fmt(directos)} millones` },
+        { label: "Gastos", value: `$${fmt(gastos)} millones` },
+        { label: "Pasar el filtro", value: `${p1}%` },
+        { label: "Ganar la final", value: `${p2}%` },
+        { label: "Costo de postular", value: `$${fmt(c)} millones` },
+      ],
+      steps,
+      conclusion: shuffle(rand, [
+        ok ? `Postula: el valor esperado ($${fmt(VE)} millones) cubre ${fmt(ratio)} veces el costo` : `No postules: el valor esperado ($${fmt(VE)} millones) no cubre el costo de $${fmt(c)} millones`,
+        ok ? `No postules: solo hay ${fmt(q)}% de ganar` : `Postula: el contrato deja $${fmt(E)} millones y postular cuesta $${fmt(c)}`,
+        ok ? `Postula: el valor esperado es $${fmt(r2(VE * 10))} millones` : `No postules: hay ${100 - p1}% de quedar fuera en el filtro`,
+      ]),
+    };
+  },
+};
+
+/** ¿A lo más 1 o 2 decimales? */
+const decimals1 = (x: number) => Math.abs(Math.round(x * 10) - x * 10) < 1e-6;
+const decimals2 = (x: number) => Math.abs(Math.round(x * 100) - x * 100) < 1e-6;
+
+/** Total desde un %: con 10, 20, 25, 40 o 50% se multiplica; si no, por el 1%. */
+function totSteps(p: number, part: number): string[] {
+  const K: Record<number, number> = { 10: 10, 20: 5, 25: 4, 40: 2.5, 50: 2 };
+  const t = Math.round(((part * 100) / p) * 100) / 100;
+  if (K[p]) return [`÷ ${p}% = × ${fmt(K[p])}`, `${fmt(part)} × ${fmt(K[p])} = ${fmt(t)}`, `= ${fmt(t)} millones`];
+  const one = Math.round((part / p) * 10000) / 10000;
+  return [`${fmt(part)} ÷ ${p} = ${fmt(one)} → el 1%`, `${fmt(one)} × 100 = ${fmt(t)}`, `= ${fmt(t)} millones`];
+}
+
+/** Mezcla de dos líneas: parte del menor y suma el peso del mayor por la diferencia. */
+function mixLine(sHi: number, mHi: number, mLo: number): string[] {
+  const g = mHi - mLo, x = Math.round(sHi * g) / 100, ans = Math.round((mLo + x) * 100) / 100;
+  return [`parte del menor: ${mLo}%`, `${sHi}% de ${g} = ${fmt(x)}`, `${mLo} + ${fmt(x)} = ${fmt(ans)}`, `= ${fmt(ans)}%`];
+}
+
 /** Los mini casos, en el orden en que se sugieren. */
-export const CASES: CaseDef[] = [cafe, lanzamiento, compra];
+export const CASES: CaseDef[] = [cafe, lanzamiento, compra, latte, tienda, gimnasio, licitacion];
 export const CASE_BY_ID: Record<string, CaseDef> = Object.fromEntries(CASES.map((c) => [c.id, c]));
 
 // ---------------------------------------------------------------- calificación

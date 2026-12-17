@@ -25,7 +25,7 @@ export const magLesson: Lesson = {
     {
       type: "rule",
       title: "Dividir magnitudes",
-      body: "Divide los números y los nombres por separado: 18.000 millones ÷ 3,6 millones = 5.000, porque los millones se cancelan. Y US$ 2,5 billion son US$ 2.500 millones. Con decimales, multiplica como enteros y corre la coma: 5,6 × 3,8 = 21,28, porque 56 × 38 = 2.128 y hay 2 decimales.",
+      body: "Divide los números y los nombres por separado: 18.000 millones ÷ 3,6 millones = 5.000, porque los millones se cancelan. Y US$ 2,5 billion son US$ 2.500 millones. Con decimales, multiplica como enteros y corre la coma: 5,6 × 3,8 = 21,28, porque 56 × 38 = 2.128 y hay 2 decimales. Para anualizar: semanal ×52 = ×50 + ×2, diario ×365 = ×400 − ×35. $2.500 a la semana son 125.000 + 5.000 = 130.000 al año.",
       visual: "mag-rule",
     },
     {
