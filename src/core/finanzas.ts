@@ -53,6 +53,7 @@ const R72_LEAD = ["Depósito", "Fondo mutuo", "Ventas que crecen", "Deuda que no
  * hard = true: duplicar a tasas altas (17% a 32%), donde 72 ya no alcanza el margen y hay que subir la constante.
  */
 export const regla72: Generator = (rand, opts = {}) => {
+  if (opts.hard === undefined && rand() < 0.25) return tablaRxN(rand);
   const hard = opts.hard ?? rand() < 0.5;
   const r = pick(rand, hard ? R72_HARD : R72_EASY);
   const m = hard ? 2 : pick(rand, [2, 2, 3, 4]);
@@ -62,6 +63,29 @@ export const regla72: Generator = (rand, opts = {}) => {
     display: { parts: [`${r}%`, { w: "al año" }], ask: `¿Años para ${WHAT[m]}?`, unit: "años", lead: pick(rand, R72_LEAD) },
   };
 };
+
+/** Tabla tasa × años (3b·2): el producto dice el múltiplo, para tasas de 6% a 10%. */
+export const RXN: Record<number, number> = { 42: 1.5, 72: 2, 96: 2.5, 114: 3, 144: 4, 168: 5 };
+/** Pares (tasa, años) cuyo producto está en la tabla. */
+export const RXN_PAIRS: [number, number][] = [[6, 7], [6, 12], [6, 16], [6, 19], [6, 24], [6, 28], [7, 6], [7, 24], [8, 9], [8, 12], [8, 18], [8, 21], [9, 8], [9, 16]];
+
+/** Múltiplo exacto tras n años al r%, a 2 decimales. */
+export const multipleExact = (r: number, n: number) => r2((1 + r / 100) ** n);
+
+/** 8% por 12 años → 8 × 12 = 96 · 96 → ×2,5 · = 2,52x */
+export function rxnSteps(r: number, n: number): string[] {
+  const k = r * n;
+  return [`${r} × ${n} = ${k}`, `${k} → ×${fmt(RXN[k])}`, `= ${n2(multipleExact(r, n))}x`];
+}
+
+function tablaRxN(rand: () => number) {
+  const [r, n] = pick(rand, RXN_PAIRS);
+  return {
+    a: r, b: n, op: "→" as const, answer: multipleExact(r, n), steps: rxnSteps(r, n), tol: TOL_ANOS, comma: true,
+    hint: [{ hl: `${r} × ${n}` }, "·", "y la tabla"],
+    display: { parts: [`${r}%`, { w: "al año" }, { w: "por" }, String(n), { w: "años" }], ask: "¿Por cuánto se multiplica?", unit: "x", lead: pick(rand, R72_LEAD) },
+  };
+}
 
 // ---------------------------------------------------------------- CAGR por múltiplo
 

@@ -50,9 +50,12 @@ export interface CaseDef {
   make: (rand: () => number) => CaseRun;
 }
 
-/** Clave del caso en el registro: el intento entero ("c:cafe"); cada paso va como "c:cafe:1". */
-export const caseKey = (id: string) => `c:${id}`;
-export const caseStepKey = (id: string, k: number) => `c:${id}:${k + 1}`;
+/**
+ * Clave del caso en el registro: el intento entero ("c:cafe"); cada paso va como "c:cafe:1".
+ * Con papel (Papel rápido, 3b·2) va aparte: "cp:cafe". Esos no cuentan para Máquina, que mide lo mental.
+ */
+export const caseKey = (id: string, paper = false) => `${paper ? "cp" : "c"}:${id}`;
+export const caseStepKey = (id: string, k: number, paper = false) => `${caseKey(id, paper)}:${k + 1}`;
 
 /** Ordena las opciones con `rand` y dice dónde quedó la correcta (la primera de `opts`). */
 function shuffle(rand: () => number, opts: string[]) {
@@ -288,13 +291,13 @@ export function gradeCase(steps: StepResult[], conclusionOk: boolean, goalMs: nu
 }
 
 /** Intentos enteros de un caso en el registro (los pasos sueltos no cuentan). */
-const attempts = (log: LogEntry[], id: string) => log.filter((e) => e.key === caseKey(id) && e.mode === "caso");
+const attempts = (log: LogEntry[], id: string, paper = false) => log.filter((e) => e.key === caseKey(id, paper) && e.mode === "caso");
 
 export const casePassed = (log: LogEntry[], id: string) => attempts(log, id).some((e) => e.ok);
 
-/** Mejor tiempo aprobado, o null. */
-export function bestCaseMs(log: LogEntry[], id: string): number | null {
-  const ok = attempts(log, id).filter((e) => e.ok).map((e) => e.ms);
+/** Mejor tiempo aprobado (de cabeza o, con `paper`, con papel), o null. */
+export function bestCaseMs(log: LogEntry[], id: string, paper = false): number | null {
+  const ok = attempts(log, id, paper).filter((e) => e.ok).map((e) => e.ms);
   return ok.length ? Math.min(...ok) : null;
 }
 

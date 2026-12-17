@@ -128,7 +128,7 @@ Las técnicas (lecciones) se miden con una escalera propia de 5 peldaños, calcu
 | Fijada | Bien en 3 días locales distintos (cuenta el día del jefe). Queda ganada aunque después haya un error |
 | Fluida | Últimos 3 intentos sin error y mediana bajo 2× la meta de la lección |
 | Automática | Igual, con mediana bajo la meta |
-| Máquina | Automática con intervalo de 21 días o más y, si la técnica sale en un mini caso, uno aprobado (3b·1). Elige la ruta se suma en el 3b·2 |
+| Máquina | Automática con intervalo de 21 días o más, su ruta elegida bien las últimas 3 veces en Elige la ruta (3b·2) y, si la técnica sale en un mini caso, uno aprobado (3b·1) |
 
 En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea.
 
@@ -174,6 +174,10 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 **Técnicas en la sesión (hito D):** cada técnica vencida trae 3 problemas, intercalados para que nunca salgan dos seguidos de la misma, y sin etiqueta: la técnica no se nombra al preguntar. Con cada técnica vencida, su par confundible aprendido que no vence hoy entra con 1 pregunta (máximo 2 por sesión, marcadas `bonus`, no se califican). Al acertar se muestra la ruta más corta (y la distributiva si es más larga); al fallar, los pasos y el botón "Por qué funciona" con la animación de la lección. Pares y árboles viven en `src/content/learn.ts`.
 
 **Mini caso (hito 3b·1):** tipo de contenido `Caso` en `src/core/casos.ts` (cada caso es un generador: enunciado con datos, 3 a 5 pasos encadenados y una conclusión que se elige entre tres). Cada paso es un `Problem` que se responde con Listo (sin auto-envío, para no delatar cuántas cifras lleva) y parte del resultado correcto del anterior. Se califica entero: aprobado = todos los pasos bien y la conclusión correcta; además cuenta el tiempo total contra la meta y los pasos con "dígitos bien, ceros mal". Se guarda en el registro (modo `caso`, clave `c:<caso>` el intento, `c:<caso>:<paso>` cada paso), sin cambio de formato. Hoy ofrece un **Mini caso del día** entre los casos cuya lección está aprendida (primero los no aprobados, rota por día); Aprender los lista al final del tramo 6. Una sola pantalla nueva: `src/screens/CasePlayer.tsx`, que usa el mismo Drill.
+
+**Elige la ruta (hito 3b·2):** tarjeta en Hoy (aparece con 4 o más técnicas aprendidas que tienen ruta), 10 problemas, nunca 2 seguidos de la misma lección. Cada problema sale del generador de una lección aprendida; antes del teclado aparecen 3 chips con técnicas. La correcta es la primera fila del árbol (`TREES` de `src/content/learn.ts`) que calza con el problema y cuya lección está aprendida; los distractores son otras filas aprendidas del mismo árbol que no calzan y, si faltan, sus pares confundibles. Lógica en `src/core/route.ts` (predicados por fila, probados contra todos los generadores). La elección se guarda en el registro (modo `ruta`, clave `r:<lección>`); la cuenta que sigue es práctica (clave `l:<lección>:<id>`, no mueve repasos). Máquina pide las últimas 3 elecciones de la técnica bien.
+
+**Papel rápido (hito 3b·2):** dos usos. (1) Interruptor "Con papel" en el enunciado de cada mini caso: mismo caso, récord aparte (claves `cp:<caso>` y `cp:<caso>:<paso>`); no cuenta para Máquina. (2) Práctica de 8 cuentas largas desde Aprender (tramo 6): 4 cifras × 2 cifras, columna de 5 números y división de 5 cifras, con metas de 40, 30 y 35 s (`src/core/papel.ts`, modo `papel`, clave `p:<tipo>`). Pantalla `src/screens/PaperIntro.tsx` con el protocolo de 5 pasos y enlace a `public/hoja.html`, la hoja de dos columnas para imprimir. El service worker solo trata como app las rutas que terminan en `/` o `index.html`, para que la hoja no reemplace la página guardada.
 
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
@@ -229,6 +233,8 @@ ganita/
 │   │   ├── indicadores.ts    UF y dólar del día: leer, guardar, anclas y estado
 │   │   ├── finanzas.ts       generadores de regla del 72, CAGR, MOIC a TIR y punto de equilibrio
 │   │   ├── casos.ts          mini casos: generadores, calificación, caso del día
+│   │   ├── route.ts          Elige la ruta: qué técnica corresponde a cada problema
+│   │   ├── papel.ts          Papel rápido: cuentas largas, metas y protocolo
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
@@ -236,7 +242,7 @@ ganita/
 │   │   ├── techniques.json   catálogo completo de técnicas
 │   │   └── lessons/          una lección por archivo
 │   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla)
-│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Ajustes, Tiempos)
+│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Papel rápido, Ajustes, Tiempos)
 │   └── styles/               tokens de diseño y estilos
 └── tests/                    pruebas de la lógica
 ```
@@ -254,7 +260,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
   lessons:  { "x11": { completedAt, bestBoss } },
   stats:    { days: ["2026-10-20", ...], sessions, answers },
   settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro" },
-  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso
+  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel
   meta:     { createdAt, lastBackupAt }
 }
 ```

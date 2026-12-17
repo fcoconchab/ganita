@@ -21,6 +21,7 @@ interface Props {
   onShows: () => void;
   onMundo: () => void;
   onCase: (id: string) => void;
+  onPaper: () => void;
 }
 
 type Lens = "ruta" | "herramientas" | "mapa";
@@ -52,7 +53,7 @@ export function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; no
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper }: Props) {
   const [lens, setLens] = useState<Lens>("ruta");
   const [goal, setGoal] = useState<Goal | "todo">("todo");
   const [op, setOp] = useState<OpId>("mult");
@@ -177,6 +178,14 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
                         </button>
                       );
                     })}
+                    <button className="case-row paper-row" onClick={onPaper}>
+                      <span className="case-icon num" aria-hidden="true">✎</span>
+                      <span className="node-text">
+                        <b>Papel rápido</b>
+                        <span className="small muted">El protocolo de la hoja y 8 cuentas largas, con metas propias</span>
+                      </span>
+                      <IconChevron />
+                    </button>
                   </div>
                 )}
               </section>

@@ -16,7 +16,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | D · Aprender y dominio | Publicado (PR 8); Francisco lo usó el 16-12 sin molestias; faltan 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
-| 3b · Casos y matemática financiera | Partido en 3 entregas. 3b·1 construido (4 lecciones, 3 mini casos, Máquina pide caso; PR abierto); 3b·2 y 3b·3 pendientes | Thread "Construir hito 3b Casos" |
+| 3b · Casos y matemática financiera | Partido en 3 entregas. 3b·1 publicado (PR 14). 3b·2 construido (Elige la ruta, Papel rápido, 4 reglas; PR abierto). 3b·3 pendiente | Thread "Construir hito 3b Casos" |
 
 ## Pendientes abiertos
 
@@ -71,6 +71,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: 72, CAGR y MOIC a 6 s en el repaso y 8 s en el jefe; equilibrio a 8 y 10 s; casos 1:15 (lanzamiento), 1:40 (cafetería) y 2:00 (compra).
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 3b·2 (Francisco, en el iPhone real)**
+- [ ] Aprobar la ficha del 3b·2 (tarjeta del 17-12).
+- [ ] Jugar Elige la ruta desde Hoy (aparece con 4 técnicas aprendidas): que los 3 chips se lean rápido y que "Era …" explique bien el error.
+- [ ] Resolver un mini caso con el interruptor "Con papel" y hacer la práctica de 8 cuentas largas; imprimir la hoja de dos columnas.
+- [ ] Calibrar metas: elegir la ruta bajo 4 s; papel 40 s (4 × 2 cifras), 30 s (columna de 5) y 35 s (división de 5 cifras).
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -89,6 +96,28 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+
+### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·2
+
+**Hecho**
+- **Elige la ruta:** tarjeta en Hoy (con 4 o más técnicas aprendidas que tienen ruta), 10 problemas, nunca 2 seguidos de la misma lección. Antes del teclado, "¿Qué ruta?" con 3 chips; al tocar, verde con la técnica o "Era Compensación · ¿Uno está cerca de una centena?" y recién ahí se calcula. Resumen con "X de 10 rutas bien" y segundos en elegir. Lógica en `src/core/route.ts`: la correcta es la primera fila del árbol de Herramientas que calza con el problema y cuya lección está aprendida.
+- **Máquina** pide además la ruta de la técnica elegida bien las últimas 3 veces.
+- **Papel rápido:** interruptor "Con papel" en el enunciado de cada mini caso (récord aparte, no cuenta para Máquina); práctica de 8 cuentas largas en Aprender (tramo 6) con pantalla de entrada: hoja de ejemplo en dos columnas, cuándo conviene, protocolo de 5 pasos y metas con tu mediana; `hoja.html` para imprimir en A4.
+- **Reglas nuevas en lecciones existentes** (regla, paso a paso y problemas): complemento sobre 50% en bloques de % (80% de 33 = 33 − 6,6), cuánto vale 1% en variación (300 → 336: 36 ÷ 3 = 12%), tabla tasa × años en la regla del 72 (8% por 12 años ≈ ×2,5) y decimales como enteros en magnitudes (5,6 × 3,8 = 21,28).
+- Nota de precisión en Elige la ruta: lo que mueve la respuesta menos de 2% se redondea o se ignora (de las Pro Tips de CaseCoach).
+
+**Verificado**
+- 258 tests (nuevos `tests/ruta.test.ts` y `tests/papel.test.ts`, 15): toda lección con ruta tiene su fila; 300 problemas por generador caen en su fila o en una más rápida que también sirve (por ejemplo 99 × 11 sale por ×9); opciones válidas y sin repetir; la tabla tasa × años con error bajo 2,2% entre 6% y 10%; pasos de las reglas nuevas que cuadran. `npm run build` sin errores.
+- Jugado en 393 × 852 en oscuro y claro: tarjeta en Hoy, chips, verde y "Era …", resumen, Papel rápido (entrada y cuenta), caso con papel y la hoja. Capturas en `/mnt/project-files/hito-3b-2/`.
+- CaseCoach (lectura): las Pro Tips (37 láminas con OCR) ya están casi todas en el catálogo (ceros, notación científica, k/m/b, distributiva, factores, fracciones); lo nuevo es redondear según la decisión. El glosario MBB (61 páginas) sirve para el 3b·3 (árboles de utilidad, EBITDA, EV, TIR: 2x en 3 años ≈ 26%, verificado 25,99%).
+
+**Decisiones**
+- La elección y la cuenta de Elige la ruta se guardan en el registro (modos `ruta`, clave `r:<lección>`, y práctica `l:<lección>:<id>`) pero no mueven el repaso espaciado: es práctica, como la Ronda Chile. Sin cambio de formato.
+- Papel rápido no entra en la sesión diaria: vive en los casos y en su práctica, con registro propio (modo `papel`, claves `p:<tipo>` y `cp:<caso>`).
+- Fermi por oferta pasa al 3b·3, junto a los casos.
+
+**Pendiente**
+- 3b·3: márgenes y valoración, rentabilidad anualizada, técnicas del cruce, Fermi por oferta y 7 mini casos más (fuente: casos de CaseCoach y glosario MBB).
 
 ### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·1
 

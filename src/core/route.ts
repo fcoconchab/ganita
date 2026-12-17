@@ -1,0 +1,186 @@
+// Elige la ruta (hito 3b·2): antes de calcular, elegir la técnica. Idea de Nugmanov (un árbol por operación)
+// sobre los árboles "¿Qué técnica uso?" de Aprender: se baja por las preguntas y la primera que calza es la ruta.
+// Lógica pura: los árboles, la operación de cada lección y los generadores llegan como parámetros (desde src/content).
+// Todo se prueba en tests/ruta.test.ts.
+import { FACTOR_DIVISORS, roundOf, type Problem } from "./generators";
+import type { LogEntry } from "./storage";
+
+/** Una fila del árbol: la pregunta, la lección que responde (null = todavía no existe) y su nombre corto. */
+export interface RouteRow {
+  q: string;
+  lesson: string | null;
+  name?: string;
+}
+
+/** Operaciones con árbol que se entrenan en Elige la ruta (las raíces son shows y la plata se lee del enunciado). */
+export const ROUTE_OPS = ["mult", "suma", "div", "pct", "fin"] as const;
+export type RouteOp = (typeof ROUTE_OPS)[number];
+
+/** Lecciones que entran a Elige la ruta: las de los árboles de ROUTE_OPS (lo comprueba un test). */
+export const ROUTED = ["x5", "x9", "x11", "sq5", "nik", "dsq", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be"];
+
+const has = (p: Problem, ...xs: number[]) => xs.includes(p.a) || xs.includes(p.b);
+const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
+
+/**
+ * ¿Calza la fila `row` (de la lección `lesson`) con este problema? `from` es la lección que lo generó:
+ * en los de enunciado propio (%, variación, fracción, 72, equilibrio) la forma del enunciado ya dice cuál es.
+ */
+export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
+  const l = row.lesson;
+  switch (l) {
+    case "x5": return p.op === "×" && has(p, 5, 25, 125);
+    case "x9": return p.op === "×" && has(p, 9, 99, 999);
+    case "x11": return p.op === "×" && has(p, 11);
+    case "sq5": return p.op === "²" && p.a % 10 === 5;
+    case "nik": return p.op === "×" && near100(p.a) && near100(p.b) && (p.a < 100) === (p.b < 100);
+    case "dsq": {
+      if (p.op !== "×" || p.a === p.b || (p.a + p.b) % 2 !== 0) return false;
+      const mid = (p.a + p.b) / 2;
+      return mid % 5 === 0 && Math.abs(p.a - p.b) <= 20;
+    }
+    case "soltar": return p.op === "×" && ((p.a >= 100 && p.b < 10) || (p.b >= 100 && p.a < 10));
+    case "dist": return p.op === "×";
+    case "complemento": return p.op === "−" && [100, 1000, 10000].includes(p.a);
+    case "comp": {
+      if (p.op !== "+" && p.op !== "−") return false;
+      const d = Math.abs(roundOf(p.b).d);
+      return p.b >= 80 && d > 0 && d < 20;
+    }
+    case "div":
+      if (p.op !== "÷") return false;
+      return row.name === "Por factores" ? p.b in FACTOR_DIVISORS : p.b >= 2 && p.b <= 9;
+    case "cagr": return (from === "cagr" || from === "moic") && [1.5, 2, 3, 4].includes(p.a) && (p.a ** (1 / p.b) - 1) * 100 <= 15;
+    case "moic": return (from === "cagr" || from === "moic") && p.b >= 3 && p.b <= 5 && p.a >= 1.5 && p.a <= 3;
+    case "frac": case "pct": case "var": case "r72": case "be":
+      return from === l;
+    default: return false;
+  }
+}
+
+/** Índice de la ruta correcta en el árbol: la primera fila aprendida que calza. null si ninguna. */
+export function correctRow(rows: RouteRow[], p: Problem, from: string, learned: (id: string) => boolean): number | null {
+  for (let k = 0; k < rows.length; k++) {
+    const r = rows[k];
+    if (r.lesson && learned(r.lesson) && rowApplies(r, p, from)) return k;
+  }
+  return null;
+}
+
+export interface RouteOption {
+  op: string;
+  row: number;
+  lesson: string;
+  /** cómo se ve en el chip */
+  label: string;
+}
+
+export interface RouteQuestion {
+  /** lección que generó el problema */
+  from: string;
+  problem: Problem;
+  options: RouteOption[];
+  correct: number;
+  /** la pregunta del árbol que dijo sí */
+  why: string;
+}
+
+export interface RouteDeps {
+  trees: Record<string, RouteRow[]>;
+  opOf: (lessonId: string) => string;
+  /** pares confundibles (para completar opciones cuando el árbol tiene pocas) */
+  confuses: Record<string, string[]>;
+  title: (lessonId: string) => string;
+  generate: (lessonId: string, rand: () => number) => Problem;
+}
+
+const optionOf = (op: string, row: number, r: RouteRow, d: RouteDeps): RouteOption => ({ op, row, lesson: r.lesson!, label: r.name ?? d.title(r.lesson!) });
+
+/** Lecciones aprendidas que entran a Elige la ruta. */
+export const routePool = (learned: (id: string) => boolean) => ROUTED.filter(learned);
+
+/** Con 4 técnicas aprendidas de los árboles ya hay de dónde elegir. */
+export const ROUTE_MIN = 4;
+export const routeReady = (learned: (id: string) => boolean) => routePool(learned).length >= ROUTE_MIN;
+
+/**
+ * Una pregunta: el problema de `from`, la ruta correcta y hasta 2 distractores. Los distractores son otras filas
+ * aprendidas del mismo árbol que no calzan; si faltan, las técnicas con que se confunde. null si no hay con qué elegir.
+ */
+export function routeQuestion(from: string, p: Problem, learned: (id: string) => boolean, d: RouteDeps, rand: () => number): RouteQuestion | null {
+  const op = d.opOf(from);
+  const rows = d.trees[op];
+  if (!rows) return null;
+  const k = correctRow(rows, p, from, learned);
+  if (k === null) return null;
+  const right = optionOf(op, k, rows[k], d);
+  const wrong: RouteOption[] = [];
+  const seen = new Set([right.label]);
+  const push = (o: RouteOption) => { if (!seen.has(o.label)) { seen.add(o.label); wrong.push(o); } };
+  const sameTree = rows.map((r, j) => ({ r, j })).filter(({ r, j }) => j !== k && r.lesson && learned(r.lesson) && !rowApplies(r, p, from));
+  for (const { r, j } of shuffle(rand, sameTree)) push(optionOf(op, j, r, d));
+  if (wrong.length < 2) {
+    for (const c of shuffle(rand, d.confuses[from] ?? [])) {
+      if (!learned(c) || c === right.lesson) continue;
+      const cop = d.opOf(c);
+      const j = (d.trees[cop] ?? []).findIndex((r) => r.lesson === c);
+      if (j >= 0 && !rowApplies(d.trees[cop][j], p, from)) push(optionOf(cop, j, d.trees[cop][j], d));
+    }
+  }
+  const picked = wrong.slice(0, 2);
+  if (!picked.length) return null;
+  const all = shuffle(rand, [right, ...picked]);
+  return { from, problem: p, options: all, correct: all.indexOf(right), why: rows[k].q };
+}
+
+function shuffle<T>(rand: () => number, xs: readonly T[]): T[] {
+  return xs.map((x) => ({ x, r: rand() })).sort((a, b) => a.r - b.r).map((o) => o.x);
+}
+
+export const ROUTE_ROUND = 10;
+
+/** Una vuelta de Elige la ruta: 10 problemas de lo aprendido, nunca dos seguidos de la misma técnica. */
+export function routeRound(learned: (id: string) => boolean, d: RouteDeps, rand: () => number, n = ROUTE_ROUND): RouteQuestion[] {
+  const pool = routePool(learned);
+  if (pool.length < 2) return [];
+  const out: RouteQuestion[] = [];
+  const seen = new Set<string>();
+  let prev = "";
+  for (let tries = 0; out.length < n && tries < 600; tries++) {
+    const from = pool[Math.floor(rand() * pool.length)];
+    if (from === prev) continue;
+    const p = d.generate(from, rand);
+    const id = `${from}:${p.a}${p.op}${p.b}`;
+    if (seen.has(id)) continue;
+    const q = routeQuestion(from, p, learned, d, rand);
+    if (!q) continue;
+    seen.add(id);
+    prev = from;
+    out.push(q);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- registro y Máquina
+
+/** Clave de la elección en el registro, por la lección de la ruta correcta: "r:x5". */
+export const routeKey = (lessonId: string) => `r:${lessonId}`;
+
+/** Para Máquina: 3 rutas bien seguidas. */
+export const ROUTE_STREAK = 3;
+
+/**
+ * undefined si la lección no entra a Elige la ruta (no se exige);
+ * si no, true cuando sus últimas 3 elecciones fueron correctas.
+ */
+export function routeOkFor(log: LogEntry[], lessonId: string): boolean | undefined {
+  if (!ROUTED.includes(lessonId)) return undefined;
+  const mine = log.filter((e) => e.key === routeKey(lessonId) && e.mode === "ruta").slice(-ROUTE_STREAK);
+  return mine.length === ROUTE_STREAK && mine.every((e) => e.ok);
+}
+
+/** Rutas bien de las últimas `n` elecciones (para la tarjeta de Hoy). */
+export function routeScore(log: LogEntry[], n = ROUTE_ROUND): { ok: number; total: number } {
+  const last = log.filter((e) => e.mode === "ruta" && e.key.startsWith("r:")).slice(-n);
+  return { ok: last.filter((e) => e.ok).length, total: last.length };
+}

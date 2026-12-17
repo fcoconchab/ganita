@@ -3,7 +3,7 @@ import { fmt } from "../core/facts";
 import { answerText, tolText, typedNumber, withinTol, zerosOff, type Display, type Op, type Part, type PromptPart, type Tol } from "../core/generators";
 import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
-import { IconClose } from "./icons";
+import { IconCheck, IconClose } from "./icons";
 import { Keypad } from "./Keypad";
 import { sfx } from "./sound";
 
@@ -47,6 +47,8 @@ export interface DrillQuestion {
   skipLabel?: string;
   /** margen aceptado (Mundo real): se responde con Listo y se muestra el exacto */
   tol?: Tol;
+  /** Elige la ruta (3b·2): antes de calcular se elige la técnica entre estas opciones */
+  choose?: { options: { label: string; lesson: string }[]; correct: number; why: string };
 }
 
 export interface DrillResult {
@@ -62,13 +64,15 @@ export interface DrillResult {
   bonus?: boolean;
   /** lo que se tecleó, como número (para detectar "dígitos bien, ceros mal") */
   typed?: number;
+  /** Elige la ruta: la lección de la ruta correcta, si la elección fue bien y cuánto tardó (ms va aparte: es la cuenta) */
+  route?: { lesson: string; ok: boolean; ms: number };
 }
 
 /**
  * "show": ensayo de un show, con reloj y sin reintentos, como el jefe. "guarda": Guarda y calcula, sin reintentos pero con los pasos.
  * "caso": paso de un mini caso, sin reintentos (el caso se califica entero) y con el camino al fallar.
  */
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso";
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel";
 
 /** Cómo salió cada pregunta: se dibuja como una cuenta en la fila de arriba (y en el resumen). */
 export type Mark = "fast" | "ok" | "bad" | "skip";
@@ -194,6 +198,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const [peeking, setPeeking] = useState(false);
   const peekingRef = useRef(false);
   const [whyOpen, setWhyOpen] = useState(false);
+  // Elige la ruta: la opción tocada (null = todavía eligiendo)
+  const [picked, setPicked] = useState<number | null>(null);
+  const routeRef = useRef<DrillResult["route"]>(undefined);
   const results = useRef<DrillResult[]>([]);
   const requeued = useRef<Record<string, number>>({});
   const comboRef = useRef(0);
@@ -240,6 +247,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     setPartInput("");
     setPartTyped([]);
     setPartHidden([]);
+    setPicked(null);
+    routeRef.current = undefined;
     setSt("ask");
     if (i + 1 >= queue.length) {
       sfx.done();
@@ -254,6 +263,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     const r: DrillResult = {
       key: q.key, a: q.a, b: q.b, answer: q.answer, ok, ms, skipped, retry: !!q.retry, mode,
       ...(q.bonus ? { bonus: true } : {}), ...(Number.isFinite(typed) ? { typed } : {}),
+      ...(routeRef.current ? { route: routeRef.current } : {}),
     };
     results.current.push(r);
     onAnswer?.(r);
@@ -279,7 +289,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     sfx.bad();
     haptic("bad");
     const n = requeued.current[q.key] ?? 0;
-    if (!quiet && mode !== "guarda" && mode !== "caso" && n < MAX_REQUEUE) {
+    if (!quiet && mode !== "guarda" && mode !== "caso" && mode !== "ruta" && mode !== "papel" && n < MAX_REQUEUE) {
       requeued.current[q.key] = n + 1;
       const at = requeueIndex(i, queue.length);
       setQueue((qs) => { const c = [...qs]; c.splice(at, 0, { ...q, isNew: false, retry: true }); return c; });
@@ -343,6 +353,16 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const onSkip = useCallback(() => { if (statusRef.current === "ask" && !peekingRef.current) settle(false, true); }, [settle]);
 
   if (!q) return null;
+  const choosing = !!q.choose && picked === null;
+  const choose = (k: number) => {
+    if (!q.choose || picked !== null || statusRef.current !== "ask") return;
+    const ok = k === q.choose.correct;
+    routeRef.current = { lesson: q.choose.options[q.choose.correct].lesson, ok, ms: Math.round(performance.now() - t0.current) };
+    t0.current = performance.now(); // desde acá corre el tiempo de la cuenta
+    setPicked(k);
+    haptic(ok ? "ok" : "bad");
+    if (ok) sfx.ok(1); else sfx.bad();
+  };
   const typed = typedText(input); // miles con punto mientras escribes
   const shown = status === "bad" ? typed || "?" : typed;
   const showSteps = status === "bad" && q.steps && !quiet;
@@ -414,6 +434,21 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             })}
           </div>
         )}
+        {q.choose && (choosing ? (
+          <div className="route-pick" role="group" aria-label="¿Qué ruta?">
+            <span className="eyebrow">¿Qué ruta?</span>
+            {q.choose.options.map((o, k) => (
+              <button key={k} className="route-chip" onClick={() => choose(k)}>{o.label}</button>
+            ))}
+          </div>
+        ) : (
+          <div key={`rt${i}`} className={`route-verdict ${picked === q.choose.correct ? "ok" : "bad"}`}>
+            {picked === q.choose.correct
+              ? <><IconCheck /><span><b>{q.choose.options[q.choose.correct].label}</b></span></>
+              : <><IconClose /><span>Era <b>{q.choose.options[q.choose.correct].label}</b> · {q.choose.why}</span></>}
+          </div>
+        ))}
+        {!choosing && <>
         <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${fmt(q.answer).length > 8 ? " long" : ""}`}>
           {status === "ok" ? (q.tol ? typed : fmt(q.answer)) : shown}
           {status === "ask" && !writingPart && <span className="caret" />}
@@ -427,6 +462,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           {timed && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
           {(q.comma || q.tol) && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>{q.skipLabel ?? "No sé"}</button>}
         </div>
+        </>}
         </>)}
 
         {status === "ok" && holdOk && (
@@ -470,7 +506,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </>
       )}
 
-      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma || q.tol ? undefined : onSkip} comma={!!q.comma} disabled={peeking} skipLabel={q.skipLabel}
+      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma || q.tol ? undefined : onSkip} comma={!!q.comma} disabled={peeking || choosing} skipLabel={q.skipLabel}
         {...(q.tol ? { onEnter, ready: status !== "ask" || (input !== "" && !input.endsWith(",")) } : {})} />
     </div>
   );

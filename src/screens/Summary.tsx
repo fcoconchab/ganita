@@ -92,6 +92,21 @@ export function Summary({ title, results, fastMs, note, before, after, onDone }:
           </div>
         )}
 
+        {rs.some((r) => r.route) && (() => {
+          const picks = rs.filter((r) => r.route);
+          const good = picks.filter((r) => r.route!.ok).length;
+          const routeMed = median(picks.filter((r) => r.route!.ok).map((r) => r.route!.ms));
+          return (
+            <div className="card route-sum">
+              <span className="eyebrow">Elige la ruta</span>
+              <div className="row" style={{ alignItems: "baseline", gap: 8 }}>
+                <b className="num" style={{ fontSize: 34, fontFamily: "var(--display)" }}>{good} de {picks.length}</b>
+                <span className="muted">rutas bien{good ? ` · ${sec(routeMed)} s en elegir` : ""}</span>
+              </div>
+              <span className="small muted">El porcentaje de arriba es la cuenta. Cada técnica llega a Máquina con su ruta bien 3 veces seguidas.</span>
+            </div>
+          );
+        })()}
         {note && <p className="muted">{note}</p>}
         {worst.length > 0 && (
           <div className="card" style={{ gap: 4 }}>

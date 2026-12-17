@@ -190,7 +190,11 @@ Al final: último dígito y cantidad de cifras
 
 **Práctica:** la app muestra un problema y tres chips con técnicas; primer toque, la ruta; después, el cálculo. Se califican las dos cosas y entran al mismo repaso espaciado.
 
+**Construido (3b·2, 17-12):** tarjeta en Hoy con 10 problemas. Cambio contra la propuesta: la elección y la cuenta se guardan en el registro pero no mueven el repaso espaciado (es práctica, como la Ronda Chile); la elección cuenta para el peldaño Máquina (3 bien seguidas). Los árboles son los de Herramientas (`TREES` de `src/content/learn.ts`), no una carpeta `src/content/routes/`.
+
 ### Papel rápido (agregado el 16-12)
+
+**Construido (3b·2, 17-12):** interruptor "Con papel" en los mini casos (récord aparte, no cuenta para Máquina) y una práctica de 8 cuentas largas en Aprender con metas propias (4 × 2 cifras 40 s, columna de 5 números 30 s, división de 5 cifras 35 s), protocolo de 5 pasos y hoja de dos columnas para imprimir (`hoja.html`). No entra en la sesión diaria.
 
 El papel no es trampa: es otra destreza, con su protocolo. Un interruptor "con papel" en los mini casos y en la sesión: la app muestra o dicta, se escribe en papel y se teclea solo el resultado. Problemas más largos (4 × 2 cifras, cadenas de 4 pasos), metas de tiempo propias y registro aparte, para no mezclar estos tiempos con los mentales.
 

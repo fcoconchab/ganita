@@ -493,6 +493,12 @@ export const pct: Generator = (rand, opts = {}) => {
     p = pick(rand, [5, 15, 20, 25, 30, 35, 45]);
     n = draw(() => 2 * int(rand, 12, 240), (k) => k % 10 !== 0);
   } else {
+    // regla del 3b·2: sobre 50%, el total menos el complemento (80% de 330 = 330 − 66)
+    if (rand() < 0.3) {
+      const q = pick(rand, [5, 10, 15, 20, 25, 30, 40]);
+      const m = 10 * int(rand, 3, 90);
+      return pctHigh(100 - q, m);
+    }
     p = 10 * int(rand, 1, 4) + int(rand, 1, 4);
     n = 10 * int(rand, 3, 90);
   }
@@ -505,6 +511,18 @@ export const pct: Generator = (rand, opts = {}) => {
     display: { parts: [`${p}%`, { w: "de" }, fmt(n)] },
   };
 };
+
+/** 80% de 330 → 100% − 80% = 20% · 20% de 330 = 66 · 330 − 66 · = 264 */
+export function pctHighSteps(p: number, n: number): string[] {
+  const q = 100 - p, c = r2((q * n) / 100);
+  return [`100% − ${p}% = ${q}%`, `${q}% de ${fmt(n)} = ${fmt(c)}`, `${fmt(n)} − ${fmt(c)}`, `= ${fmt(r2((p * n) / 100))}`];
+}
+
+const pctHigh = (p: number, n: number): Problem => ({
+  a: p, b: n, op: "%", answer: r2((p * n) / 100), comma: true, steps: pctHighSteps(p, n),
+  hint: [{ hl: `${fmt(n)} − ${100 - p}%` }],
+  display: { parts: [`${p}%`, { w: "de" }, fmt(n)] },
+});
 
 // ---------------------------------------------------------------- variación porcentual
 
@@ -520,8 +538,25 @@ export function varSteps(from: number, to: number): string[] {
 }
 
 /** hard = false: subidas · hard = true: bajadas (siempre sobre el valor de partida). */
+/** Base redonda (3b·2): primero cuánto vale 1%. De 300 a 336 → 1% de 300 = 3 · 36 ÷ 3 = 12 · = 12% */
+export function varOneSteps(from: number, to: number): string[] {
+  const c = Math.abs(to - from), one = from / 100;
+  const change = to > from ? `cambio: ${fmt(to)} − ${fmt(from)} = ${fmt(c)}` : `cambio: ${fmt(from)} − ${fmt(to)} = ${fmt(c)}`;
+  return [change, `1% de ${fmt(from)} = ${fmt(one)}`, `${fmt(c)} ÷ ${fmt(one)} = ${fmt(c / one)}`, `= ${fmt(c / one)}%`];
+}
+
+export const VAR_ROUND_BASES = [200, 300, 400, 600, 700, 800];
+export const VAR_ROUND_PCTS = [3, 6, 7, 8, 9, 11, 12, 13, 14, 16, 18];
+
 export const variation: Generator = (rand, opts = {}) => {
   const up = !(opts.hard ?? rand() < 0.5);
+  if (up && rand() < 0.3) {
+    const from = pick(rand, VAR_ROUND_BASES), p = pick(rand, VAR_ROUND_PCTS), to = from + (from * p) / 100;
+    return {
+      a: from, b: to, op: "→", answer: p, comma: true, steps: varOneSteps(from, to), hint: [{ hl: `1% de ${fmt(from)} = ${fmt(from / 100)}` }],
+      display: { parts: [{ w: "de" }, fmt(from), { op: "→" }, fmt(to)], ask: "¿Cuánto sube, en %?", unit: "%" },
+    };
+  }
   let from = 0, p = 0;
   for (let k = 0; k < 200; k++) {
     from = pick(rand, VAR_BASES);
@@ -561,6 +596,12 @@ export function magDivSteps(a: number, d: number): string[] {
 }
 
 /** hard = false: millones × un número · hard = true: dividir magnitudes, billion (inglés) o billones (español) a millones. */
+/** 5,6 × 3,8 → 56 × 38 = 2.128 · 2 decimales: corre la coma 2 lugares · = 21,28 */
+export function decimalSteps(a: number, b: number): string[] {
+  const A = Math.round(a * 10), B = Math.round(b * 10);
+  return [`${A} × ${B} = ${fmt(A * B)}`, "2 decimales: corre la coma 2 lugares", `= ${fmt(r2(a * b))}`];
+}
+
 export const mag: Generator = (rand, opts = {}) => {
   const hard = opts.hard ?? rand() < 0.5;
   if (!hard) {
@@ -572,14 +613,24 @@ export const mag: Generator = (rand, opts = {}) => {
     };
   }
   const kind = rand();
-  if (kind < 0.5) {
+  if (kind < 0.25) {
+    // regla del 3b·2: decimales como enteros y correr la coma
+    const a = draw(() => int(rand, 12, 98), (k) => k % 10 !== 0) / 10;
+    const b = draw(() => int(rand, 12, 98), (k) => k % 10 !== 0) / 10;
+    return {
+      a, b, op: "×", answer: r2(a * b), comma: true, steps: decimalSteps(a, b),
+      hint: [{ hl: `${Math.round(a * 10)} × ${Math.round(b * 10)}` }, "·", "y 2 decimales"],
+      display: { parts: [fmt(a), { op: "×" }, fmt(b)], ask: "¿Cuánto da?" },
+    };
+  }
+  if (kind < 0.6) {
     const d = pick(rand, MAG_D), q = pick(rand, MAG_Q), a = r2(q * d);
     return {
       a: Math.round(a * 1e6), b: Math.round(d * 1e6), op: "÷", answer: q, steps: magDivSteps(a, d), hint: [{ hl: `${fmt(a)} ÷ ${fmt(d)}` }, "·", "los millones se cancelan"],
       display: { parts: [fmt(a), { w: "millones" }, { br: true }, { op: "÷" }, fmt(d), { w: "millones" }], ask: "¿Cuánto da?" },
     };
   }
-  if (kind < 0.75) {
+  if (kind < 0.8) {
     const x = pick(rand, MAG_BILLION);
     return {
       a: Math.round(x * 1e9), b: 1e6, op: "÷", answer: r2(x * 1000),
