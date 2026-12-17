@@ -10,6 +10,7 @@ import { GUARDA_MAX, GUARDA_PASS, GUARDA_ROUNDS, guardaRecent } from "../core/gu
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
 import { IconChevron, IconSettings } from "../ui/icons";
+import { bestCaseMs, caseKey, caseOfDay, clock } from "../core/casos";
 
 interface Props {
   progress: Progress;
@@ -21,6 +22,7 @@ interface Props {
   onSettings: () => void;
   onArsenal: () => void;
   onGuarda: () => void;
+  onCase: (id: string) => void;
 }
 
 const BACKUP_NUDGE_DAYS = 14;
@@ -46,7 +48,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda }: Props) {
+export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -66,6 +68,10 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
   // Recordatorio suave de respaldo: con algo de progreso y sin respaldo en 14 días.
   const lastBackup = progress.meta.lastBackupAt;
   const backupNudge = progress.stats.answers >= 100 && (lastBackup === null || now - lastBackup > BACKUP_NUDGE_DAYS * 86_400_000);
+  // mini caso del día: aparece cuando ya aprendiste la lección que lo abre
+  const caso = caseOfDay((id) => !!progress.lessons[id], progress.log, Math.floor((now - new Date(now).getTimezoneOffset() * 60_000) / 86_400_000));
+  const casoToday = caso ? progress.log.filter((e) => e.key === caseKey(caso.id) && e.mode === "caso" && dayKey(e.at) === dayKey(now)) : [];
+  const casoBest = caso ? bestCaseMs(progress.log, caso.id) : null;
 
   return (
     <div className="screen">
@@ -153,6 +159,24 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
           </button>
         );
       })()}
+
+      {caso && (
+        <button className="card case-card" onClick={() => onCase(caso.id)}>
+          <div className="row">
+            <span className="case-icon num" aria-hidden="true">{caso.icon}</span>
+            <span style={{ display: "flex", flexDirection: "column", gap: 3, textAlign: "left", minWidth: 0 }}>
+              <span className="eyebrow">Mini caso del día · {caso.stepCount} pasos · meta {clock(caso.goalMs)}</span>
+              <b className="card-title">{caso.title}</b>
+              <span className="small muted">
+                {casoToday.some((e) => e.ok)
+                  ? `Hecho hoy en ${clock(Math.min(...casoToday.filter((e) => e.ok).map((e) => e.ms)))}. Otra vez trae números nuevos.`
+                  : casoBest !== null ? `${caso.subtitle}. Tu mejor: ${clock(casoBest)}.` : `${caso.subtitle}. Una cuenta de entrevista, de punta a punta.`}
+              </span>
+            </span>
+            <IconChevron />
+          </div>
+        </button>
+      )}
 
       {backupNudge && (
         <button className="card nudge" onClick={onSettings}>

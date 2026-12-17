@@ -1,6 +1,7 @@
 // Generadores de problemas por habilidad. Cada uno devuelve un problema nuevo
 // con su respuesta, usando un generador aleatorio inyectable (para tests).
 import { CHILE_GENERATORS } from "./chile";
+import { FINANZAS_GENERATORS } from "./finanzas";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -41,9 +42,27 @@ export function withinTol(x: number, answer: number, tol?: Tol): boolean {
   return Math.abs(x - answer) <= lim + 1e-9;
 }
 
+/**
+ * Dígitos bien, ceros mal: `x` no es la respuesta, pero sí lo es corrida 1 a 6 lugares (x = respuesta × 10^k, k ≠ 0).
+ * Con margen, se compara con el mismo margen relativo; sin margen, exacto.
+ */
+export function zerosOff(x: number, answer: number, tol?: Tol): boolean {
+  if (!Number.isFinite(x) || x === 0 || answer === 0 || withinTol(x, answer, tol)) return false;
+  const rel = tol?.rel ?? (tol?.abs ? tol.abs / Math.abs(answer) : 1e-9);
+  for (let k = -6; k <= 6; k++) {
+    if (k === 0) continue;
+    const target = answer * 10 ** k;
+    if (Math.abs(x - target) <= Math.abs(target) * rel + 1e-9) return true;
+  }
+  return false;
+}
+
 /** Cómo se dice el margen: "± 1%" o "± 0,1 punto". */
 export const tolText = (tol: Tol) =>
-  tol.rel ? `± ${String(tol.rel * 100).replace(".", ",")}%` : `± ${String(tol.abs).replace(".", ",")} ${tol.abs === 1 ? "punto" : "puntos"}`;
+  tol.rel ? `± ${String(tol.rel * 100).replace(".", ",")}%` : tol.abs ? `± ${String(tol.abs).replace(".", ",")} ${tol.abs === 1 ? "punto" : "puntos"}` : "";
+
+/** Margen vacío: la respuesta es exacta, pero se responde con Listo (no se corrige al llegar al largo, así no delata los ceros). */
+export const EXACT: Tol = {};
 
 /** Lo tecleado como número: "1456000" → 1456000 · "60,1" → 60.1 */
 export const typedNumber = (s: string) => (s === "" ? NaN : Number(s.replace(",", ".")));
@@ -845,4 +864,5 @@ export const GENERATORS: Record<string, Generator> = {
   "mem.decir-los-parciales-en-voz-alta": soltar,
   "mem.bloques-de-3-digitos": bloques,
   ...CHILE_GENERATORS,
+  ...FINANZAS_GENERATORS,
 };

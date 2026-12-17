@@ -3,13 +3,14 @@
 import { fmt, type TierId } from "../core/facts";
 import { DEFAULT_RATES } from "../core/indicadores";
 import { ivaAddSteps, ivaOutSteps, rateSteps, realSteps, ufToPesosSteps, usdToPesosSteps } from "../core/chile";
+import { beUnitsSteps, cagrSteps, moicSteps, r72Steps } from "../core/finanzas";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
 export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
-export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata";
+export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin";
 
 export const GOALS: { id: Goal | "todo"; label: string }[] = [
   { id: "todo", label: "Todo" },
@@ -27,6 +28,7 @@ export const OPS: { id: OpId; icon: string; label: string }[] = [
   { id: "mag", icon: "10⁶", label: "Magnitudes" },
   { id: "raiz", icon: "∛", label: "Raíces" },
   { id: "plata", icon: "$", label: "Plata en Chile" },
+  { id: "fin", icon: "72", label: "Crecer y empatar" },
 ];
 
 /** Tramo de las lecciones de Mundo real · Chile (hito 3): van aparte de la ruta, como los shows. */
@@ -51,7 +53,7 @@ export const META: Record<string, LessonMeta> = {
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp"] },
   dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
-  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina"] },
+  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be"] },
   frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div"] },
   pct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["var", "frac"] },
   var: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["pct"] },
@@ -59,6 +61,10 @@ export const META: Record<string, LessonMeta> = {
   mag: { tramo: 3, op: "mag", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["div", "bloques"] },
   nik: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Védico, sutra Nikhilam", confuses: ["dsq", "dist"] },
   dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5"] },
+  r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr"] },
+  cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic"] },
+  moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr"] },
+  be: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Contabilidad de costos: margen de contribución", confuses: ["div"] },
   cubica: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["quinta"] },
   quinta: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["cubica"] },
   iva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: IVA de 19% (desde octubre de 2003)", confuses: ["siniva"] },
@@ -90,7 +96,7 @@ export const TRAMOS: Tramo[] = [
   { n: 3, title: "Porcentajes y magnitudes", subtitle: "La base de los casos", soon: [] },
   { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }, { icon: "+10", title: "Mismas decenas, unidades suman 10" }] },
   { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [{ icon: "≈", title: "Control del error" }, { icon: "2c", title: "Dos cifras significativas" }, { icon: "9", title: "Prueba del 9" }] },
-  { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [{ icon: "72", title: "Regla del 72" }, { icon: "TIR", title: "MOIC a TIR" }, { icon: "BE", title: "Punto de equilibrio" }] },
+  { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [{ icon: "PB", title: "Payback" }, { icon: "Σ%", title: "Margen de una mezcla" }, { icon: "EV", title: "De EV a patrimonio" }] },
   { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [{ icon: "n²", title: "Cuadrados de 3 cifras" }, { icon: "3×3", title: "3 cifras por 3 cifras" }, { icon: "31", title: "El día de cualquier fecha" }] },
 ];
 
@@ -148,6 +154,12 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Dólares a pesos o al revés?", lesson: "dolar", ex: "1.200 × 1.000 + 1.200 × 25 = 1.230.000" },
     { q: "¿Una tasa mensual que quieres al año?", lesson: "tasa", ex: "12 × 1% + 0,66% = 12,66%" },
     { q: "¿Inflación de por medio, o UF + x?", lesson: "real", ex: "4% + 3,5% + 0,14% = 7,64%" },
+  ],
+  fin: [
+    { q: "¿Cuántos años para duplicar o triplicar?", lesson: "r72", ex: "72 ÷ 8 = 9" },
+    { q: "¿Creció ×2 o ×3 y quieres el % anual?", lesson: "cagr", ex: "72 ÷ 6 = 12" },
+    { q: "¿Retorno alto en 3 a 5 años (MOIC)?", lesson: "moic", ex: "3x en 3 años = 44,2%" },
+    { q: "¿Cuánto hay que vender para no perder?", lesson: "be", ex: "12 millones ÷ 2.000 = 6.000" },
   ],
 };
 
@@ -331,6 +343,36 @@ Object.assign(COMPARE, {
     fast: { title: "Resta y un poco menos", steps: realSteps(8, 4) },
     slow: { title: "Dividir 1,08 ÷ 1,04", steps: ["104 × 1,04 = 108,16, se pasa", "104 × 1,038 = 107,952, casi", "probar con más decimales…", "= 3,85%"] },
     verdict: "La resta da el número en un paso; la corrección es una tabla: 4 × 4 = 16 centésimas.",
+  },
+} satisfies Record<string, Compare>);
+
+// Finanzas y casos (hito 3b·1). Los pasos terminan con la unidad ("= 9,01 años"): en la comparación se saca.
+const noUnit = (steps: string[]) => steps.map((x) => x.replace(/ (años|unidades)$/, ""));
+
+Object.assign(COMPARE, {
+  r72: {
+    prompt: "8% para duplicar", answer: 9.01, unit: " años",
+    fast: { title: "72 ÷ tasa", steps: noUnit(r72Steps(8, 2)) },
+    slow: { title: "Año por año", steps: ["100 × 1,08 = 108", "108 × 1,08 = 116,64", "y así hasta pasar 200", "año 9: 199,9 · año 10: 215,9", "= 9,01"] },
+    verdict: "Multiplicar nueve veces por 1,08 de cabeza no se hace. 72 ÷ 8 sí, y queda a una centésima.",
+  },
+  cagr: {
+    prompt: "×2 en 6 años", answer: 12.25, unit: "%",
+    fast: { title: "72 ÷ años", steps: cagrSteps(2, 6) },
+    slow: { title: "Probar tasas", steps: ["¿10%? 1,1 elevado a 6 ≈ 1,77, corto", "¿12%? 1,12 elevado a 6 ≈ 1,97, casi", "¿13%? 1,13 elevado a 6 ≈ 2,08, se pasa", "= 12,25%"] },
+    verdict: "Probar obliga a elevar a la sexta tres veces. La regla lo da en una división chica.",
+  },
+  moic: {
+    prompt: "3x en 3 años", answer: 44.2, unit: "%",
+    fast: { title: "La grilla", steps: moicSteps(3, 3) },
+    slow: { title: "Probar tasas", steps: ["¿40%? 1,4 elevado a 3 ≈ 2,74, corto", "¿45%? 1,45 elevado a 3 ≈ 3,05, se pasa", "¿44%? 1,44 elevado a 3 ≈ 2,99, casi", "= 44,2%"] },
+    verdict: "La regla del 114 diría 38%, seis puntos abajo. La grilla ya tiene la respuesta: 44.",
+  },
+  be: {
+    prompt: "12 millones ÷ 2.000", answer: 6000,
+    fast: { title: "Fijos ÷ margen unitario", steps: noUnit(beUnitsSteps(12, 5000, 3000)) },
+    slow: { title: "Probar unidades", steps: ["5.000 × 2.000 = 10 millones, corto", "7.000 × 2.000 = 14 millones, se pasa", "6.000 × 2.000 = 12 millones", "= 6.000"] },
+    verdict: "Probar es multiplicar hasta acertar. Dividir los fijos por lo que deja cada unidad lo da de una.",
   },
 } satisfies Record<string, Compare>);
 

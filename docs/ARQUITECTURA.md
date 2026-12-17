@@ -128,7 +128,7 @@ Las técnicas (lecciones) se miden con una escalera propia de 5 peldaños, calcu
 | Fijada | Bien en 3 días locales distintos (cuenta el día del jefe). Queda ganada aunque después haya un error |
 | Fluida | Últimos 3 intentos sin error y mediana bajo 2× la meta de la lección |
 | Automática | Igual, con mediana bajo la meta |
-| Máquina | Automática con intervalo de 21 días o más (desde el 3b exigirá además Elige la ruta y un caso) |
+| Máquina | Automática con intervalo de 21 días o más y, si la técnica sale en un mini caso, uno aprobado (3b·1). Elige la ruta se suma en el 3b·2 |
 
 En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea.
 
@@ -172,6 +172,8 @@ La tabla del 12 es una convención escolar sin base cognitiva. El Arsenal llega 
 Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 25 o 40.
 
 **Técnicas en la sesión (hito D):** cada técnica vencida trae 3 problemas, intercalados para que nunca salgan dos seguidos de la misma, y sin etiqueta: la técnica no se nombra al preguntar. Con cada técnica vencida, su par confundible aprendido que no vence hoy entra con 1 pregunta (máximo 2 por sesión, marcadas `bonus`, no se califican). Al acertar se muestra la ruta más corta (y la distributiva si es más larga); al fallar, los pasos y el botón "Por qué funciona" con la animación de la lección. Pares y árboles viven en `src/content/learn.ts`.
+
+**Mini caso (hito 3b·1):** tipo de contenido `Caso` en `src/core/casos.ts` (cada caso es un generador: enunciado con datos, 3 a 5 pasos encadenados y una conclusión que se elige entre tres). Cada paso es un `Problem` que se responde con Listo (sin auto-envío, para no delatar cuántas cifras lleva) y parte del resultado correcto del anterior. Se califica entero: aprobado = todos los pasos bien y la conclusión correcta; además cuenta el tiempo total contra la meta y los pasos con "dígitos bien, ceros mal". Se guarda en el registro (modo `caso`, clave `c:<caso>` el intento, `c:<caso>:<paso>` cada paso), sin cambio de formato. Hoy ofrece un **Mini caso del día** entre los casos cuya lección está aprendida (primero los no aprobados, rota por día); Aprender los lista al final del tramo 6. Una sola pantalla nueva: `src/screens/CasePlayer.tsx`, que usa el mismo Drill.
 
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
@@ -225,6 +227,8 @@ ganita/
 │   │   ├── shows.ts          shows: definición, número del público y récords del ensayo
 │   │   ├── chile.ts          generadores de Mundo real (IVA, propina, UF, dólar, tasas)
 │   │   ├── indicadores.ts    UF y dólar del día: leer, guardar, anclas y estado
+│   │   ├── finanzas.ts       generadores de regla del 72, CAGR, MOIC a TIR y punto de equilibrio
+│   │   ├── casos.ts          mini casos: generadores, calificación, caso del día
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
@@ -232,7 +236,7 @@ ganita/
 │   │   ├── techniques.json   catálogo completo de técnicas
 │   │   └── lessons/          una lección por archivo
 │   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla)
-│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Ajustes, Tiempos)
+│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Ajustes, Tiempos)
 │   └── styles/               tokens de diseño y estilos
 └── tests/                    pruebas de la lógica
 ```
@@ -250,7 +254,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
   lessons:  { "x11": { completedAt, bestBoss } },
   stats:    { days: ["2026-10-20", ...], sessions, answers },
   settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro" },
-  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show
+  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso
   meta:     { createdAt, lastBackupAt }
 }
 ```

@@ -16,7 +16,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | D · Aprender y dominio | Publicado (PR 8); Francisco lo usó el 16-12 sin molestias; faltan 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
-| 3b · Casos y matemática financiera | Ficha ampliada el 16-12 con el cruce de los libros de Francisco (8 técnicas, 5 reglas, Elige la ruta, Papel rápido); se construye después del hito 3 | Pendiente |
+| 3b · Casos y matemática financiera | Partido en 3 entregas. 3b·1 construido (4 lecciones, 3 mini casos, Máquina pide caso; PR abierto); 3b·2 y 3b·3 pendientes | Thread "Construir hito 3b Casos" |
 
 ## Pendientes abiertos
 
@@ -29,7 +29,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Validar el sonido de marimba con el interruptor de silencio apagado.
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
-- [ ] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): cuando las cifras calzan y la magnitud no, decirlo así en vez de un error genérico.
+- [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
 
 **Para cerrar el hito 1a (Francisco, en el iPhone real)**
 - [ ] Hacer las 3 lecciones nuevas (×5/×25/×125, ×9/×99, cuadrados en 5) y pasar correcciones con capturas.
@@ -64,6 +64,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: agregar IVA 5 s (repaso) y 7 s (jefe), sacar IVA 6 y 8 s, el resto 8 y 10 s; y los márgenes (1% en plata, 0,1 punto en tasas).
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 3b·1 (Francisco, en el iPhone real)**
+- [ ] Aprobar la ficha del 3b partido en 3 (tarjeta del 17-12).
+- [ ] Hacer las 4 lecciones (Regla del 72, Del múltiplo al % anual, MOIC a TIR, Punto de equilibrio) y pasar correcciones con capturas.
+- [ ] Resolver los 3 mini casos; el de la compra de empresa, bajo 2 minutos y sin errores de magnitud.
+- [ ] Calibrar metas: 72, CAGR y MOIC a 6 s en el repaso y 8 s en el jefe; equilibrio a 8 y 10 s; casos 1:15 (lanzamiento), 1:40 (cafetería) y 2:00 (compra).
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -82,6 +89,31 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+
+### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·1
+
+**Hecho**
+- El 3b se parte en 3 entregas (ficha en `docs/ROADMAP.md`). Esta es la 3b·1.
+- **4 lecciones de 6 pasos** (tramo 6, "Crecer y empatar", 12 visuales): Regla del 72 (72 ÷ tasa; sobre 15% se corrige con 72 + (r − 8) ÷ 3), Del múltiplo al % anual (42, 72, 114 y 144 ÷ años), MOIC a TIR (grilla 1,5x a 3x por 3 a 5 años e interpolación; la regla del 72 da 38% para 3x en 3 años y la TIR es 44,2%) y Punto de equilibrio (fijos ÷ margen por unidad, y fijos ÷ margen % en ventas). Generadores en `src/core/finanzas.ts`. Compara rutas, árbol "Crecer y empatar" en Herramientas, pares confundibles (72 ↔ CAGR, CAGR ↔ MOIC, equilibrio ↔ división).
+- Catálogo: técnica nueva `fin.moic-a-tir` (133 técnicas) y la regla del 72 con su límite.
+- **Tipo `Caso`** (`src/core/casos.ts`, pantalla `CasePlayer`): enunciado con datos, plan con la ecuación en palabras, pasos encadenados con reloj total, "¿Y eso significa que…?" con 3 conclusiones y resultado con tiempo contra la meta. 3 mini casos: cafetería, lanzamiento de un producto y compra de una empresa. Se guardan en el registro (modo `caso`), sin cambio de formato.
+- **Mini caso del día** en Hoy y lista de casos al final del tramo 6 en Aprender.
+- **Máquina** exige un mini caso aprobado si la técnica sale en uno.
+- **Aviso "dígitos bien, ceros mal"** en todo error (pendiente del 0.5).
+- **Mundo:** Ronda Chile muestra "0/7 lecciones" con su rótulo (antes "0/7" junto a "8 escenarios" confundía) y un candado mientras no haya lección; cada grupo de lecciones tiene su ícono (IVA, UF, %).
+
+**Verificado**
+- 243 tests (nuevos `tests/finanzas.test.ts` y `tests/mini-casos.test.ts`, 28): errores de la regla del 72 bajo 2,4% en las tasas fáciles y bajo 0,2% con la corrección; CAGR a menos de 0,5 puntos; grilla e interpolación a menos de 0,5 puntos; cada caso en 300 versiones: pasos que cuadran, opciones distintas, conclusión correcta y veredicto que no cambia entre grilla y TIR exacta. `npm run build` sin errores.
+- Jugado en 393 × 852 en oscuro y claro: Hoy, Aprender con los casos, un caso completo (enunciado, paso, conclusión y resultado), las 4 lecciones (truco, porqué y regla) y Mundo con contador y candado. Capturas en `/mnt/project-files/hito-3b/`.
+
+**Decisiones**
+- Los casos viven como generadores en `src/core/` (no en `src/content/cases/` como decía `docs/CASOS.md`): son funciones que arman números, igual que los generadores de las lecciones, y así quedan probados.
+- Un mini caso no entra al repaso espaciado como ítem: Hoy lo ofrece aparte y cuenta para Máquina.
+- Los pasos de un caso se responden con Listo, aunque la respuesta sea exacta, para no delatar cuántas cifras tiene.
+
+**Pendiente**
+- 3b·2: Elige la ruta, Papel rápido, 5 reglas nuevas; revisar Pro Tips de CaseCoach y el glosario MBB (en el PC de Francisco).
+- 3b·3: márgenes y valoración, rentabilidad anualizada, técnicas del cruce y 7 mini casos más.
 
 ### 2026-12-16 · Thread "Rediseñar Aprender y camino al dominio" · barra de pestañas cortada y qué enseña cada lección
 

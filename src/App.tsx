@@ -15,6 +15,8 @@ import { TechniqueSheet } from "./screens/TechniqueSheet";
 import { GENERATORS, problemExtras, problemId } from "./core/generators";
 import { REHEARSAL_COUNT, SHOW_BY_ID, SHOW_GOAL_MS, showKey, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
+import { CasePlayer } from "./screens/CasePlayer";
+import { CASE_BY_ID, bestCaseMs, caseKey } from "./core/casos";
 import { Mundo, ROUND_COUNT } from "./screens/Mundo";
 import { useRates } from "./ui/rates";
 import { Learn } from "./screens/Learn";
@@ -39,6 +41,7 @@ type View =
   | { type: "lesson"; id: string; from: "tabs" | "technique" }
   | { type: "technique"; id: string }
   | { type: "stage"; id: ShowId }
+  | { type: "case"; id: string; from: Tab }
   | { type: "settings" }
   | { type: "times" };
 
@@ -283,6 +286,30 @@ export default function App() {
     );
   }
 
+  if (view.type === "case") {
+    const def = CASE_BY_ID[view.id];
+    return (
+      <div className="app">
+        <CasePlayer
+          key={view.id}
+          def={def}
+          best={bestCaseMs(progress.log, def.id)}
+          onAnswer={onAnswer}
+          onGraded={(g) => setProgress((p) => {
+            const at = Date.now();
+            const today = dayKey(at);
+            return {
+              ...p,
+              log: appendLog(p.log, { at, key: caseKey(def.id), a: g.stepsOk, b: g.total, ms: g.ms, ok: g.passed, mode: "caso" }),
+              stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
+            };
+          })}
+          onExit={() => { setView({ type: "tabs" }); setTab(view.from); }}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "drill") {
     return (
       <div className="app">
@@ -389,6 +416,7 @@ export default function App() {
           onSettings={() => setView({ type: "settings" })}
           onArsenal={() => setTab("arsenal")}
           onGuarda={startGuarda}
+          onCase={(id) => setView({ type: "case", id, from: "hoy" })}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} />}
@@ -400,6 +428,7 @@ export default function App() {
           onArsenal={() => setTab("arsenal")}
           onShows={() => setTab("shows")}
           onMundo={() => setTab("mundo")}
+          onCase={(id) => setView({ type: "case", id, from: "aprender" })}
         />
       )}
       {tab === "shows" && (

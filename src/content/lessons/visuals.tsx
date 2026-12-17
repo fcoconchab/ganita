@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactElement, useEffect, useState } from "reac
 import { ACC, GOOD, Replay, fade, rise, useReplay } from "./kit";
 import { CASOS_VISUALS } from "./visualsCasos";
 import { CHILE_VISUALS } from "./visualsChile";
+import { FINANZAS_VISUALS } from "./visualsFinanzas";
 import { METODOS_VISUALS } from "./visualsMetodos";
 import { RETENER_VISUALS } from "./visualsRetener";
 import { SHOWS_VISUALS } from "./visualsShows";
@@ -308,5 +309,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   ...VEDICO_VISUALS,
   ...RETENER_VISUALS,
   ...CHILE_VISUALS,
+  ...FINANZAS_VISUALS,
 };
 

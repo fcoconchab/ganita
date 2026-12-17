@@ -5,7 +5,7 @@ import { dolarAnchor, ratesStatus, shortDate, ufAnchor, ufInDollars, type Quote,
 import type { Progress } from "../core/storage";
 import { CHILE_LESSON_IDS, LESSONS } from "../content/lessons";
 import { lessonPacing } from "../core/ladder";
-import { IconRefresh } from "../ui/icons";
+import { IconLock, IconRefresh } from "../ui/icons";
 import type { RatesState } from "../ui/rates";
 import { Node } from "./Learn";
 
@@ -22,10 +22,10 @@ interface Props {
 /** Preguntas de la Ronda Chile. */
 export const ROUND_COUNT = 8;
 
-const GROUPS: { title: string; note: string; ids: string[] }[] = [
-  { title: "Compras", note: "IVA y la cuenta del restorán", ids: ["iva", "siniva", "propina"] },
-  { title: "UF y dólar", note: "Con el valor de hoy", ids: ["uf", "dolar"] },
-  { title: "Rentabilidades", note: "Créditos, depósitos e inflación", ids: ["tasa", "real"] },
+const GROUPS: { title: string; note: string; icon: string; ids: string[] }[] = [
+  { title: "Compras", note: "IVA y la cuenta del restorán", icon: "IVA", ids: ["iva", "siniva", "propina"] },
+  { title: "UF y dólar", note: "Con el valor de hoy", icon: "UF", ids: ["uf", "dolar"] },
+  { title: "Rentabilidades", note: "Créditos, depósitos e inflación", icon: "%", ids: ["tasa", "real"] },
 ];
 
 /** 41.558,04 → ["41.558", "04"] (sin redondear la parte entera). */
@@ -115,20 +115,26 @@ export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique
             <span className="eyebrow">Ronda Chile</span>
             <h3 className="card-title" style={{ fontSize: 21 }}>{ROUND_COUNT} escenarios mezclados</h3>
           </div>
-          <span className="m-round-n num">{learned.length}/{lessons.length}</span>
+          {/* el contador es de lecciones aprendidas, no de escenarios: lo dice abajo */}
+          <span className="m-round-count">
+            <b className="num">{learned.length}<small>/{lessons.length}</small></b>
+            <span>lecciones</span>
+          </span>
         </div>
         <p className="small muted">
           {learned.length
             ? `Arriendos, cuentas, compras en dólares y créditos, con ${learned.length === 1 ? "la lección" : `las ${learned.length} lecciones`} de plata que ya aprendiste. Es práctica: no mueve tus repasos.`
-            : "Aprende tu primera lección de abajo y la ronda se abre: arriendos en UF, cuentas con propina, compras en dólares."}
+            : "Ocho cuentas con contexto: arriendos en UF, cuentas con propina, compras en dólares. Mezcla las lecciones de plata que vayas aprendiendo."}
         </p>
-        <button className="btn block" disabled={!learned.length} onClick={onRound}>Jugar la ronda</button>
+        {learned.length
+          ? <button className="btn block" onClick={onRound}>Jugar la ronda</button>
+          : <div className="m-locked"><IconLock /><span>Se abre con tu primera lección de abajo</span></div>}
       </div>
 
       {GROUPS.map((g) => (
         <section key={g.title} className="tramo">
           <div className="tramo-head">
-            <span className="tramo-n shows">$</span>
+            <span className={`tramo-n shows${g.icon.length > 2 ? " tiny" : g.icon.length > 1 ? " small" : ""}`}>{g.icon}</span>
             <span className="tramo-name">
               <b>{g.title}</b>
               <span className="small muted">{g.note}</span>
