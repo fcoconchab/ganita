@@ -25,7 +25,7 @@ export const pctLesson: Lesson = {
     {
       type: "rule",
       title: "Con el 1% armas el resto",
-      body: "El 1% es correr la coma dos lugares: 1% de 150 = 1,5. Con eso, 34% de 150 = 3 × 15 + 4 × 1,5 = 51.",
+      body: "El 1% es correr la coma dos lugares: 1% de 150 = 1,5. Con eso, 34% de 150 = 3 × 15 + 4 × 1,5 = 51. Sobre 50%, resta el complemento: 80% de 33 = 33 − 20% de 33 = 33 − 6,6 = 26,4.",
       visual: "pct-rule",
     },
     {

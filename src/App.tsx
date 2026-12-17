@@ -8,7 +8,10 @@ import { mergeProgress } from "./core/backup";
 import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type Progress, type Settings as SettingsT } from "./core/storage";
 import { CHILE_LESSON_IDS, LESSONS } from "./content/lessons";
 import { VISUALS } from "./content/lessons/visuals";
-import { CONFUSES, longRouteOf } from "./content/learn";
+import { CONFUSES, META, TREES, longRouteOf } from "./content/learn";
+import { routeKey, routeRound, type RouteDeps } from "./core/route";
+import { PAPER_ROUND, paperKey, paperRound } from "./core/papel";
+import { PaperIntro } from "./screens/PaperIntro";
 import { lessonLadder, pizarraLevel } from "./core/ladder";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_PEEK_MS, GUARDA_ROUNDS, guardaKey, guardaLevel, guardaRound, masked } from "./core/guarda";
 import { TechniqueSheet } from "./screens/TechniqueSheet";
@@ -42,6 +45,7 @@ type View =
   | { type: "technique"; id: string }
   | { type: "stage"; id: ShowId }
   | { type: "case"; id: string; from: Tab }
+  | { type: "paper" }
   | { type: "settings" }
   | { type: "times" };
 
@@ -102,11 +106,13 @@ export default function App() {
   const onAnswer = useCallback((r: DrillResult) => {
     setProgress((p) => {
       const at = Date.now();
-      const log = appendLog(p.log, {
+      let log = appendLog(p.log, {
         at, key: r.key, a: r.a, b: r.b, ms: r.ms, ok: r.ok, mode: r.mode,
         ...(r.key.startsWith("f:") && !FACT_BY_ID[r.key]?.pow ? {} : { answer: r.answer }),
         ...(r.retry ? { retry: true } : {}), ...(r.skipped ? { skip: true } : {}),
       });
+      // Elige la ruta: la elección va aparte, por la lección de la ruta correcta (cuenta para Máquina)
+      if (r.route) log = appendLog(log, { at, key: routeKey(r.route.lesson), a: 0, b: 0, ms: r.route.ms, ok: r.route.ok, mode: "ruta" });
       if (!r.key.startsWith("f:")) return { ...p, log };
       const prev = p.items[r.key] ?? newItem(at);
       const attempt = { ok: r.ok, ms: r.ms, at };
@@ -239,6 +245,34 @@ export default function App() {
     setView({ type: "drill", title: "Ronda Chile", mode: "review", questions: qs, fastMs: 4000, before: progress.items, note: "Práctica con contexto: no cambia la fecha de tus repasos." });
   };
 
+  /** Elige la ruta: 10 problemas de lo aprendido; primero la técnica, después la cuenta. No cambia los repasos. */
+  const startRoute = () => {
+    const rand = rng(Date.now());
+    const byId = (id: string) => LESSONS.find((l) => l.id === id)!;
+    const deps: RouteDeps = {
+      trees: TREES, opOf: (id) => META[id].op, confuses: CONFUSES, title: (id) => byId(id).title,
+      generate: (id, r) => GENERATORS[byId(id).techniqueId](r),
+    };
+    const qs: DrillQuestion[] = routeRound((id) => !!progress.lessons[id], deps, rand).map((q) => {
+      const p = q.problem;
+      return {
+        key: `l:${q.from}:${problemId(p)}`, a: p.a, b: p.b, answer: p.answer, op: p.op, steps: p.steps,
+        stepsTitle: q.options[q.correct].label, ...problemExtras(p),
+        choose: { options: q.options.map((o) => ({ label: o.label, lesson: o.lesson })), correct: q.correct, why: q.why },
+      };
+    });
+    setView({ type: "drill", title: "Elige la ruta", mode: "ruta", questions: qs, fastMs: 4000, before: progress.items, note: "Antes de la ruta, la precisión: lo que mueve la respuesta menos de 2% se redondea o se ignora. Práctica: no cambia la fecha de tus repasos." });
+  };
+
+  /** Papel rápido: 8 cuentas largas con metas y registro propios (modo "papel"). */
+  const startPaper = () => {
+    const rand = rng(Date.now());
+    const qs: DrillQuestion[] = paperRound(rand).map(({ kind, problem: p }) => ({
+      key: paperKey(kind), a: p.a, b: p.b, answer: p.answer, op: p.op, steps: p.steps, stepsTitle: "En la hoja", ...problemExtras(p),
+    }));
+    setView({ type: "drill", title: `Papel rápido · ${PAPER_ROUND} cuentas`, mode: "papel", questions: qs, fastMs: 30_000, before: progress.items, note: "Con papel: tiempos aparte, no se mezclan con los de cabeza ni cambian tus repasos." });
+  };
+
   /** Guarda y calcula: 10 rondas al nivel actual. Queda en el registro con modo "guarda". */
   const startGuarda = () => {
     const d = guardaLevel(progress.log);
@@ -286,6 +320,14 @@ export default function App() {
     );
   }
 
+  if (view.type === "paper") {
+    return (
+      <div className="app">
+        <PaperIntro progress={progress} onStart={startPaper} onExit={() => { setView({ type: "tabs" }); setTab("aprender"); }} />
+      </div>
+    );
+  }
+
   if (view.type === "case") {
     const def = CASE_BY_ID[view.id];
     return (
@@ -293,14 +335,14 @@ export default function App() {
         <CasePlayer
           key={view.id}
           def={def}
-          best={bestCaseMs(progress.log, def.id)}
+          bestOf={(paper) => bestCaseMs(progress.log, def.id, paper)}
           onAnswer={onAnswer}
-          onGraded={(g) => setProgress((p) => {
+          onGraded={(g, paper) => setProgress((p) => {
             const at = Date.now();
             const today = dayKey(at);
             return {
               ...p,
-              log: appendLog(p.log, { at, key: caseKey(def.id), a: g.stepsOk, b: g.total, ms: g.ms, ok: g.passed, mode: "caso" }),
+              log: appendLog(p.log, { at, key: caseKey(def.id, paper), a: g.stepsOk, b: g.total, ms: g.ms, ok: g.passed, mode: "caso" }),
               stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
             };
           })}
@@ -417,6 +459,7 @@ export default function App() {
           onArsenal={() => setTab("arsenal")}
           onGuarda={startGuarda}
           onCase={(id) => setView({ type: "case", id, from: "hoy" })}
+          onRoute={startRoute}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} />}
@@ -429,6 +472,7 @@ export default function App() {
           onShows={() => setTab("shows")}
           onMundo={() => setTab("mundo")}
           onCase={(id) => setView({ type: "case", id, from: "aprender" })}
+          onPaper={() => setView({ type: "paper" })}
         />
       )}
       {tab === "shows" && (

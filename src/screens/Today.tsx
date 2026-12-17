@@ -11,6 +11,7 @@ import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
 import { IconChevron, IconSettings } from "../ui/icons";
 import { bestCaseMs, caseKey, caseOfDay, clock } from "../core/casos";
+import { ROUTE_ROUND, routeReady, routeScore } from "../core/route";
 
 interface Props {
   progress: Progress;
@@ -23,6 +24,7 @@ interface Props {
   onArsenal: () => void;
   onGuarda: () => void;
   onCase: (id: string) => void;
+  onRoute: () => void;
 }
 
 const BACKUP_NUDGE_DAYS = 14;
@@ -48,7 +50,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase }: Props) {
+export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -154,6 +156,30 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
               <div className="row" style={{ gap: 10 }}>
                 <span className="guarda-dots" aria-hidden="true">{Array.from({ length: GUARDA_ROUNDS }, (_, k) => <i key={k} className={k < g.ok ? "on" : ""} />)}</span>
                 <span className="small muted">{g.ok} de {g.played} bien{g.digits < GUARDA_MAX ? ` · con ${GUARDA_PASS} subes a ${g.digits + 1}` : ""}</span>
+              </div>
+            )}
+          </button>
+        );
+      })()}
+
+      {routeReady((id) => !!progress.lessons[id]) && (() => {
+        const sc = routeScore(progress.log);
+        const recent = progress.log.filter((e) => e.mode === "ruta" && e.key.startsWith("r:")).slice(-ROUTE_ROUND);
+        return (
+          <button className="card route-card" onClick={onRoute}>
+            <div className="row">
+              <span className="route-art" aria-hidden="true"><i /><i className="on" /><i /></span>
+              <span style={{ display: "flex", flexDirection: "column", gap: 3, textAlign: "left", minWidth: 0 }}>
+                <span className="eyebrow">Elige la ruta · {ROUTE_ROUND} problemas</span>
+                <b className="card-title">¿Qué técnica uso?</b>
+                <span className="small muted">Primero eliges la ruta, después calculas. Unos 2 minutos.</span>
+              </span>
+              <IconChevron />
+            </div>
+            {sc.total > 0 && (
+              <div className="row" style={{ gap: 10 }}>
+                <span className="guarda-dots" aria-hidden="true">{recent.map((e, k) => <i key={k} className={e.ok ? "on" : ""} />)}</span>
+                <span className="small muted">{sc.ok} de {sc.total} rutas bien</span>
               </div>
             )}
           </button>

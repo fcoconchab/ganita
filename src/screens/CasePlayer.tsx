@@ -14,11 +14,11 @@ const unitText = (u?: string) => (!u ? "" : u === "%" || u === "x" ? u : ` ${u}`
 
 interface Props {
   def: CaseDef;
-  /** mejor tiempo aprobado antes de este intento */
-  best: number | null;
+  /** mejor tiempo aprobado antes de este intento (de cabeza o con papel) */
+  bestOf: (paper: boolean) => number | null;
   onAnswer?: (r: DrillResult) => void;
   /** el intento terminó: se guarda en el registro */
-  onGraded: (g: CaseGrade) => void;
+  onGraded: (g: CaseGrade, paper: boolean) => void;
   onExit: () => void;
 }
 
@@ -27,7 +27,11 @@ type Phase = "brief" | "steps" | "conclusion" | "result";
 /** Espacios duros alrededor de ×, ÷, − y + para que una fórmula no se corte entre líneas. */
 const keepTogether = (t: string) => t.replace(/ ([×÷−+=→]) /g, "\u00a0$1\u00a0");
 
-export function CasePlayer({ def, best, onAnswer, onGraded, onExit }: Props) {
+export function CasePlayer({ def, bestOf, onAnswer, onGraded, onExit }: Props) {
+  const [paper, setPaper] = useState(false);
+  const best = bestOf(paper);
+  // el mejor de antes de este intento (al guardar, el registro ya trae el nuevo)
+  const bestBefore = useRef<number | null>(null);
   const [seed, setSeed] = useState(() => Date.now());
   const run = useMemo(() => def.make(rng(seed)), [def, seed]);
   const [phase, setPhase] = useState<Phase>("brief");
@@ -39,12 +43,12 @@ export function CasePlayer({ def, best, onAnswer, onGraded, onExit }: Props) {
   const questions = useMemo<DrillQuestion[]>(() => run.steps.map((s, k) => {
     const p = s.problem;
     return {
-      key: caseStepKey(def.id, k), a: p.a, b: p.b, answer: p.answer, op: p.op, steps: p.steps, stepsTitle: s.title,
-      display: { ...p.display!, lead: `Paso ${k + 1} de ${run.steps.length} · ${s.title}` },
+      key: caseStepKey(def.id, k, paper), a: p.a, b: p.b, answer: p.answer, op: p.op, steps: p.steps, stepsTitle: s.title,
+      display: { ...p.display!, lead: `Paso ${k + 1} de ${run.steps.length} · ${s.title}${paper ? " · con papel" : ""}` },
       ...(p.comma ? { comma: true } : {}), ...(p.tol ? { tol: p.tol } : {}),
       scaffold: <span className="case-formula">{keepTogether(s.formula)}</span>,
     };
-  }), [run, def.id]);
+  }), [run, def.id, paper]);
 
   const pick = (k: number) => {
     if (picked !== null) return;
@@ -54,7 +58,7 @@ export function CasePlayer({ def, best, onAnswer, onGraded, onExit }: Props) {
     const steps: StepResult[] = results.map((r) => ({ ok: r.ok, ms: r.ms, answer: r.answer, typed: r.typed, skipped: r.skipped }));
     const g = gradeCase(steps, ok, def.goalMs);
     setGrade(g);
-    if (!graded.current) { graded.current = true; onGraded(g); }
+    if (!graded.current) { graded.current = true; onGraded(g, paper); }
     setTimeout(() => { setPhase("result"); if (g.passed) sfx.milestone(); }, 900);
   };
 
@@ -115,9 +119,16 @@ export function CasePlayer({ def, best, onAnswer, onGraded, onExit }: Props) {
             ))}
           </ol>
           <p className="small muted">Antes de los números, la ecuación en palabras. Cada paso parte del resultado correcto del anterior y al final eliges la conclusión. Un cero de más cuenta como error.</p>
+          <button className={`paper-switch${paper ? " on" : ""}`} role="switch" aria-checked={paper} onClick={() => setPaper((v) => !v)}>
+            <span className="paper-knob" aria-hidden="true" />
+            <span className="node-text">
+              <b>Con papel</b>
+              <span className="small muted">{paper ? "Escribe en la hoja y teclea solo el resultado. Récord aparte; no cuenta para Máquina." : "De cabeza. Cuenta para el peldaño Máquina."}</span>
+            </span>
+          </button>
         </div>
         <div className="lesson-foot">
-          <button className="btn block" onClick={() => setPhase("steps")}>Empezar · el reloj parte</button>
+          <button className="btn block" onClick={() => { bestBefore.current = best; setPhase("steps"); }}>Empezar · el reloj parte</button>
         </div>
       </div>
     );
@@ -153,7 +164,8 @@ export function CasePlayer({ def, best, onAnswer, onGraded, onExit }: Props) {
 
   // resultado
   const g = grade!;
-  const record = g.passed && (best === null || g.ms < best);
+  const prev = bestBefore.current;
+  const record = g.passed && (prev === null || g.ms < prev);
   return (
     <div className="drill">
       {top}
@@ -161,7 +173,7 @@ export function CasePlayer({ def, best, onAnswer, onGraded, onExit }: Props) {
         <span className={`pill ${g.passed ? "good" : "accent"}`}>{g.passed ? (g.underGoal ? "Resuelto bajo la meta" : "Caso resuelto") : "Casi: vuelve a intentarlo"}</span>
         <div className={`result-big num${g.underGoal ? " gold" : ""}`}>{clock(g.ms)}</div>
         <p className="muted">
-          Meta {clock(def.goalMs)}{record && best !== null ? ` · récord: antes ${clock(best)}` : best !== null ? ` · tu mejor ${clock(best)}` : ""}
+          Meta {clock(def.goalMs)}{paper ? " · con papel" : ""}{record && prev !== null ? ` · récord: antes ${clock(prev)}` : prev !== null ? ` · tu mejor ${clock(prev)}` : ""}
         </p>
         <div className="case-steps">
           {run.steps.map((s, k) => {
@@ -184,7 +196,7 @@ export function CasePlayer({ def, best, onAnswer, onGraded, onExit }: Props) {
         {g.zeros > 0 && <span className="zeros-chip">{g.zeros === 1 ? "1 paso" : `${g.zeros} pasos`} con dígitos bien y ceros mal</span>}
         <p className="small muted">
           {g.passed
-            ? "Queda en tu registro: cuenta para el peldaño Máquina de las técnicas que usa."
+            ? paper ? "Con papel: queda en tu registro con récord aparte. De cabeza es el que cuenta para Máquina." : "Queda en tu registro: cuenta para el peldaño Máquina de las técnicas que usa."
             : `${g.stepsOk} de ${g.total} pasos bien${g.conclusionOk ? " y la conclusión correcta" : ""}. Con números nuevos cada vez, repetirlo es practicar, no memorizar.`}
         </p>
       </div>

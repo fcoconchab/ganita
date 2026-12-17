@@ -18,7 +18,9 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  const isPage = req.mode === "navigate";
+  const path = new URL(req.url).pathname;
+  // solo la app guarda su página como index.html; otras páginas (la hoja para imprimir) van por su cuenta
+  const isPage = req.mode === "navigate" && (path.endsWith("/") || path.endsWith("/index.html"));
   if (isPage) {
     e.respondWith(
       fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copy)); return res; })

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ganita · Hoja de dos columnas</title>
+<style>
+  /* Hoja para imprimir (Papel rápido, hito 3b·2). Blanco y negro a propósito: es para la impresora. */
+  @page { size: A4; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; color: #1b1f27; background: #f3f4f6; }
+  .page { width: 186mm; min-height: 273mm; margin: 16px auto; padding: 8mm; background: #fff; box-shadow: 0 2px 16px rgba(0,0,0,.08); display: flex; flex-direction: column; }
+  header { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8mm; padding-bottom: 4mm; border-bottom: 1.5px solid #1b1f27; }
+  header label { display: flex; flex-direction: column; gap: 2mm; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+  header span { border-bottom: 1px solid #9ca3af; height: 7mm; }
+  .eq { margin: 4mm 0; padding: 3mm 4mm; border: 1px dashed #9ca3af; border-radius: 3mm; }
+  .eq b { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; margin-bottom: 8mm; }
+  .cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #9ca3af; border-radius: 3mm; overflow: hidden; }
+  .col { position: relative; padding: 3mm 4mm; background-image: repeating-linear-gradient(to bottom, transparent 0 8.5mm, #e5e7eb 8.5mm 8.8mm); background-position: 0 10mm; }
+  .col + .col { border-left: 2px solid #1b1f27; }
+  .col h2 { margin: 0 0 1mm; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+  .col .unit { font-size: 10px; color: #9ca3af; }
+  .zeros { position: absolute; right: 0; top: 10mm; bottom: 0; width: 14mm; border-left: 1px dotted #9ca3af; }
+  .zeros::before { content: "ceros"; position: absolute; top: -6mm; left: 2mm; font-size: 9px; color: #9ca3af; }
+  footer { display: grid; grid-template-columns: 1fr 2fr; gap: 6mm; margin-top: 4mm; }
+  footer div { border: 1px solid #1b1f27; border-radius: 3mm; padding: 2.5mm 4mm; min-height: 16mm; }
+  footer b { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+  ol { margin: 3mm 0 0; padding-left: 5mm; color: #4b5563; font-size: 11px; columns: 2; column-gap: 8mm; }
+  .bar { text-align: center; margin: 16px; }
+  .bar button { font: 600 15px system-ui, sans-serif; padding: 12px 22px; border-radius: 12px; border: 0; background: #1b1f27; color: #fff; }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; } .bar { display: none; } }
+</style>
+</head>
+<body>
+  <div class="bar"><button onclick="window.print()">Imprimir</button></div>
+  <div class="page">
+    <header>
+      <label>Caso<span></span></label>
+      <label>Fecha<span></span></label>
+      <label>Tiempo<span></span></label>
+    </header>
+    <div class="eq"><b>1 · La ecuación en palabras (antes de los números)</b></div>
+    <div class="cols">
+      <div class="col">
+        <h2>2 · Estructura</h2>
+        <div class="unit">qué se calcula y su unidad</div>
+      </div>
+      <div class="col">
+        <h2>Cuentas</h2>
+        <div class="unit">una operación por línea · encierra cada subtotal</div>
+        <div class="zeros"></div>
+      </div>
+    </div>
+    <footer>
+      <div><b>5 · ¿Magnitud OK?</b></div>
+      <div><b>Y eso significa que…</b></div>
+    </footer>
+    <ol>
+      <li>La ecuación en palabras antes de los números.</li>
+      <li>Dos columnas: estructura a la izquierda, cuentas a la derecha.</li>
+      <li>Unidad arriba de cada columna; ceros al margen, vuelven al final.</li>
+      <li>Una operación por línea; encierra cada subtotal.</li>
+      <li>Chequea la magnitud y di la conclusión.</li>
+    </ol>
+  </div>
+</body>
+</html>

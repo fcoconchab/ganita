@@ -4,6 +4,7 @@ import { isFading, median } from "./mastery";
 import { DAY, type ItemState } from "./srs";
 import { skillKey } from "./daily";
 import { caseOkFor } from "./casos";
+import { routeOkFor } from "./route";
 import { dayKey, type Progress } from "./storage";
 
 export type Stage = "nueva" | "aprendida" | "fijada" | "fluida" | "automatica" | "maquina";
@@ -25,7 +26,7 @@ export const STAGE_RULE: Record<Exclude<Stage, "nueva">, string> = {
   fijada: "Bien en 3 días distintos, contando el del jefe",
   fluida: "Mediana de los últimos 3 repasos bajo 2× la meta, sin errores",
   automatica: "Mediana bajo la meta en los repasos mezclados de Hoy",
-  maquina: "Automática, con repaso cada 21 días o más y, si la técnica sale en un mini caso, uno aprobado",
+  maquina: "Automática, con repaso cada 21 días o más, su ruta elegida bien 3 veces seguidas y, si la técnica sale en un mini caso, uno aprobado",
 };
 
 /** Días distintos con un repaso bien para quedar Fijada. */
@@ -58,7 +59,7 @@ export const okDaysOf = (st: ItemState | undefined) =>
  * - Fijada queda ganada aunque después haya un error (el error se ve en Fluida y Automática).
  * - Fluida, Automática y Máquina miran los últimos 3 intentos: un error baja a Fijada hasta recuperarse.
  */
-export function ladderOf(learned: boolean, st: ItemState | undefined, targetMs: number, now: number, caseOk?: boolean): LadderState {
+export function ladderOf(learned: boolean, st: ItemState | undefined, targetMs: number, now: number, caseOk?: boolean, routeOk?: boolean): LadderState {
   const hist = st?.history ?? [];
   const last = hist.slice(-3);
   const med = median(last.map((a) => a.ms));
@@ -83,7 +84,11 @@ export function ladderOf(learned: boolean, st: ItemState | undefined, targetMs: 
     const days = Math.max(1, Math.ceil(MACHINE_INTERVAL - (st?.interval ?? 0)));
     return { ...base, stage: "automatica", level: 4, next: `Para Máquina: seguir así hasta que el repaso quede cada ${MACHINE_INTERVAL} días (faltan unos ${days})` };
   }
-  // desde el 3b: si la técnica sale en un mini caso, Máquina pide además haber aprobado uno
+  // desde el 3b·2: si la técnica entra a Elige la ruta, Máquina pide elegirla bien 3 veces seguidas
+  if (routeOk === false) {
+    return { ...base, stage: "automatica", level: 4, next: "Para Máquina: elegir bien su ruta 3 veces seguidas en Elige la ruta" };
+  }
+  // desde el 3b·1: si la técnica sale en un mini caso, Máquina pide además haber aprobado uno
   if (caseOk === false) {
     return { ...base, stage: "automatica", level: 4, next: "Para Máquina: aprobar un mini caso que la use" };
   }
@@ -129,7 +134,7 @@ export function pacing<L extends PacingLesson>(
 
 /** Peldaño de una lección según el progreso guardado. */
 export const lessonLadder = (p: Progress, l: PacingLesson, now: number) =>
-  ladderOf(!!p.lessons[l.id], p.items[skillKey(l.id)], l.targetMs, now, caseOkFor(p.log, l.id));
+  ladderOf(!!p.lessons[l.id], p.items[skillKey(l.id)], l.targetMs, now, caseOkFor(p.log, l.id), routeOkFor(p.log, l.id));
 
 /** Ritmo de lo nuevo según el progreso guardado, en el orden de `lessons`. */
 export const lessonPacing = <L extends PacingLesson>(p: Progress, lessons: L[], now: number) =>

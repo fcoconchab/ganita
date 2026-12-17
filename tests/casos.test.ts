@@ -150,7 +150,10 @@ describe("bloques de 10%, 5% y 1%", () => {
       expect(e.b % 2).toBe(0);
       expect(e.answer).toBeCloseTo((e.a * e.b) / 100, 9);
       const h = pct(r, { hard: true });
-      expect([1, 2, 3, 4]).toContain(h.a % 10);
+      // regla (10% y 1%) o, desde el 3b·2, sobre 50% por complemento
+      if (h.a > 50) expect(h.steps[0]).toBe(`100% − ${h.a}% = ${100 - h.a}%`);
+      else expect([1, 2, 3, 4]).toContain(h.a % 10);
+      expect(h.answer).toBeCloseTo((h.a * h.b) / 100, 9);
       expect(h.b % 10).toBe(0);
       expect(typeable(h.answer)).toBe(true);
     }
@@ -223,10 +226,16 @@ describe("ceros y magnitudes", () => {
     for (let i = 0; i < 400; i++) {
       for (const p of [mag(r, { hard: false }), mag(r, { hard: true })]) {
         asks.add(p.display!.ask!);
-        expect(typeable(p.answer)).toBe(true);
+        // decimales como enteros: hasta 2 decimales (21,28); el resto, a lo más 1
+        const dec = p.op === "×" && !p.display!.unit;
+        expect(dec ? /^\d{1,3}(,\d{1,2})?$/.test(answerText(p.answer)) : typeable(p.answer), answerText(p.answer)).toBe(true);
         if (p.display!.unit === "millones") {
           const total = p.op === "×" ? p.a * p.b : p.a; // billion y billón guardan el total en a
           expect(total / 1e6, JSON.stringify(p.display)).toBeCloseTo(p.answer, 6);
+        } else if (p.op === "×") {
+          // decimales como enteros (3b·2): 5,6 × 3,8 = 21,28
+          expect(p.a * p.b).toBeCloseTo(p.answer, 9);
+          expect(p.steps[0]).toBe(`${Math.round(p.a * 10)} × ${Math.round(p.b * 10)} = ${fmt(Math.round(p.a * 10) * Math.round(p.b * 10))}`);
         } else {
           expect(p.a / p.b).toBeCloseTo(p.answer, 9);
         }

@@ -25,7 +25,7 @@ export const r72Lesson: Lesson = {
     {
       type: "rule",
       title: "Triplicar, cuadruplicar y tasas altas",
-      body: "Para triplicar usa 114 y para cuadruplicar 144: al 8%, 114 ÷ 8 = 14,25 años (exacto 14,27). Sobre 15% el 72 se queda corto y hay que subirlo: 72 + (tasa − 8) ÷ 3. Al 20% son 76, y 76 ÷ 20 = 3,8 años, igual que el exacto. Con 72 darían 3,6.",
+      body: "Para triplicar usa 114 y para cuadruplicar 144: al 8%, 114 ÷ 8 = 14,25 años (exacto 14,27). Sobre 15% el 72 se queda corto y hay que subirlo: 72 + (tasa − 8) ÷ 3. Al 20% son 76, y 76 ÷ 20 = 3,8 años, igual que el exacto. Con 72 darían 3,6. Al revés, tasa × años dice el múltiplo: 8% por 12 años da 96, o sea ×2,5 (42 es ×1,5, 72 es ×2, 114 es ×3, 144 es ×4 y 168 es ×5, entre 6% y 10%). Al 10% cada año es ×1,1: 1,1 × 1,1 = 1,21.",
       visual: "r72-rule",
     },
     {
