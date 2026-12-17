@@ -1,6 +1,6 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "../core/facts";
-import { answerText, tolText, typedNumber, withinTol, type Display, type Op, type Part, type PromptPart, type Tol } from "../core/generators";
+import { answerText, tolText, typedNumber, withinTol, zerosOff, type Display, type Op, type Part, type PromptPart, type Tol } from "../core/generators";
 import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
 import { IconClose } from "./icons";
@@ -60,10 +60,15 @@ export interface DrillResult {
   retry: boolean;
   mode: DrillMode;
   bonus?: boolean;
+  /** lo que se tecleó, como número (para detectar "dígitos bien, ceros mal") */
+  typed?: number;
 }
 
-/** "show": ensayo de un show, con reloj y sin reintentos, como el jefe. "guarda": Guarda y calcula, sin reintentos pero con los pasos. */
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda";
+/**
+ * "show": ensayo de un show, con reloj y sin reintentos, como el jefe. "guarda": Guarda y calcula, sin reintentos pero con los pasos.
+ * "caso": paso de un mini caso, sin reintentos (el caso se califica entero) y con el camino al fallar.
+ */
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso";
 
 /** Cómo salió cada pregunta: se dibuja como una cuenta en la fila de arriba (y en el resumen). */
 export type Mark = "fast" | "ok" | "bad" | "skip";
@@ -245,7 +250,11 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const settle = useCallback((ok: boolean, skipped: boolean) => {
     if (!q) return;
     const ms = Math.round(performance.now() - t0.current);
-    const r: DrillResult = { key: q.key, a: q.a, b: q.b, answer: q.answer, ok, ms, skipped, retry: !!q.retry, mode, ...(q.bonus ? { bonus: true } : {}) };
+    const typed = typedNumber(inputRef.current);
+    const r: DrillResult = {
+      key: q.key, a: q.a, b: q.b, answer: q.answer, ok, ms, skipped, retry: !!q.retry, mode,
+      ...(q.bonus ? { bonus: true } : {}), ...(Number.isFinite(typed) ? { typed } : {}),
+    };
     results.current.push(r);
     onAnswer?.(r);
     const mark = markOf(r, fastMs);
@@ -270,7 +279,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     sfx.bad();
     haptic("bad");
     const n = requeued.current[q.key] ?? 0;
-    if (!quiet && mode !== "guarda" && n < MAX_REQUEUE) {
+    if (!quiet && mode !== "guarda" && mode !== "caso" && n < MAX_REQUEUE) {
       requeued.current[q.key] = n + 1;
       const at = requeueIndex(i, queue.length);
       setQueue((qs) => { const c = [...qs]; c.splice(at, 0, { ...q, isNew: false, retry: true }); return c; });
@@ -343,7 +352,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const routeSteps = (q.steps ?? []).filter((s) => !s.startsWith("= "));
   const tapToGo = (status === "bad" && !quiet) || (status === "ok" && holdOk);
   const typedVal = typedNumber(input);
-  const off = q.tol && status !== "ask" && Number.isFinite(typedVal) ? offText(typedVal, q.answer, q.tol) : null;
+  const off = q.tol && (q.tol.rel || q.tol.abs) && status !== "ask" && Number.isFinite(typedVal) ? offText(typedVal, q.answer, q.tol) : null;
+  // el error más repetido: los dígitos están bien y la coma o los ceros no
+  const zeros = status === "bad" && zerosOff(typedVal, q.answer, q.tol);
   const pz = q.pizarra;
   const writingPart = !!pz && pz.level <= 2 && partIdx < pz.parts.length && status === "ask";
 
@@ -379,7 +390,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         <div key={`p${i}`} className={`problem num enter${q.display?.parts.some((p) => typeof p !== "string" && "br" in p) ? " lines" : ""}`} aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
           <Prompt q={q} />
         </div>
-        {q.display?.ask && <div className="ask">{q.display.ask}{q.tol && <span className="tol-chip">{tolText(q.tol)}</span>}</div>}
+        {q.display?.ask && <div className="ask">{q.display.ask}{q.tol && tolText(q.tol) && <span className="tol-chip">{tolText(q.tol)}</span>}</div>}
         {pz && (
           <div className={`pizarra lv${pz.level}`} aria-label="Pizarra">
             {pz.parts.map((pt, k) => {
@@ -411,7 +422,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </div>
         <div className="under">
           {status === "ok" && showTime && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
-          {off && <span key={`x${i}`} className={`exact-chip${status === "bad" ? " bad" : ""}`}>exacto {unit === "US$" ? `US$ ${fmt(q.answer)}` : `${fmt(q.answer)}${unit === "%" ? "%" : unit && unit.length <= 3 ? ` ${unit}` : ""}`}{off.endsWith("%") && Number(off.slice(2, -1).replace(",", ".")) > 25 ? "" : ` · ${off}`}</span>}
+          {zeros && <span key={`z${i}`} className="zeros-chip">Dígitos bien, ceros mal</span>}
+          {off && !zeros && <span key={`x${i}`} className={`exact-chip${status === "bad" ? " bad" : ""}`}>exacto {unit === "US$" ? `US$ ${fmt(q.answer)}` : `${fmt(q.answer)}${unit === "%" ? "%" : unit && unit.length <= 3 ? ` ${unit}` : ""}`}{off.endsWith("%") && Number(off.slice(2, -1).replace(",", ".")) > 25 ? "" : ` · ${off}`}</span>}
           {timed && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
           {(q.comma || q.tol) && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>{q.skipLabel ?? "No sé"}</button>}
         </div>
@@ -439,7 +451,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             {!quiet && q.why && (
               <button className="why-btn" onClick={(e) => { e.stopPropagation(); setWhyOpen(true); }}>Por qué funciona</button>
             )}
-            {!quiet && <span className="hint">Toca para seguir. Vuelve en un rato.</span>}
+            {!quiet && <span className="hint">{mode === "caso" ? "Toca para seguir: el próximo paso parte del resultado correcto." : "Toca para seguir. Vuelve en un rato."}</span>}
           </div>
         )}
       </div>

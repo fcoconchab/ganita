@@ -30,12 +30,12 @@ export interface Settings {
 }
 
 /** Modo en que se respondió. "previo": recuperado del historial de la versión 1 (sin modo conocido). */
-export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "previo";
+export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "previo";
 
 /** Una respuesta, tal como pasó. Sirve para calibrar los umbrales con datos reales. */
 export interface LogEntry {
   at: number; // epoch ms
-  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras)
+  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras), "c:cafe" (mini caso entero) y "c:cafe:2" (su paso 2)
   a: number; // en el orden mostrado
   b: number;
   /** respuesta correcta, solo en habilidades y lecciones (en los hechos es a × b) */
@@ -115,7 +115,7 @@ export function cleanItem(x: unknown): ItemState | null {
   };
 }
 
-const MODES: LogMode[] = ["review", "diagnostic", "guided", "practice", "boss", "show", "guarda", "previo"];
+const MODES: LogMode[] = ["review", "diagnostic", "guided", "practice", "boss", "show", "guarda", "caso", "previo"];
 
 export function cleanLogEntry(x: unknown): LogEntry | null {
   if (!isObj(x)) return null;

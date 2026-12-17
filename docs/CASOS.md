@@ -162,6 +162,8 @@ Se califica por tiempo total contra una meta, por errores de magnitud (un cero d
 
 Cada mini caso parte con el chequeo de unidades (`ver.chequeo-de-unidades`): la ecuación en palabras y con unidades antes de los números.
 
+**Construido (3b·1, 17-12):** cafetería (4 pasos, meta 1:40), lanzamiento de un producto (3 pasos, 1:15) y compra de una empresa (5 pasos, 2:00, cierra con la grilla MOIC a TIR). Cada paso parte del resultado correcto del anterior. No entra al repaso espaciado como ítem: se guarda en el registro y cuenta para el peldaño Máquina de las técnicas que usa.
+
 ### Elige la ruta (agregado el 16-12)
 
 Un árbol por operación, idea de Nugmanov adaptada a las técnicas de Ganita: se baja por las preguntas y la primera que dice sí elige la técnica. Sirve para que 132 técnicas no sean una caja de trucos que no da tiempo de revisar en una reunión.
@@ -209,7 +211,7 @@ La app puede ofrecer una hoja de dos columnas para imprimir.
 | Pieza | Cambio | Dónde |
 |---|---|---|
 | Pista | Contenido nuevo: lista ordenada de técnicas + bloques + diagnóstico | `src/content/tracks/entrevista.json` |
-| Caso | Contenido nuevo: enunciado + pasos (cada uno con su generador) + conclusión | `src/content/cases/` |
+| Caso | Contenido nuevo: enunciado + pasos (cada uno con su generador) + conclusión. **Construido en el 3b·1** como generadores en `src/core/casos.ts` (con tests), registro modo `caso`, sin cambio de formato | `src/core/casos.ts` |
 | Hoy | La cola mezcla las dos rutas según la tabla de arriba | `src/core/daily.ts` |
 | Repaso | Intervalo máximo según la fecha, si hay | `src/core/srs.ts` |
 | Almacenamiento | Guardar pista activa, fecha y resultado del diagnóstico: sube a `ganita:v3` con migración | `src/core/storage.ts` |

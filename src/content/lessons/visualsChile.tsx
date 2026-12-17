@@ -5,12 +5,12 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { ACC, GOOD, Replay, fade, rise, useReplay } from "./kit";
 
 const COL = { display: "flex", flexDirection: "column", alignItems: "center" } as const;
-const NOTE: CSSProperties = { fontFamily: "var(--body)", fontSize: 13, fontWeight: 700, color: "var(--ink-3)", whiteSpace: "nowrap" };
+export const NOTE: CSSProperties = { fontFamily: "var(--body)", fontSize: 13, fontWeight: 700, color: "var(--ink-3)", whiteSpace: "nowrap" };
 const NOTE_ACC: CSSProperties = { ...NOTE, color: "var(--accent)" };
-const BAD: CSSProperties = { color: "var(--bad)" };
+export const BAD: CSSProperties = { color: "var(--bad)" };
 
 /** Barra que crece desde la izquierda hasta `w` (fracción del ancho). */
-const grow = (go: boolean, w: number, d: number): CSSProperties => ({
+export const grow = (go: boolean, w: number, d: number): CSSProperties => ({
   width: go ? `${w * 100}%` : "0%", transition: `width .7s var(--ease) ${d}s`,
 });
 
@@ -25,7 +25,7 @@ interface Row {
 }
 
 /** Cuentas que aparecen una por una, con una nota a la izquierda, y el resultado grande al final. */
-function Ledger({ rows, go, start = 0.3, gap = 0.6, end }: { rows: Row[]; go: boolean; start?: number; gap?: number; end?: { v: ReactNode; note?: string } }) {
+export function Ledger({ rows, go, start = 0.3, gap = 0.6, end }: { rows: Row[]; go: boolean; start?: number; gap?: number; end?: { v: ReactNode; note?: string } }) {
   return (
     <div className="cl-ledger num">
       {rows.map((r, k) => (
@@ -44,7 +44,7 @@ function Ledger({ rows, go, start = 0.3, gap = 0.6, end }: { rows: Row[]; go: bo
   );
 }
 
-function Frame({ n, replay, children, gap = 12 }: { n: number; replay: () => void; children: ReactNode; gap?: number }) {
+export function Frame({ n, replay, children, gap = 12 }: { n: number; replay: () => void; children: ReactNode; gap?: number }) {
   return (
     <>
       <div key={n} style={{ ...COL, gap, width: "100%" }}>{children}</div>

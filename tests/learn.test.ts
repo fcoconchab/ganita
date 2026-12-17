@@ -7,7 +7,7 @@ import { CHAIN, chainValues, evalExpr } from "./expr";
 const IDS = LESSONS.map((l) => l.id);
 
 /** Valor del lado derecho de "… = 37,5%", "= 14.400 millones", "= 67". */
-const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!);
+const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!.replace(/ (años|unidades)$/, ""));
 
 /** "12 millones 40 mil 5" → 12.040.005 */
 function blocksOf(t: string) {
@@ -29,8 +29,12 @@ function checkExample(ex: string) {
   // Mundo real: tasa compuesta y real (Fisher), redondeadas a 2 decimales del %
   else if ((m = l.match(/^(\S+)% mensual$/))) left = Math.round(((1 + evalExpr(m[1]) / 100) ** 12 - 1) * 10000) / 10000;
   else if ((m = l.match(/^(\S+)% con inflación de (\S+)%$/))) left = Math.round(((1 + evalExpr(m[1]) / 100) / (1 + evalExpr(m[2]) / 100) - 1) * 10000) / 10000;
+  // Finanzas y casos: años para duplicar, CAGR por múltiplo y TIR de un MOIC (exactos, redondeados como en la app)
+  else if ((m = l.match(/^(\S+)% para duplicar$/))) left = Math.round((Math.log(2) / Math.log(1 + evalExpr(m[1]) / 100)) * 100) / 100;
+  else if ((m = l.match(/^×(\S+) en (\S+) años$/))) left = Math.round((evalExpr(m[1]) ** (1 / evalExpr(m[2])) - 1) * 10000) / 10000;
+  else if ((m = l.match(/^(\S+)x en (\S+) años$/))) left = Math.round((evalExpr(m[1]) ** (1 / evalExpr(m[2])) - 1) * 1000) / 1000;
   else left = evalExpr(l);
-  const right = evalExpr(r);
+  const right = evalExpr(r.replace(/ (años|unidades)$/, ""));
   if (l.startsWith("∛")) expect(left ** 3).toBe(evalExpr(l.slice(1)));
   if (l.startsWith("⁵√")) expect(left ** 5).toBe(evalExpr(l.slice(2)));
   expect(Number.isFinite(left)).toBe(true);

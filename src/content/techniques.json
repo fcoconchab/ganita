@@ -1233,7 +1233,7 @@
    "branch": "FIN",
    "level": 2,
    "name": "Reglas del 72, 114 y 144",
-   "summary": "Años para duplicar, triplicar o cuadruplicar ≈ 72, 114 o 144 ÷ tasa. Precisa entre 6% y 10%; sobre 15% se aleja: al 24%, 72/24 = 3 años y el real es 3,2.",
+   "summary": "Años para duplicar, triplicar o cuadruplicar ≈ 72, 114 o 144 ÷ tasa. Precisa entre 6% y 10%. Sobre 15% la constante de duplicar sube: 72 + (r − 8) ÷ 3; al 20% son 76 ÷ 20 = 3,8 años (real 3,80) y no 3,6.",
    "example": "8%: duplica en 72/8 = 9 años (real 9,01); triplica en 114/8 = 14,3 (real 14,27)",
    "schools": [
     "Nugmanov",
@@ -1786,6 +1786,20 @@
    "summary": "La regla del 72 al revés: tasa anual ≈ 72 ÷ años si duplica, 114 ÷ años si triplica, 42 ÷ años si crece 1,5 veces. Subestima, más en plazos cortos: ×2 en 3 años da 24% (real 26,0%) y ×3 en 3 años, 38% (real 44,2%).",
    "example": "Ventas ×2 en 5 años → 72 ÷ 5 = 14,4% (real 14,87%)\n×3 en 10 años → 114 ÷ 10 = 11,4% (real 11,61%)",
    "schools": [
+    "Común"
+   ],
+   "kind": "Aproximada",
+   "show": false
+  },
+  {
+   "id": "fin.moic-a-tir",
+   "branch": "FIN",
+   "level": 3,
+   "name": "MOIC a TIR",
+   "summary": "TIR = MOIC^(1/n) − 1, sin sacar raíces: una grilla de 12 celdas para 1,5x a 3x en 3 a 5 años, y la recta entre filas. Es donde la regla del 72 falla (subestima 2 a 6 puntos). Solo vale con una entrada y una salida.",
+   "example": "2x: 26%, 19% y 15% en 3, 4 y 5 años · 3x: 44%, 32% y 25%\n3x en 3 años: la regla da 38%, la real es 44,2%",
+   "schools": [
+    "Private equity",
     "Común"
    ],
    "kind": "Aproximada",

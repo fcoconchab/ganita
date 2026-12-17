@@ -10,6 +10,7 @@ import type { Progress } from "../core/storage";
 import { IconChevron } from "../ui/icons";
 import { Ring, STEP_COLOR } from "../ui/Ring";
 import { CatalogMap } from "./CatalogMap";
+import { CASES, bestCaseMs, casePassed, clock } from "../core/casos";
 
 interface Props {
   progress: Progress;
@@ -19,6 +20,7 @@ interface Props {
   onArsenal: () => void;
   onShows: () => void;
   onMundo: () => void;
+  onCase: (id: string) => void;
 }
 
 type Lens = "ruta" | "herramientas" | "mapa";
@@ -50,7 +52,7 @@ export function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; no
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase }: Props) {
   const [lens, setLens] = useState<Lens>("ruta");
   const [goal, setGoal] = useState<Goal | "todo">("todo");
   const [op, setOp] = useState<OpId>("mult");
@@ -153,6 +155,30 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
                     </div>
                   ))}
                 </div>
+                {t.n === 6 && (goal === "todo" || goal === "entrevista" || goal === "finanzas") && (
+                  <div className="case-list">
+                    <span className="eyebrow">Mini casos · una cuenta de entrevista de punta a punta</span>
+                    {CASES.map((c) => {
+                      const best = bestCaseMs(progress.log, c.id);
+                      const passed = casePassed(progress.log, c.id);
+                      const after = LESSONS.find((l) => l.id === c.after);
+                      const ready = !!progress.lessons[c.after];
+                      return (
+                        <button key={c.id} className={`case-row${passed ? " passed" : ""}`} onClick={() => onCase(c.id)}>
+                          <span className="case-icon num" aria-hidden="true">{c.icon}</span>
+                          <span className="node-text">
+                            <b>{c.title}</b>
+                            <span className="small muted">
+                              {c.stepCount} pasos · meta {clock(c.goalMs)}
+                              {best !== null ? ` · tu mejor ${clock(best)}` : !ready && after ? ` · mejor después de ${after.title}` : ""}
+                            </span>
+                          </span>
+                          {passed ? <span className={`pill ${best !== null && best <= c.goalMs ? "accent" : "good"}`}>{best !== null && best <= c.goalMs ? "Bajo la meta" : "Aprobado"}</span> : <IconChevron />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
             );
           })}

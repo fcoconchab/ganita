@@ -1,0 +1,177 @@
+import { describe, expect, it } from "vitest";
+import {
+  CASES, CASE_BY_ID, bestCaseMs, caseKey, caseOfDay, caseOkFor, casePassed, casesUsing, clock, compra, cafe, gradeCase, lanzamiento,
+  ruleTir, twoSig, type CaseRun,
+} from "../src/core/casos";
+import { fmt } from "../src/core/facts";
+import { tirExact } from "../src/core/finanzas";
+import { withinTol, zerosOff } from "../src/core/generators";
+import { ladderOf, MACHINE_INTERVAL } from "../src/core/ladder";
+import { rng } from "../src/core/session";
+import { DAY, type Attempt, type ItemState } from "../src/core/srs";
+import { cleanLogEntry, type LogEntry } from "../src/core/storage";
+import { chainValues } from "./expr";
+
+const RUNS = 300;
+const runs = (make: (r: () => number) => CaseRun) => Array.from({ length: RUNS }, (_, k) => make(rng(1000 + k)));
+
+const texts = (run: CaseRun) => [run.brief, ...run.facts.flatMap((f) => [f.label, f.value]), ...run.conclusion.options, ...run.steps.flatMap((s) => [s.title, s.formula, ...s.problem.steps])];
+
+describe("mini casos: forma", () => {
+  it("cada caso tiene id único, pasos fijos, conclusión con 3 opciones distintas y textos limpios", () => {
+    expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
+    for (const c of CASES) {
+      expect(CASE_BY_ID[c.id]).toBe(c);
+      for (const run of runs(c.make)) {
+        expect(run.steps.length, c.id).toBe(c.stepCount);
+        expect(run.conclusion.options.length).toBe(3);
+        expect(new Set(run.conclusion.options).size, run.conclusion.options.join(" | ")).toBe(3);
+        expect(run.conclusion.correct).toBeGreaterThanOrEqual(0);
+        expect(run.conclusion.correct).toBeLessThan(3);
+        for (const t of texts(run)) {
+          expect(t, t).not.toMatch(/—/);
+          expect(t, t).not.toMatch(/\d{4,}/); // miles con punto
+          expect(t, t).not.toMatch(/NaN|undefined|Infinity/);
+        }
+      }
+    }
+  });
+
+  it("cada paso: las igualdades cuadran, el último paso dice la respuesta y la respuesta pasa su propio margen", () => {
+    for (const c of CASES) {
+      for (const run of runs(c.make)) {
+        for (const s of run.steps) {
+          const p = s.problem;
+          expect(p.steps[p.steps.length - 1], p.steps.join(" / ")).toContain(`= ${fmt(p.answer)}`);
+          expect(withinTol(p.answer, p.answer, p.tol)).toBe(true);
+          expect(p.tol, "todo paso se responde con Listo").toBeDefined();
+          for (const line of p.steps) {
+            const vals = chainValues(line);
+            if (vals) for (const v of vals) expect(v, line).toBeCloseTo(vals[0], 6);
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("mini casos: números", () => {
+  it("cafetería: los pasos se encadenan y la conclusión correcta es la utilidad por local", () => {
+    for (const run of runs(cafe.make)) {
+      const [d, y, u, per] = run.steps.map((s) => s.problem.answer);
+      const L = Number(run.facts[0].value);
+      expect(y).toBeCloseTo(d * 365, 6);
+      // la utilidad parte de las ventas redondeadas a 2 cifras, que quedan dentro del margen del paso 2
+      const Y = twoSig(y);
+      expect(withinTol(Y, y, run.steps[1].problem.tol)).toBe(true);
+      expect(per).toBeCloseTo(Math.round((u / L) * 10) / 10, 6);
+      expect(withinTol(u / L, per, run.steps[3].problem.tol)).toBe(true);
+      const good = run.conclusion.options[run.conclusion.correct];
+      expect(good).toContain(fmt(per >= 10 ? Math.round(per) : per));
+    }
+  });
+
+  it("lanzamiento: margen, equilibrio y participación exactos; la conclusión sigue a la meta", () => {
+    for (const run of runs(lanzamiento.make)) {
+      const [m, U, s] = run.steps.map((x) => x.problem.answer);
+      expect(Number.isInteger(m) && Number.isInteger(U)).toBe(true);
+      const meta = Number(run.facts[4].value.replace("%", ""));
+      expect(Math.abs(meta - s)).toBeGreaterThanOrEqual(2);
+      const good = run.conclusion.options[run.conclusion.correct];
+      expect(good.startsWith(s <= meta ? "Conviene" : "No conviene"), good).toBe(true);
+      expect(good).toContain(`${fmt(s)}%`);
+    }
+  });
+
+  it("compra: EV, capital, salida y MOIC cuadran; la grilla queda a 1 punto y no cambia la decisión", () => {
+    for (const run of runs(compra.make)) {
+      const [ev, eq, exitEq, moic, tir] = run.steps.map((x) => x.problem.answer);
+      expect(exitEq / eq).toBeCloseTo(moic, 9);
+      expect(eq).toBeLessThan(ev);
+      const n = Number(run.steps[4].problem.display?.parts[2]);
+      expect(tir).toBeCloseTo(tirExact(moic, n), 9);
+      const H = Number(run.facts[5].value.replace("%", ""));
+      expect(Math.abs(tir - H)).toBeGreaterThanOrEqual(2); // ni la grilla ni la TIR exacta cambian el veredicto
+      const good = run.conclusion.options[run.conclusion.correct];
+      expect(good.startsWith(tir >= H ? "Pasa" : "No pasa"), good).toBe(true);
+    }
+  });
+
+  it("la regla del 72 se equivoca en la compra a 3 años: 3x en 3 años da 38%, la TIR real es 44,2%", () => {
+    expect(ruleTir(3, 3)).toBe(38);
+    expect(tirExact(3, 3)).toBeCloseTo(44.2, 1);
+  });
+
+  it("twoSig redondea a 2 cifras significativas", () => {
+    expect(twoSig(10950)).toBe(11000);
+    expect(twoSig(7300)).toBe(7300);
+    expect(twoSig(1825)).toBe(1800);
+  });
+});
+
+describe("mini casos: calificación y registro", () => {
+  it("aprobado = todos los pasos bien y la conclusión correcta; cuenta los ceros mal y la meta", () => {
+    const ok = { ok: true, ms: 20_000, answer: 15 };
+    expect(gradeCase([ok, ok, ok], true, 75_000)).toMatchObject({ stepsOk: 3, total: 3, ms: 60_000, passed: true, underGoal: true, zeros: 0 });
+    expect(gradeCase([ok, ok, ok], false, 75_000).passed).toBe(false);
+    expect(gradeCase([ok, ok, { ...ok, ms: 40_000 }], true, 75_000).underGoal).toBe(false);
+    const g = gradeCase([ok, { ok: false, ms: 9000, answer: 6000, typed: 600 }, { ok: false, ms: 9000, answer: 6000, typed: 5000 }], true, 75_000);
+    expect(g).toMatchObject({ stepsOk: 1, passed: false, zeros: 1 });
+  });
+
+  it("dígitos bien, ceros mal: detecta potencias de 10, no otras cifras", () => {
+    expect(zerosOff(600, 6000)).toBe(true);
+    expect(zerosOff(0.15, 15)).toBe(true);
+    expect(zerosOff(6000, 6000)).toBe(false);
+    expect(zerosOff(5000, 6000)).toBe(false);
+    expect(zerosOff(3.9e3, 4.0, { rel: 0.03 })).toBe(true);
+  });
+
+  it("casePassed, bestCaseMs y caseOkFor leen solo los intentos enteros del registro", () => {
+    const e = (key: string, ok: boolean, ms: number): LogEntry => ({ at: 1, key, a: 3, b: 3, ms, ok, mode: "caso" });
+    const log = [e(caseKey("lanza"), false, 50_000), e("c:lanza:1", true, 3000), e(caseKey("lanza"), true, 80_000), e(caseKey("lanza"), true, 70_000)];
+    expect(casePassed(log, "lanza")).toBe(true);
+    expect(casePassed(log, "cafe")).toBe(false);
+    expect(bestCaseMs(log, "lanza")).toBe(70_000);
+    expect(bestCaseMs(log, "compra")).toBeNull();
+    expect(caseOkFor(log, "be")).toBe(true);
+    expect(caseOkFor(log, "moic")).toBe(false);
+    expect(caseOkFor(log, "x11")).toBeUndefined(); // ningún caso la usa: no se exige
+    expect(casesUsing("div").map((c) => c.id)).toEqual(["cafe", "lanza", "compra"]);
+  });
+
+  it("el registro guarda el modo caso", () => {
+    const raw = { at: 5, key: "c:cafe", a: 4, b: 4, ms: 90_000, ok: true, mode: "caso" };
+    expect(cleanLogEntry(raw)).toMatchObject(raw);
+  });
+
+  it("caso del día: solo con la lección aprendida, primero los no aprobados, rota por día", () => {
+    expect(caseOfDay(() => false, [], 0)).toBeNull();
+    const all = () => true;
+    const seen = new Set([0, 1, 2].map((d) => caseOfDay(all, [], d)!.id));
+    expect(seen.size).toBe(3);
+    const passedCafe: LogEntry[] = [{ at: 1, key: "c:cafe", a: 4, b: 4, ms: 1, ok: true, mode: "caso" }];
+    for (let d = 0; d < 6; d++) expect(caseOfDay(all, passedCafe, d)!.id).not.toBe("cafe");
+    expect(caseOfDay((id) => id === "be", [], 7)!.id).toBe("lanza");
+    expect(caseOfDay(all, [], -1)).not.toBeNull();
+  });
+
+  it("clock dice minutos y segundos", () => {
+    expect(clock(95_000)).toBe("1:35");
+    expect(clock(5_000)).toBe("0:05");
+    expect(clock(120_000)).toBe("2:00");
+  });
+});
+
+describe("Máquina pide un mini caso aprobado", () => {
+  const T0 = new Date(2026, 11, 1, 10).getTime();
+  const at = (day: number, ms: number): Attempt => ({ ok: true, ms, at: T0 + day * DAY });
+  const st: ItemState = { interval: MACHINE_INTERVAL, ease: 2.5, due: T0 + 30 * DAY, reps: 3, lapses: 0, history: [at(0, 4000), at(2, 4000), at(6, 4000)] };
+  it("sin caso aprobado queda en Automática con el próximo paso dicho; con caso o sin caso que la use, Máquina", () => {
+    const blocked = ladderOf(true, st, 5000, T0, false);
+    expect(blocked.stage).toBe("automatica");
+    expect(blocked.next).toBe("Para Máquina: aprobar un mini caso que la use");
+    expect(ladderOf(true, st, 5000, T0, true).stage).toBe("maquina");
+    expect(ladderOf(true, st, 5000, T0).stage).toBe("maquina");
+  });
+});
