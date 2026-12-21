@@ -3,6 +3,7 @@ import { fmt } from "../src/core/facts";
 import { CONFUSES, COMPARE, META, MUNDO, TRAMOS, TREES, exampleOf, longRouteOf } from "../src/content/learn";
 import { LESSONS } from "../src/content/lessons";
 import { MONTHS, WEEK, decode } from "../src/core/memoria";
+import { PASS } from "../src/core/verificar";
 import { CHAIN, chainValues, evalExpr } from "./expr";
 
 const IDS = LESSONS.map((l) => l.id);
@@ -117,7 +118,7 @@ describe("Compara rutas", () => {
       if (c.answerWord) {
         expect(last(c.fast.steps), `${id} rápida`).toBe(`= ${c.answerWord}`);
         expect(last(c.slow.steps), `${id} larga`).toBe(`= ${c.answerWord}`);
-        expect(WEEK[c.answer].toLowerCase()).toBe(c.answerWord);
+        expect((c.answerWord === "no pasa" ? PASS : WEEK)[c.answer].toLowerCase()).toBe(c.answerWord);
         continue;
       }
       const ans = c.unit === "%" ? c.answer / 100 : c.unit === " millones" ? c.answer * 1e6 : c.answer;
@@ -145,7 +146,7 @@ describe("Compara rutas", () => {
     expect(exampleOf("mag")).toBe("3,2 millones × 4.500 = 14.400 millones");
     // las de Estimar muestran adonde llega el método, no el exacto (los ≈ se verifican en estimar.test.ts)
     expect(exampleOf("dos")).toBe("158 × 371 ≈ 59.200");
-    for (const id of IDS) if (COMPARE[id].approx === undefined) checkExample(exampleOf(id));
+    for (const id of IDS) if (COMPARE[id].approx === undefined && !COMPARE[id].example) checkExample(exampleOf(id));
   });
   it("ruta larga del repaso: 98 × 94 = 8.820 + 392 = 9.212", () => {
     const r = longRouteOf("nik", 98, 94)!;

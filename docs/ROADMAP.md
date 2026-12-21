@@ -41,9 +41,32 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Publicado entero, en 4 entregas (PR 14 a 17) · 10 mini casos · falta iPhone y 3 días de uso · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión publicado** (voz con modo silencio arreglada, PR 22 y 23) · **4·2 Conversación publicado** (PR 24) · falta iPhone y 3 días de uso · ficha abajo |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Partido en 2 (21-12): **5·1 Cuadrados grandes y 3 × 3 publicado** (4 lecciones, PR 25) · **5·2 Código fonético y calendario publicado** (3 lecciones y el show El día de cualquier fecha, PR 26) · falta iPhone y 3 días de uso · fichas abajo |
-| 6 | **Estimar y verificar** | Dos cifras significativas · control del error · dividir por casi redondo · cotas · descartar por tamaño y última cifra · pruebas del 9 y del 11 · show del dígito escondido | Propuesto en 2 (21-12): **6·1 Estimar construido** (4 lecciones, PR abierto) · **6·2 Verificar** pendiente · falta iPhone y 3 días de uso · ficha abajo |
+| 6 | **Estimar y verificar** | Dos cifras significativas · control del error · dividir por casi redondo · cotas · descartar por tamaño y última cifra · pruebas del 9 y del 11 · show del dígito escondido | Partido en 2 (21-12): **6·1 Estimar publicado** (4 lecciones, PR 27) · **6·2 Verificar construido** (4 lecciones y el show El dígito escondido, PR abierto) · falta iPhone y 3 días de uso · fichas abajo |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito 6·2 · Verificar
+
+Partido en dos por Francisco el 21-12-2026 (tarjeta): 6·1 Estimar, después 6·2 Verificar. Construido encima de la ficha.
+
+**Qué:** saber en segundos si una cuenta está mala, sin rehacerla, y un show con la misma idea.
+
+| Lección | Truco | Regla completa | Meta |
+|---|---|---|---|
+| Descartar alternativas (`filtro`) | 387 × 42: 400 × 40 = 16.000 saca dos; 7 × 2 = 14, termina en 4, saca otra; queda 16.254 | Todas del mismo porte: 612 × 47 contra 30.000 | 6 s (jefe 9 s) |
+| Prueba del 9 (`nueve`) | 263 × 546: 2 × 6 = 12, deja 3; 148.598 deja 8: está malo | Botar los 9; punto ciego: cifras cambiadas de lugar y ceros de más | 9 s (jefe 13 s) |
+| Prueba del 11 (`once`) | 42 × 38: 1.596 deja 1, 1.569 deja 7 | Alternar desde la derecha; si queda negativo, suma 11 | 10 s (jefe 14 s) |
+| El dígito escondido (`escondido`) | 263 × 546 = 14?.598: factores 3, a la vista 0, falta un 3 | Si te pasaste, suma 9; si no falta nada, es un 9 | 10 s (jefe 14 s) |
+
+**Show "El dígito escondido"** en la pestaña Shows: tarjeta con récord, ensayo de 5 (meta 10 s) y modo con público: la persona escribe dos números de 3 cifras, el teléfono multiplica, ella toca la cifra que quiere tapar (nunca un 0), te devuelve el teléfono y tú la dices.
+
+**Decisiones:** "¿Pasa la prueba?" se responde con dos botones y la mitad de las cuentas está mala. En la del 9 los errores son una cifra mal copiada (siempre los ve); en la del 11, sobre todo cifras cambiadas de lugar. La lección dice que pasar no prueba que esté bien. Operación propia `ver` (Verificar) en Herramientas; no entra a Elige la ruta, De oído ni Bajo presión.
+
+**Motor:** `src/core/verificar.ts`, `visualsVerificar.tsx`, `HiddenStage.tsx`; sin cambio de formato del progreso.
+
+**Listo cuando:** las 4 lecciones con 6 pasos, generador y test; el método del dígito probado en todos los productos de 2 × 2 cifras; jugadas en 390 × 844 en oscuro y claro; probadas en el iPhone; el show hecho ante una persona; 3 días de uso.
+
+**Fuera del 6·2:** segunda vía (`ver.segunda-via`) y revisar sumas y divisiones en la práctica.
 
 ### Ficha del hito 6·1 · Estimar
 

@@ -189,6 +189,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Estimar (hito 6·1):** 4 lecciones del tramo 5 con generadores en `src/core/estimar.ts` (solo importa tipos de `generators.ts`) y visuales en `visualsEstimar.tsx`; operación nueva `est` con su árbol y en Elige la ruta. El error se mide contra el número redondo (`pctOff`): con un redondeo la corrección es exacta y con dos se suman los %. Un problema con `approx` tiene un método que no llega al exacto: los pasos y Compara rutas muestran `approx` como resultado y el exacto aparte. En la guiada y la libre, un acierto con margen espera 1,3 s para leer el exacto.
 
+**Verificar (hito 6·2):** 4 lecciones del tramo 5 con generadores en `src/core/verificar.ts` (solo importa tipos de `generators.ts`) y visuales en `visualsVerificar.tsx`; operación nueva `ver`. Descartar alternativas y "¿Pasa la prueba?" se responden con botones (`keys`). El dígito escondido es la prueba del 9 al revés (`missing`) y tiene show propio (`HIDDEN_SHOW`, modo con público en `HiddenStage`). Las 4 quedan fuera de Elige la ruta, De oído y Bajo presión (`VERIFICAR_LESSONS`).
+
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
 ---
@@ -203,7 +205,7 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 | 3 · Shows | Raíces de potencias perfectas (hito 2: cúbica y quinta, con modo público), calendario, 1/7, dígito escondido | Raíces construidas |
 | 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Oído y presión construidos (hito 4·1); conversación en el 4·2 |
 | 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Cuadrados de 2, 3 y 4 cifras y 3 × 3 cruzada publicados (hito 5·1); código fonético, fechas y el show de fechas publicados (hito 5·2) |
-| 6 · Estimar y verificar | Dos cifras, control del error, cotas; pruebas del 9 y del 11, dígito escondido | Estimar construido (hito 6·1); verificar en el 6·2 |
+| 6 · Estimar y verificar | Dos cifras, control del error, cotas; pruebas del 9 y del 11, dígito escondido | Estimar publicado (hito 6·1); verificar y el show del dígito escondido construidos (hito 6·2) |
 
 ---
 
@@ -255,6 +257,7 @@ ganita/
 │   │   ├── grandes.ts        Grandes ligas: cuadrados de 2, 3 y 4 cifras (arriba-abajo) y multiplicación cruzada
 │   │   ├── memoria.ts        Código fonético (100 palabras) y día de la semana de cualquier fecha (Doomsday)
 │   │   ├── estimar.ts        Estimar: dos cifras, corregir el redondeo, dividir por casi redondo y cotas
+│   │   ├── verificar.ts      Verificar: alternativas, pruebas del 9 y del 11 y el dígito escondido
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos

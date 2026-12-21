@@ -23,7 +23,8 @@ import { GUARDA_MAX, GUARDA_PASS, GUARDA_PEEK_MS, GUARDA_ROUNDS, guardaKey, guar
 import { TechniqueSheet } from "./screens/TechniqueSheet";
 import { GENERATORS, problemExtras, problemId } from "./core/generators";
 import { KEYED_LESSONS } from "./core/memoria";
-import { REHEARSAL_COUNT, SHOW_BY_ID, showGoal, showKey, showMeta, type ShowId } from "./core/shows";
+import { VERIFICAR_LESSONS } from "./core/verificar";
+import { REHEARSAL_COUNT, SHOW_BY_ID, showGoal, showKey, showMeta, showUnit, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
 import { CasePlayer } from "./screens/CasePlayer";
 import { CASE_BY_ID, bestCaseMs, caseKey } from "./core/casos";
@@ -33,6 +34,7 @@ import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
 import { Settings } from "./screens/Settings";
 import { DateStage } from "./screens/DateStage";
+import { HiddenStage } from "./screens/HiddenStage";
 import { ShowStage } from "./screens/ShowStage";
 import { Shows } from "./screens/Shows";
 import { Summary } from "./screens/Summary";
@@ -309,7 +311,7 @@ export default function App() {
   /** Hechos de los niveles abiertos del Arsenal y lecciones aprendidas: el material de los modos (4·1). */
   const modeMaterial = () => ({
     facts: unlockedTiers(progress.items).flatMap((t) => factsOfTier(t)),
-    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id)).map((l) => l.id),
+    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id) && !VERIFICAR_LESSONS.includes(l.id)).map((l) => l.id),
   });
   const lessonById = (id: string) => LESSONS.find((l) => l.id === id)!;
 
@@ -377,7 +379,7 @@ export default function App() {
     const goal = showGoal(id);
     setView({
       type: "drill", title: `Ensayo · ${show.title}`, mode: "show", questions: qs, fastMs: goal, before: progress.items,
-      note: `Meta de show: bajo ${goal / 1000} segundos por ${id === "fecha" ? "fecha" : "raíz"}. Tu récord queda en la pestaña Shows.`,
+      note: `Meta de show: bajo ${goal / 1000} segundos por ${showUnit(id)}. Tu récord queda en la pestaña Shows.`,
     });
   };
 
@@ -386,6 +388,8 @@ export default function App() {
       <div className="app">
         {view.id === "fecha"
           ? <DateStage onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
+          : view.id === "escondido"
+          ? <HiddenStage onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
           : <ShowStage show={SHOW_BY_ID[view.id]} onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />}
       </div>
     );

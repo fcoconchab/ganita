@@ -1,10 +1,12 @@
+import type { ReactNode } from "react";
 import { factsOfTier, fmt } from "../core/facts";
 import { atLeast, rankOf } from "../core/mastery";
 import { unlockedPowerTiers } from "../core/session";
-import { DATE_SHOW, SHOWS, SHOW_GOAL_MS, showRecord, type RootShowId, type Show, type ShowId } from "../core/shows";
+import { DATE_SHOW, HIDDEN_SHOW, SHOWS, SHOW_GOAL_MS, showRecord, type RootShowId, type Show, type ShowId } from "../core/shows";
 import type { Progress } from "../core/storage";
 import { LESSONS } from "../content/lessons";
 import { Radical } from "../ui/Drill";
+import { HiddenTiles } from "./HiddenStage";
 import { IconChevron, IconLock } from "../ui/icons";
 
 interface Props {
@@ -23,7 +25,6 @@ const ART: Record<RootShowId, { n: number; e: 3 | 5 }> = { cubica: { n: 67 ** 3,
 /** Shows que vienen (sin construir). */
 const SOON = [
   { icon: "¹⁄₇", title: "Los decimales de 1/7", note: "142857 que gira" },
-  { icon: "?", title: "El dígito escondido", note: "Prueba del 9" },
 ];
 
 function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTier }: Props & { show: Show }) {
@@ -88,25 +89,31 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
   );
 }
 
-/** El día de cualquier fecha (5·2): sin potencias del Arsenal; pide las dos lecciones de fechas. */
-function DateShowCard({ progress, onLesson, onStage, onRehearse }: Props) {
-  const lesson = LESSONS.find((l) => l.id === DATE_SHOW.lessonId)!;
-  const base = LESSONS.find((l) => l.id === "cal")!;
+interface OtherProps extends Props {
+  show: typeof DATE_SHOW | typeof HIDDEN_SHOW;
+  art: ReactNode;
+  /** qué cuentan los aciertos del ensayo */
+  counts: string;
+  /** la lección que conviene hacer antes, y por qué */
+  base: { id: string; why: string };
+}
+
+/** Shows sin potencias del Arsenal (fechas y dígito escondido): piden una lección antes de la suya. */
+function OtherShowCard({ show, art, counts, base, progress, onLesson, onStage, onRehearse }: OtherProps) {
+  const lesson = LESSONS.find((l) => l.id === show.lessonId)!;
+  const first = LESSONS.find((l) => l.id === base.id)!;
   const done = !!progress.lessons[lesson.id];
-  const baseDone = !!progress.lessons[base.id];
-  const rec = showRecord(progress.log, DATE_SHOW.id);
-  const goal = DATE_SHOW.goalMs;
+  const rec = showRecord(progress.log, show.id);
+  const goal = show.goalMs;
 
   return (
     <div className="card show-card">
-      <div className="show-art" aria-hidden="true">
-        <div className="cal-page"><b>domingo</b><span className="num">20</span><i>julio · 1969</i></div>
-      </div>
+      <div className="show-art" aria-hidden="true">{art}</div>
       <div className="row between">
-        <h2 className="card-title" style={{ fontSize: 24 }}>{DATE_SHOW.title}</h2>
+        <h2 className="card-title" style={{ fontSize: 24 }}>{show.title}</h2>
         {done ? <span className="pill good" style={{ flex: "none" }}>Lección hecha</span> : <span className="pill accent" style={{ flex: "none" }}>{lesson.minutes} min</span>}
       </div>
-      <p className="small muted">{DATE_SHOW.pitch}</p>
+      <p className="small muted">{show.pitch}</p>
 
       <div className="show-stats">
         <div>
@@ -115,25 +122,25 @@ function DateShowCard({ progress, onLesson, onStage, onRehearse }: Props) {
         </div>
         <div>
           <b className="num">{rec.correct}</b>
-          <span>fechas acertadas</span>
+          <span>{counts}</span>
         </div>
       </div>
 
-      {!baseDone && (
-        <button className="show-prereq with-icon" onClick={() => onLesson(base.id)}>
-          <span className="lesson-icon" style={{ width: 36, height: 36, fontSize: 15 }}>{base.icon}</span>
-          <span className="small"><b>Primero, {base.title.toLowerCase()}</b>: las fechas ancla de cada mes. El show suma el año.</span>
+      {!progress.lessons[first.id] && (
+        <button className="show-prereq with-icon" onClick={() => onLesson(first.id)}>
+          <span className="lesson-icon" style={{ width: 36, height: 36, fontSize: 15 }}>{first.icon}</span>
+          <span className="small"><b>Primero, {first.title.charAt(0).toLowerCase() + first.title.slice(1)}</b>: {base.why}</span>
           <IconChevron />
         </button>
       )}
 
       <div className="show-actions">
-        <button className="btn block show-live" onClick={() => onStage(DATE_SHOW.id)}>
+        <button className="btn block show-live" onClick={() => onStage(show.id)}>
           <span className="live-dot" />Con público
         </button>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn ghost" style={{ flex: 1 }} onClick={() => onLesson(lesson.id)}>{done ? "Lección" : "Aprender"}</button>
-          <button className="btn line" style={{ flex: 1 }} onClick={() => onRehearse(DATE_SHOW.id)}>Ensayar</button>
+          <button className="btn line" style={{ flex: 1 }} onClick={() => onRehearse(show.id)}>Ensayar</button>
         </div>
       </div>
       {rec.recent !== null && (
@@ -155,7 +162,16 @@ export function Shows(props: Props) {
       </div>
 
       {SHOWS.map((s) => <ShowCard key={s.id} show={s} {...props} />)}
-      <DateShowCard {...props} />
+      <OtherShowCard
+        {...props} show={DATE_SHOW} counts="fechas acertadas"
+        art={<div className="cal-page"><b>domingo</b><span className="num">20</span><i>julio · 1969</i></div>}
+        base={{ id: "cal", why: "las fechas ancla de cada mes. El show suma el año." }}
+      />
+      <OtherShowCard
+        {...props} show={HIDDEN_SHOW} counts="dígitos acertados"
+        art={<HiddenTiles digits="143598" hole={2} />}
+        base={{ id: "nueve", why: "el show es esa prueba, al revés." }}
+      />
 
       <div className="path-head" style={{ marginTop: 6 }}>
         <span className="eyebrow">Próximamente</span>
