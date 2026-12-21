@@ -563,7 +563,7 @@ export default function App() {
           onPressure={() => setView({ type: "pressure" })}
         />
       )}
-      {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} />}
+      {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} onTechnique={(id) => setView({ type: "technique", id })} />}
       {tab === "aprender" && (
         <Learn
           progress={progress} now={now}

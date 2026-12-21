@@ -97,7 +97,7 @@
    "level": 2,
    "name": "Tablas del 11 al 19",
    "summary": "Acelera la multiplicación cruzada y los casos de 2 dígitos.",
-   "example": "13×17 = 221   14×16 = 224",
+   "example": "14×7 = 98   19×7 = 133   13×17 = 221",
    "schools": [
     "Común"
    ],

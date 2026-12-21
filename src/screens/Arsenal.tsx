@@ -3,14 +3,19 @@ import { ALL_TIERS, FACT_BY_ID, factLabel, factStrategy, fmt, isPowerTier, sup, 
 import { RANK_LABEL, median, rankOf } from "../core/mastery";
 import { tierProgress, unlockedPowerTiers, unlockedTiers } from "../core/session";
 import type { Progress } from "../core/storage";
+import { LESSON_OF_TIER } from "../content/learn";
+import { LESSONS } from "../content/lessons";
 import { FactGrid } from "../ui/FactGrid";
 import { IconLock } from "../ui/icons";
+import { Node } from "./Learn";
 
 interface Props {
   progress: Progress;
   now: number;
   onPracticeTier: (tier: TierId) => void;
   onDiagnostic: (tier: TierId) => void;
+  /** abre la ficha de la lección que enseña a calcular los hechos del nivel */
+  onTechnique: (id: string) => void;
 }
 
 const when = (due: number, now: number) => {
@@ -20,7 +25,7 @@ const when = (due: number, now: number) => {
   return `en ${d} días`;
 };
 
-export function Arsenal({ progress, now, onPracticeTier, onDiagnostic }: Props) {
+export function Arsenal({ progress, now, onPracticeTier, onDiagnostic, onTechnique }: Props) {
   const chain = unlockedTiers(progress.items);
   const unlocked = [...chain, ...unlockedPowerTiers(progress.items)];
   const [tier, setTier] = useState<TierId>(chain[chain.length - 1]);
@@ -30,6 +35,8 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic }: Props) 
   const tp = tierProgress(progress.items, tier);
   const prev = ALL_TIERS[ALL_TIERS.findIndex((x) => x.id === tier) - 1];
   const power = isPowerTier(tier);
+  const lessonId = LESSON_OF_TIER[tier];
+  const lesson = lessonId ? LESSONS.find((l) => l.id === lessonId) : undefined;
   /** etiqueta del nivel: A1… o n³ y n⁵ para las potencias */
   const label = (id: TierId) => (isPowerTier(id) ? `n${sup(Number(id.slice(1)))}` : id);
 
@@ -60,6 +67,12 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic }: Props) 
         </div>
         <p className="small muted">{t.description} Meta: bajo {String(t.targetMs / 1000).replace(".", ",")} s. Un hecho se consolida con 3 aciertos seguidos bajo 3 s.</p>
         {power && <p className="small muted">Van aparte de los niveles A: no esperan al A4 y entran a tu sesión diaria desde que los practicas por primera vez.</p>}
+        {lesson && (
+          <div className="tier-lesson">
+            <span className="eyebrow">Cómo se calculan</span>
+            <Node l={lesson} p={progress} now={now} current={false} onTap={() => onTechnique(lesson.id)} />
+          </div>
+        )}
         <div className="meter two"><i style={{ width: `${tp.share * 100}%` }} /><i className="prov" style={{ width: `${tp.provShare * 100}%` }} /></div>
         {tp.provisional > 0 && (
           <p className="small muted">{tp.provisional} {tp.provisional === 1 ? "va" : "van"} en camino: se ven fluidos, pero falta repetirlos para confirmarlos.</p>

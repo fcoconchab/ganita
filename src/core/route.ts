@@ -18,10 +18,12 @@ export const ROUTE_OPS = ["mult", "suma", "div", "pct", "fin", "dec"] as const;
 export type RouteOp = (typeof ROUTE_OPS)[number];
 
 /** Lecciones que entran a Elige la ruta: las de los árboles de ROUTE_OPS (lo comprueba un test). */
-export const ROUTED = ["x5", "x9", "x11", "sq5", "nik", "dsq", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat"];
+export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat"];
 
 const has = (p: Problem, ...xs: number[]) => xs.includes(p.a) || xs.includes(p.b);
 const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
+/** Del 11 al 19 por una cifra (los hechos del Arsenal A2). */
+const teenDigit = (x: number, y: number) => x >= 11 && x <= 19 && y >= 2 && y <= 9;
 
 /**
  * ¿Calza la fila `row` (de la lección `lesson`) con este problema? `from` es la lección que lo generó:
@@ -30,6 +32,7 @@ const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
 export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
   const l = row.lesson;
   switch (l) {
+    case "a2": return p.op === "×" && (teenDigit(p.a, p.b) || teenDigit(p.b, p.a));
     case "x5": return p.op === "×" && has(p, 5, 25, 125);
     case "x9": return p.op === "×" && has(p, 9, 99, 999);
     case "x11": return p.op === "×" && has(p, 11);
