@@ -84,12 +84,53 @@ const live = new Set<SpeechSynthesisUtterance>();
 /**
  * iOS trata el audio de la página como "ambiente" y lo calla con el interruptor de silencio.
  * Mientras se usa De oído se pide sesión de reproducción (Safari 17 o más), como un video; al salir se devuelve.
+ * Por sí sola no basta para la voz: falta el clip mudo de primeMedia.
  */
 type AudioSessionNav = Navigator & { audioSession?: { type: string } };
 export function voiceSession(on: boolean) {
   try {
     const as = (navigator as AudioSessionNav).audioSession;
     if (as) as.type = on ? "playback" : "auto";
+  } catch { /* nada */ }
+  if (!on && clip) { try { clip.pause(); } catch { /* nada */ } }
+}
+
+/** iPhone o iPad (el iPad nuevo dice ser Mac, pero tiene pantalla táctil). */
+export function isIOS(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
+
+/** Un WAV mudo de 0,05 s (8 kHz, 8 bits, mono) armado en memoria: 400 muestras en el punto medio (128). */
+export function silentWav(samples = 400): Uint8Array {
+  const b = new Uint8Array(44 + samples);
+  const v = new DataView(b.buffer);
+  const tag = (at: number, t: string) => { for (let i = 0; i < 4; i++) b[at + i] = t.charCodeAt(i); };
+  tag(0, "RIFF"); v.setUint32(4, 36 + samples, true); tag(8, "WAVE");
+  tag(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  tag(36, "data"); v.setUint32(40, samples, true);
+  b.fill(128, 44);
+  return b;
+}
+
+let clip: HTMLAudioElement | null = null;
+/**
+ * En iOS, la voz del navegador obedece al interruptor de silencio aunque se pida sesión de reproducción.
+ * Lo que la hace sonar es que un elemento de audio de la página suene primero: se toca un clip mudo justo antes
+ * de cada frase. El primero tiene que ir dentro de un toque; después iOS deja repetir el mismo elemento.
+ */
+function primeMedia() {
+  if (!isIOS() || typeof Audio === "undefined") return;
+  try {
+    if (!clip) {
+      const url = URL.createObjectURL(new Blob([silentWav()], { type: "audio/wav" }));
+      clip = new Audio(url);
+      clip.setAttribute("x-webkit-airplay", "deny");
+      clip.preload = "auto";
+    }
+    clip.currentTime = 0;
+    void clip.play().catch(() => { /* sin toque previo: la voz suena igual sin silencio */ });
   } catch { /* nada */ }
 }
 
@@ -101,6 +142,7 @@ export function unlockVoice(text = "Escucha.") {
   const s = synth();
   if (!s) return;
   voiceSession(true);
+  primeMedia();
   try {
     s.resume();
     const u = utterance(text, loadVoicePrefs());
@@ -168,6 +210,7 @@ export function speak(text: string, prefs: VoicePrefs = loadVoicePrefs(), opts: 
       }
     };
     voiceSession(true);
+    primeMedia();
     if (opts.interrupt && (s.speaking || s.pending)) {
       s.cancel();
       setTimeout(() => go(true), 150);

@@ -127,6 +127,18 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 4" · De oído con el modo silencio
+
+**Problema:** con el arreglo anterior publicado, la voz suena sin modo silencio y no suena con él. `audioSession.type = "playback"` por sí solo no basta para `speechSynthesis`.
+
+**Hecho**
+- `src/ui/voz.ts`: en iPhone y iPad toca un clip mudo de 0,05 s (WAV armado en memoria, `silentWav`) en un elemento `<audio>` justo antes de cada frase. El primero va dentro del toque (Empezar o Probar), y después iOS deja repetir el mismo elemento. Así lo hizo otro proyecto que lo confirmó en un iPhone en silencio (exchange-notes, PR 195). Al salir de De oído se pausa el clip y se devuelve la sesión.
+- De oído (EarIntro): en iOS, aviso fijo con campana tachada: "¿No oyes nada? Revisa el interruptor de silencio del costado y sube el volumen." El texto de "No sonó" pone primero el interruptor.
+
+**Verificado:** 308 tests (+1: el WAV es válido, 0,05 s, todo en 128) y build. En Chromium con agente de iPhone, el clip suena 3 veces (Probar, "Escucha." y la primera pregunta) y la voz sigue igual. Capturas `hito-4/*-11-oido-silencio.png`.
+
+**Pendiente:** confirmar en el iPhone con el interruptor puesto (confianza media: confirmado por otro proyecto, no en este teléfono). Si no suena, queda el aviso.
+
 ### 2026-12-21 · Thread "Construir hito 4" · De oído sin sonido en el iPhone
 
 **Problema:** Francisco no escuchó nada en De oído.
