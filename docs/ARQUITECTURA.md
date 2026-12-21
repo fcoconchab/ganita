@@ -183,6 +183,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Papel rápido (hito 3b·2):** dos usos. (1) Interruptor "Con papel" en el enunciado de cada mini caso: mismo caso, récord aparte (claves `cp:<caso>` y `cp:<caso>:<paso>`); no cuenta para Máquina. (2) Práctica de 8 cuentas largas desde Aprender (tramo 6): 4 cifras × 2 cifras, columna de 5 números y división de 5 cifras, con metas de 40, 30 y 35 s (`src/core/papel.ts`, modo `papel`, clave `p:<tipo>`). Pantalla `src/screens/PaperIntro.tsx` con el protocolo de 5 pasos y enlace a `public/hoja.html`, la hoja de dos columnas para imprimir. El service worker solo trata como app las rutas que terminan en `/` o `index.html`, para que la hoja no reemplace la página guardada.
 
+**Grandes ligas (hito 5·1):** 4 lecciones con generadores en `src/core/grandes.ts` (solo importa tipos de `generators.ts`) y visuales en `src/content/lessons/visualsGrandes.tsx`. Cuadrados por arriba-abajo (`upDown`: n² = (n − d)(n + d) + d², con el redondo más cercano): 2 cifras a la decena (tramo 4), 3 cifras a la centena y 4 cifras al mil, con la sobra de 3 cifras elevada como en la lección de 3 cifras (tramo 7). Multiplicación cruzada (`crossColumns`): cada diagonal de la grilla de cifras es una columna y el total se lleva de izquierda a derecha; sin `hard` el generador da 3 × 3, el 2 × 2 es solo de la guiada. Los parciales van a la Pizarra que se borra. En Compara rutas, `stack` pone las dos rutas una sobre otra cuando sus pasos son cuentas largas.
+
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
 ---
@@ -196,7 +198,7 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 | 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera con un modo entrevista que no se bloquea por niveles (propuesta en `docs/CASOS.md`, hito 3b) | Chile construido (hito 3) |
 | 3 · Shows | Raíces de potencias perfectas (hito 2: cúbica y quinta, con modo público), calendario, 1/7, dígito escondido | Raíces construidas |
 | 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Oído y presión construidos (hito 4·1); conversación en el 4·2 |
-| 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Pendiente |
+| 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Cuadrados de 2, 3 y 4 cifras y 3 × 3 cruzada construidos (hito 5·1); código fonético y calendario en el 5·2 |
 
 ---
 
@@ -245,6 +247,7 @@ ganita/
 │   │   ├── oido.ts           De oído: la ronda, Guarda de oído y oír contra leer
 │   │   ├── presion.ts        Bajo presión: barra, vidas, elección de preguntas y récord
 │   │   ├── conversa.ts       Conversación: 8 escenas de 3 preguntas, juicio aproximado y reacción
+│   │   ├── grandes.ts        Grandes ligas: cuadrados de 2, 3 y 4 cifras (arriba-abajo) y multiplicación cruzada
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos

@@ -565,7 +565,7 @@
    "level": 3,
    "name": "Multiplicación cruzada (Urdhva Tiryagbhyam)",
    "summary": "Columna por columna: extremos, cruces, extremos. Escala a cualquier tamaño y es la base del 8×8 de competencia.",
-   "example": "63 × 86 → 6×8 | 6×6+3×8 | 3×6 = 48|60|18 → 5.418",
+   "example": "63 × 86 → 6×8 | 6×6+3×8 | 3×6 = 48|60|18 → 5.418\n847 × 326 → 24|28|77|38|42 → 276.122",
    "schools": [
     "Védicas",
     "Nugmanov",
@@ -688,9 +688,22 @@
    "id": "pot.cuadrados-de-3-y-4-digitos",
    "branch": "POT",
    "level": 4,
-   "name": "Cuadrados de 3 y 4 dígitos",
-   "summary": "Arriba-abajo a la centena, guardando el parcial.",
-   "example": "314² = 300 × 328 + 14² = 98.400 + 196 = 98.596",
+   "name": "Cuadrados de 3 dígitos",
+   "summary": "Arriba-abajo a la centena: el producto redondo más la sobra al cuadrado.",
+   "example": "314² = 300 × 328 + 14² = 98.400 + 196 = 98.596\n347² = 300 × 394 + 47² = 118.200 + 2.209 = 120.409",
+   "schools": [
+    "Benjamin"
+   ],
+   "kind": "Exacta",
+   "show": true
+  },
+  {
+   "id": "pot.cuadrados-de-4-digitos",
+   "branch": "POT",
+   "level": 4,
+   "name": "Cuadrados de 4 dígitos",
+   "summary": "Arriba-abajo al mil más cercano; la sobra de 3 cifras se eleva como en los de 3 dígitos. El código fonético ayuda a guardar el primer parcial.",
+   "example": "4.013² = 4.000 × 4.026 + 13² = 16.104.000 + 169 = 16.104.169\n2.347² = 2.000 × 2.694 + 347² = 5.388.000 + 120.409 = 5.508.409",
    "schools": [
     "Benjamin"
    ],

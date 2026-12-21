@@ -6,6 +6,7 @@ import { ivaAddSteps, ivaOutSteps, rateSteps, realSteps, ufToPesosSteps, usdToPe
 import { beUnitsSteps, cagrSteps, moicSteps, r72Steps } from "../core/finanzas";
 import { elastVolSteps, metaSteps, mixSteps, totHardSteps, veAndSteps } from "../core/decidir";
 import { evSteps, paybackSteps, pvSteps } from "../core/valorar";
+import { crossSteps, sq2Steps, sq3Steps, sq4Steps } from "../core/grandes";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
@@ -52,10 +53,10 @@ export const META: Record<string, LessonMeta> = {
   x11: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Trachtenberg", confuses: ["x9"] },
   x5: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: ×25 es ÷4 y ×100", confuses: ["div"] },
   x9: { tramo: 1, op: "mult", goals: ["diario"], origin: "Trachtenberg", confuses: ["x11"] },
-  sq5: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["dsq"] },
+  sq5: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["dsq", "sq2"] },
   comp: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["complemento"] },
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp"] },
-  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar"] },
+  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
   div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be"] },
   frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div"] },
@@ -65,6 +66,10 @@ export const META: Record<string, LessonMeta> = {
   mag: { tramo: 3, op: "mag", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["div", "bloques"] },
   nik: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Védico, sutra Nikhilam", confuses: ["dsq", "dist"] },
   dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5"] },
+  sq2: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Benjamin: arriba-abajo, (n + d)(n − d) + d²", confuses: ["sq5", "sq3"] },
+  sq3: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Benjamin: arriba-abajo a la centena", confuses: ["sq2", "sq4"] },
+  sq4: { tramo: 7, op: "mult", goals: ["shows"], origin: "Benjamin: al mil más cercano, un cuadrado adentro de otro", confuses: ["sq3"] },
+  cruz: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Védico, sutra Urdhva Tiryagbhyam (vertical y en cruz)", confuses: ["dist"] },
   r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente"] },
   cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic"] },
   moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr", "evpat"] },
@@ -109,7 +114,7 @@ export const TRAMOS: Tramo[] = [
   { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }, { icon: "+10", title: "Mismas decenas, unidades suman 10" }] },
   { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [{ icon: "≈", title: "Control del error" }, { icon: "2c", title: "Dos cifras significativas" }, { icon: "9", title: "Prueba del 9" }] },
   { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [] },
-  { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [{ icon: "n²", title: "Cuadrados de 3 cifras" }, { icon: "3×3", title: "3 cifras por 3 cifras" }, { icon: "31", title: "El día de cualquier fecha" }] },
+  { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [{ icon: "abc", title: "Código fonético" }, { icon: "31", title: "El día de cualquier fecha" }] },
 ];
 
 // ---------------------------------------------------------------- ¿Qué técnica uso?
@@ -133,7 +138,11 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Es un cuadrado terminado en 5?", lesson: "sq5", ex: "65² = 4.225" },
     { q: "¿Los dos están cerca de 100?", lesson: "nik", ex: "97 × 96 = 9.312" },
     { q: "¿Están a la misma distancia de un redondo?", lesson: "dsq", ex: "47 × 53 = 2.491" },
+    { q: "¿Un cuadrado de 2 cifras?", lesson: "sq2", ex: "48² = 2.304" },
+    { q: "¿Un cuadrado de 3 cifras?", lesson: "sq3", ex: "297² = 88.209" },
+    { q: "¿Un cuadrado de 4 cifras?", lesson: "sq4", ex: "4.013² = 16.104.169" },
     { q: "¿Mismas decenas y unidades que suman 10?", lesson: null, name: "Pronto", ex: "47 × 43 = 2.021" },
+    { q: "¿3 cifras por 3 cifras?", lesson: "cruz", ex: "847 × 326 = 276.122" },
     { q: "¿Uno tiene 3 o 4 cifras y el otro 1?", lesson: "soltar", ex: "347 × 6 = 2.082" },
     { q: "¿Nada calza? Red de seguridad", lesson: "dist", ex: "64 × 42 = 2.688" },
   ],
@@ -205,6 +214,8 @@ export interface Compare {
   slow: Route;
   /** por qué conviene la nueva, en una frase */
   verdict: string;
+  /** las dos rutas una sobre otra: sus pasos son cuentas largas que no caben en media pantalla */
+  stack?: boolean;
 }
 
 const LONG = "Distributiva";
@@ -459,6 +470,36 @@ Object.assign(COMPARE, {
   },
 } satisfies Record<string, Compare>);
 
+// Grandes ligas (hito 5·1): las rutas largas son la distributiva escrita para esos números.
+Object.assign(COMPARE, {
+  sq2: {
+    prompt: "47²", answer: 2209,
+    fast: { title: "Arriba-abajo", steps: sq2Steps(47) },
+    slow: { title: LONG, steps: distSteps(47, 47) },
+    verdict: "50 × 44 son tablas con ceros y 3² es nada. 47 × 40 + 47 × 7 obliga a sumar 1.880 + 329.",
+  },
+  sq3: {
+    prompt: "314²", answer: 98596,
+    fast: { title: "A la centena", steps: sq3Steps(314) },
+    slow: { title: LONG, steps: ["314 × 300 = 94.200", "314 × 14 = 4.396", "94.200 + 4.396", "= 98.596"] },
+    verdict: "La distributiva esconde una multiplicación difícil: 314 × 14. Con la centena, la cuenta grande es 3 × 328 y la otra es 14², una tabla.",
+  },
+  sq4: {
+    prompt: "2.347²", answer: 5508409,
+    fast: { title: "Al mil", steps: sq4Steps(2347) },
+    slow: { title: LONG, steps: ["2.347 × 2.000 = 4.694.000", "2.347 × 300 = 704.100", "2.347 × 47 = 110.309", "4.694.000 + 704.100 + 110.309", "= 5.508.409"] },
+    verdict: "La distributiva pide 2.347 × 47 y sumar tres números de 6 y 7 cifras. Al mil solo hay una multiplicación de una cifra y cuadrados que ya sabes.",
+    stack: true,
+  },
+  cruz: {
+    prompt: "847 × 326", answer: 276122,
+    fast: { title: "En cruz", steps: crossSteps(847, 326) },
+    slow: { title: "En dos bloques", steps: ["800 × 326 = 260.800", "47 × 326 = 15.322", "260.800 + 15.322", "= 276.122"] },
+    verdict: "En bloques guardas 260.800 mientras haces otra multiplicación de 2 × 3 cifras. En cruz cada columna es una suma de tablas y llevas un solo número.",
+    stack: true,
+  },
+} satisfies Record<string, Compare>);
+
 /** Ejemplo corto de la ficha: el problema de Compara rutas con su resultado. */
 export const exampleOf = (id: string) => {
   const c = COMPARE[id];
@@ -471,7 +512,7 @@ export const exampleOf = (id: string) => {
  * Sirve para mostrar "también sirve, más larga" sin recalcular la técnica.
  */
 export function longRouteOf(id: string, a: number, b: number): Route | null {
-  if (!["x11", "x5", "x9", "sq5", "nik", "dsq"].includes(id) || (b < 10 ? a % 10 === 0 : b % 10 === 0)) return null;
+  if (!["x11", "x5", "x9", "sq5", "sq2", "nik", "dsq"].includes(id) || (b < 10 ? a % 10 === 0 : b % 10 === 0)) return null;
   const s = distSteps(a, b);
   return { title: LONG, steps: s.slice(0, -1) };
 }

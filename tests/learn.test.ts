@@ -21,7 +21,7 @@ function checkExample(ex: string) {
   const [l, r] = ex.split(" = ");
   let left: number;
   let m: RegExpMatchArray | null;
-  if ((m = l.match(/^(\d+)²$/))) left = Number(m[1]) ** 2;
+  if ((m = l.match(/^([\d.]+)²$/))) left = Number(m[1].replace(/\./g, "")) ** 2;
   else if ((m = l.match(/^de (\S+) a (\S+)$/))) left = ((evalExpr(m[2]) - evalExpr(m[1])) / evalExpr(m[1]));
   else if (/ (millones|millón|mil)( |$)/.test(l) && !/[×÷+−]/.test(l)) left = blocksOf(l);
   else if ((m = l.match(/^∛(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 3));

@@ -141,12 +141,12 @@ describe("cuadrados terminados en 5", () => {
 });
 
 describe("todos los generadores", () => {
-  it("las respuestas caben en el teclado (7 cifras; 9 en bloques de 3, con letra más chica) y la ayuda no está vacía", () => {
+  it("las respuestas caben en el teclado (7 cifras; 9 en bloques de 3 y cuadrados de 4 cifras, con letra más chica) y la ayuda no está vacía", () => {
     const r = rng(99);
     for (const [id, g] of Object.entries(GENERATORS)) {
       for (let i = 0; i < 200; i++) {
         const p = g(r);
-        expect(String(p.answer).length).toBeLessThanOrEqual(id === "mem.bloques-de-3-digitos" ? 9 : 7);
+        expect(String(p.answer).length).toBeLessThanOrEqual(["mem.bloques-de-3-digitos", "pot.cuadrados-de-4-digitos"].includes(id) ? 9 : 7);
         expect(p.hint.length).toBeGreaterThan(0);
       }
     }
