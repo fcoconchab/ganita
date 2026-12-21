@@ -18,7 +18,7 @@ export const ROUTE_OPS = ["mult", "suma", "div", "pct", "fin", "dec"] as const;
 export type RouteOp = (typeof ROUTE_OPS)[number];
 
 /** Lecciones que entran a Elige la ruta: las de los árboles de ROUTE_OPS (lo comprueba un test). */
-export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat"];
+export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "sq2", "sq3", "sq4", "cruz", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat"];
 
 const has = (p: Problem, ...xs: number[]) => xs.includes(p.a) || xs.includes(p.b);
 const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
@@ -43,6 +43,10 @@ export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
       const mid = (p.a + p.b) / 2;
       return mid % 5 === 0 && Math.abs(p.a - p.b) <= 20;
     }
+    case "sq2": return p.op === "²" && p.a >= 10 && p.a <= 99;
+    case "sq3": return p.op === "²" && p.a >= 100 && p.a <= 999;
+    case "sq4": return p.op === "²" && p.a >= 1000 && p.a <= 9999;
+    case "cruz": return p.op === "×" && p.a >= 100 && p.a <= 999 && p.b >= 100 && p.b <= 999;
     case "soltar": return p.op === "×" && ((p.a >= 100 && p.b < 10) || (p.b >= 100 && p.a < 10));
     case "dist": return p.op === "×";
     case "complemento": return p.op === "−" && [100, 1000, 10000].includes(p.a);

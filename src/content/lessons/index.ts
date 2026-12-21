@@ -38,16 +38,21 @@ import { veLesson } from "./ve";
 import { paybackLesson } from "./payback";
 import { presenteLesson } from "./presente";
 import { evpatLesson } from "./evpat";
+import { sq2Lesson } from "./sq2";
+import { sq3Lesson } from "./sq3";
+import { sq4Lesson } from "./sq4";
+import { cruzLesson } from "./cruz";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
   compLesson, complementLesson, distLesson, soltarLesson,
   divLesson, fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
   cubicaLesson, quintaLesson,
-  nikLesson, dsqLesson,
+  nikLesson, dsqLesson, sq2Lesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
   totLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
   paybackLesson, presenteLesson, evpatLesson,
+  sq3Lesson, sq4Lesson, cruzLesson,
   ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, tasaLesson, realLesson,
 ];
 
@@ -61,3 +66,5 @@ export const FINANZAS_LESSON_IDS = ["r72", "cagr", "moic", "be"];
 export const DECIDIR_LESSON_IDS = ["tot", "meta", "mezcla", "elast", "ve"];
 /** Lecciones de Valorar (hito 3b·4). */
 export const VALORAR_LESSON_IDS = ["payback", "presente", "evpat"];
+/** Lecciones de Grandes ligas (hito 5·1), tramo 7. Cuadrados de 2 cifras va en el tramo 4. */
+export const GRANDES_LESSON_IDS = ["sq3", "sq4", "cruz"];

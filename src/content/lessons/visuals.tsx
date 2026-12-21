@@ -12,6 +12,7 @@ import { RETENER_VISUALS } from "./visualsRetener";
 import { SHOWS_VISUALS } from "./visualsShows";
 import { TABLAS_VISUALS } from "./visualsTablas";
 import { VEDICO_VISUALS } from "./visualsVedico";
+import { GRANDES_VISUALS } from "./visualsGrandes";
 
 // ---------------------------------------------------------------- ×11
 
@@ -316,5 +317,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   ...FINANZAS_VISUALS,
   ...DECIDIR_VISUALS,
   ...VALORAR_VISUALS,
+  ...GRANDES_VISUALS,
 };
 

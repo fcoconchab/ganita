@@ -18,7 +18,8 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
 | 3b · Casos y matemática financiera | Publicado entero en 4 entregas (PR 14 a 17). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
 | A2 · Tablas del 11 al 19 | Construido (lección, enlace desde el Arsenal, PR abierto); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
-| 4 · Modos | Partido en 4·1 y 4·2 (21-12). 4·1 De oído y Bajo presión publicado (voz con silencio: PR 22 y 23). 4·2 Conversación construido (PR abierto). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
+| 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
+| 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 construido (4 lecciones, PR abierto). Falta iPhone y 3 días de uso. Sigue el 5·2: código fonético y calendario | Thread "Construir hito 5 Avanzado" |
 
 ## Pendientes abiertos
 
@@ -110,6 +111,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Que el margen se sienta justo (±5%, ±1 punto en %) y que 10 s sea una vara razonable para "a tiempo".
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 5·1 (Francisco, en el iPhone real)**
+- [ ] Hacer Cuadrados de 2 cifras (tramo 4) antes que las de Grandes ligas: las de 3 y 4 cifras la usan adentro.
+- [ ] Revisar en el iPhone las animaciones del "por qué": la franja que se corta y se pega (48² y 314²), las muñecas rusas de 2.347² y la grilla de 847 × 326 que se enciende por diagonales.
+- [ ] Probar la pizarra de los cuadrados de 4 cifras y de la cruzada (4 parciales): que se entienda qué escribir en cada fila.
+- [ ] Calibrar metas: 2 cifras 6 s (jefe 8 s), 3 cifras 15 s (20 s), 4 cifras 45 s (60 s), 3 × 3 30 s (40 s). Los jefes de 4 cifras y de la cruzada son de 6 problemas (5 para aprobar); los otros de 10.
+- [ ] Usar 3 días sin bloqueos.
+
 **Barra de pestañas al borde (Francisco, en el iPhone real; entrada del 21-12)**
 - [ ] Ajustes › Exportar respaldo; borrar el ícono de Ganita; en Safari, Compartir › Agregar a inicio; Ajustes › Importar el respaldo.
 - [ ] Confirmar que la barra llega al borde de abajo, sin franja vacía, y que la hora se lee en tema claro y oscuro. Si la hora no se lee en oscuro, avisar.
@@ -132,6 +140,21 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 5 Avanzado" · hito 5·1 Cuadrados grandes y 3 × 3
+
+**Hecho**
+- Francisco eligió partir el hito 5 en dos (tarjeta del 21-12): **5·1** cuadrados de 3 y 4 cifras y multiplicación 3 × 3 cruzada; **5·2** código fonético y calendario. Ficha del 5·1 enviada y construida encima, como en los hitos anteriores.
+- `src/core/grandes.ts`: arriba-abajo (`upDown`: n² = (n − d)(n + d) + d² con el redondo más cercano) para 2, 3 y 4 cifras, y la cruzada (`crossColumns`: columnas por diagonales y el total que se lleva). Generadores `sq2`, `sq3`, `sq4` y `cross`, con pasos y parciales de la pizarra.
+- 4 lecciones de 6 pasos: **Cuadrados de 2 cifras** (`sq2`, tramo 4, `pot.arriba-abajo-n-d-n-d-d`), **Cuadrados de 3 cifras** (`sq3`, tramo 7), **Cuadrados de 4 cifras** (`sq4`, tramo 7, técnica nueva `pot.cuadrados-de-4-digitos`, catálogo 139) y **Multiplicación cruzada** (`cruz`, tramo 7, `mul.multiplicacion-cruzada-urdhva-tiryagbhyam`). Visuales en `src/content/lessons/visualsGrandes.tsx`: la recta del gancho, la franja que se corta y se pega, muñecas rusas, parciales de 2.847², la grilla de 63 × 86 y la de 847 × 326 encendida por diagonales.
+- Árbol de × en Herramientas y Elige la ruta: filas de cuadrados de 2, 3 y 4 cifras y de 3 × 3 (`route.ts`). Pares confundibles: sq2 ↔ sq5, sq2 ↔ sq3, sq3 ↔ sq4, cruz ↔ distributiva. Compara rutas de las 4; las de 4 cifras y la cruzada van una sobre otra (`stack`), porque sus pasos no caben en media pantalla.
+- Tramo 7: salen de "próximamente" los cuadrados y el 3 × 3; entra "Código fonético" junto al calendario.
+
+**Verificado:** 336 tests (+15 en `tests/grandes.test.ts`: arriba-abajo para todo n de 11 a 9.999, pasos y parciales de todo cuadrado de 3 y 4 cifras, la cruzada para todo 2 × 2 y 20.000 de 3 × 3, rangos del truco y la regla, cada problema cae en su fila del árbol, y las cuentas de textos y visuales). Build OK. Las 4 lecciones jugadas en Chromium hasta Compara rutas, 390 × 844, oscuro y claro: capturas en `hito-5/`.
+
+**Decisiones:** sumé Cuadrados de 2 cifras como base (los de 3 cifras necesitan 47² de cabeza). Los de 4 cifras van al mil más cercano (Benjamin), no a la centena: la multiplicación grande queda de una cifra y la sobra es un cuadrado de 3 cifras. Una sola lección cruzada: el truco es 2 × 2 (solo en la guiada) y el generador sin `hard` da siempre 3 × 3, así el jefe y los repasos son de 3 cifras y no choca con la distributiva en Elige la ruta. Los jefes de 4 cifras y de la cruzada son de 6 (5 para aprobar). Sin migración: el progreso sigue en `ganita:v2`.
+
+**Pendiente:** probar en el iPhone y 3 días de uso. 5·2: código fonético y calendario (ficha antes). Idea para después: un show "cuadrado de 3 cifras" con modo público.
+
 ### 2026-12-21 · Thread "Construir hito 4" · hito 4·2 Conversación
 
 **Hecho**

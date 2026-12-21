@@ -39,10 +39,35 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones, ficha aprobada; falta probar en iPhone y 3 días de uso · ficha abajo |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Construido · pestaña Mundo, valores del día, respuesta aproximada y 7 lecciones; falta probar en iPhone (sobre todo que bajen la UF y el dólar) y 3 días de uso · ficha abajo |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Publicado entero, en 4 entregas (PR 14 a 17) · 10 mini casos · falta iPhone y 3 días de uso · ficha abajo |
-| 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión publicado** (voz con modo silencio arreglada, PR 22 y 23) · **4·2 Conversación construido** (PR abierto) · falta iPhone y 3 días de uso · ficha abajo |
-| 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
+| 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión publicado** (voz con modo silencio arreglada, PR 22 y 23) · **4·2 Conversación publicado** (PR 24) · falta iPhone y 3 días de uso · ficha abajo |
+| 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Partido en 2 (21-12): **5·1 Cuadrados grandes y 3 × 3 construido** (4 lecciones, PR abierto) · 5·2 código fonético y calendario, pendiente · ficha abajo |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito 5·1 · Cuadrados grandes y 3 × 3
+
+Partido en dos por Francisco el 21-12-2026 (tarjeta): **5·1 Cuadrados de 3 y 4 cifras y 3 × 3 cruzada**, después **5·2 Código fonético y calendario**. Ficha del 5·1 enviada el 21-12 y construida encima.
+
+**Qué:** las cuentas de "calculadora humana" que impresionan, con dos métodos que escalan: arriba-abajo para los cuadrados y la multiplicación cruzada para 3 × 3.
+
+| Lección | Truco | Regla completa | Tramo |
+|---|---|---|---|
+| Cuadrados de 2 cifras (base) | 48² = 50 × 46 + 2² = 2.304 | Se baja o se sube: 64² = 60 × 68 + 16 = 4.096 · 87² = 90 × 84 + 9 = 7.569 | 4 |
+| Cuadrados de 3 cifras | 297² = 300 × 294 + 9 = 88.209 | Sobra de 2 cifras: 347² = 300 × 394 + 47² = 118.200 + 2.209 = 120.409 · al mil: 962² = 1.000 × 924 + 38² = 925.444 | 7 |
+| Cuadrados de 4 cifras | Al mil más cercano: 4.013² = 4.000 × 4.026 + 13² = 16.104.169 | Sobra de 3 cifras: 2.347² = 2.000 × 2.694 + 347² = 5.388.000 + 120.409 = 5.508.409 · se sube: 2.847² = 3.000 × 2.694 + 153² = 8.105.409 | 7 |
+| Multiplicación cruzada | 2 × 2: 63 × 86 → 48 · 60 · 18 → 5.418 | 3 × 3 en 5 columnas: 847 × 326 → 24 · 28 · 77 · 38 · 42 → 24, 268, 2.757, 27.608, 276.122 | 7 |
+
+**Por qué funciona (visual):** en los cuadrados, la franja de d que sobra del cuadrado se corta y se pega al costado: queda el rectángulo redondo y sobresale una esquina de d × d. En los de 4 cifras, un cuadrado dentro de otro (muñecas rusas). En la cruzada, la grilla con el producto de cada par de cifras: cada diagonal es una columna del resultado.
+
+**Decisiones:** Cuadrados de 2 cifras se suma como base. Los de 4 cifras van al mil más cercano (Benjamin). La cruzada es una lección: el 2 × 2 solo en la guiada; jefe y repaso de 3 × 3. La pizarra pide los parciales (2 en 3 cifras, 4 en 4 cifras con sobra de 3 cifras, 4 columnas en la cruzada). Jefes de 4 cifras y de la cruzada de 6 problemas (5 para aprobar).
+
+**Motor:** `src/core/grandes.ts` y `visualsGrandes.tsx`; sin cambio de formato del progreso.
+
+**Metas:** 2 cifras 6 s en el repaso y 8 s en el jefe; 3 cifras 15 s y 20 s; 4 cifras 45 s y 60 s; 3 × 3 30 s y 40 s. Se calibran con el uso.
+
+**Listo cuando:** las 4 lecciones con 6 pasos, generador y test, con el método probado por código en todo su rango (todo cuadrado de 11 a 9.999, todo 2 × 2 y una muestra grande de 3 × 3); cada cuenta de textos y visuales recalculada; jugadas en 390 × 844 en oscuro y claro; probadas en el iPhone; 3 días de uso.
+
+**Fuera del 5·1:** código fonético y calendario (5·2); dúplex védico (Dwandwa Yoga); 4 × 4 y más; un show de cuadrados con modo público (idea para después).
 
 ### Ficha del hito 4 · Modos
 

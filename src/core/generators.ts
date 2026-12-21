@@ -4,6 +4,7 @@ import { CHILE_GENERATORS } from "./chile";
 import { FINANZAS_GENERATORS } from "./finanzas";
 import { DECIDIR_GENERATORS } from "./decidir";
 import { VALORAR_GENERATORS } from "./valorar";
+import { GRANDES_GENERATORS } from "./grandes";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -990,4 +991,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...DECIDIR_GENERATORS,
   ...VALORAR_GENERATORS,
   ...FINANZAS_GENERATORS,
+  ...GRANDES_GENERATORS,
 };

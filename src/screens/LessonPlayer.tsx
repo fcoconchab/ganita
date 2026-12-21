@@ -200,7 +200,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         {step.type === "compare" && compare && (
           <div className="compare">
             <div className="compare-prompt num">{compare.prompt}</div>
-            <div className="compare-cols">
+            <div className={`compare-cols${compare.stack ? " stack" : ""}`}>
               {[{ r: compare.fast, cls: "fast", tag: "Nueva" }, { r: compare.slow, cls: "slow", tag: "La que sabías" }].map(({ r, cls, tag }) => (
                 <div key={cls} className={`route-col ${cls}`}>
                   <span className="route-tag">{tag}</span>
