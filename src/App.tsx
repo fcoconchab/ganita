@@ -5,6 +5,8 @@ import { EAR_ROUND, earRound, guardaPhrase } from "./core/oido";
 import { pressureKey, pressureReady, type PressureDeps, type PressureSet } from "./core/presion";
 import { EarIntro } from "./screens/EarIntro";
 import { Pressure } from "./screens/Pressure";
+import { Talk } from "./screens/Talk";
+import { TALK_ROUND_KEY, talkLastIds } from "./core/conversa";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, unlockedTiers, type Items, type Question } from "./core/session";
 import { newItem, relearn, review } from "./core/srs";
@@ -52,6 +54,7 @@ type View =
   | { type: "paper" }
   | { type: "ear" }
   | { type: "pressure" }
+  | { type: "talk" }
   | { type: "settings" }
   | { type: "times" };
 
@@ -419,6 +422,29 @@ export default function App() {
     );
   }
 
+  if (view.type === "talk") {
+    return (
+      <div className="app">
+        <Talk
+          progress={progress}
+          learned={(id) => !!progress.lessons[id]}
+          lastIds={talkLastIds(progress.log)}
+          onAnswer={onAnswer}
+          onRound={(r) => setProgress((p) => {
+            const at = Date.now();
+            const today = dayKey(at);
+            return {
+              ...p,
+              log: appendLog(p.log, { at, key: TALK_ROUND_KEY, a: r.ok, b: r.onTime, answer: r.total, ms: r.ms, ok: r.ok > 0, mode: "conversa" }),
+              stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
+            };
+          })}
+          onExit={() => { setView({ type: "tabs" }); setTab("hoy"); }}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "paper") {
     return (
       <div className="app">
@@ -561,6 +587,7 @@ export default function App() {
           onRoute={startRoute}
           onEar={() => setView({ type: "ear" })}
           onPressure={() => setView({ type: "pressure" })}
+          onTalk={() => setView({ type: "talk" })}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} onTechnique={(id) => setView({ type: "technique", id })} />}

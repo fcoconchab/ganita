@@ -18,7 +18,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
 | 3b · Casos y matemática financiera | Publicado entero en 4 entregas (PR 14 a 17). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
 | A2 · Tablas del 11 al 19 | Construido (lección, enlace desde el Arsenal, PR abierto); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
-| 4 · Modos | Partido en 4·1 y 4·2 (21-12). 4·1 De oído y Bajo presión construido (PR abierto); falta iPhone (la voz) y 3 días de uso. 4·2 Conversación pendiente | Thread "Construir hito 4" |
+| 4 · Modos | Partido en 4·1 y 4·2 (21-12). 4·1 De oído y Bajo presión publicado (voz con silencio: PR 22 y 23). 4·2 Conversación construido (PR abierto). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 
 ## Pendientes abiertos
 
@@ -105,6 +105,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Jugar Bajo presión con Tablas y con Todo: que la barra se sienta exigente pero justa (parte en 2× la meta, −7% por acierto).
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 4·2 (Francisco, en el iPhone real)**
+- [ ] Hoy → Modos → Conversación → Empezar: que la persona hable, que la pregunta quede escrita solo después de responder y que la reacción se diga junto con la pregunta siguiente.
+- [ ] Que el margen se sienta justo (±5%, ±1 punto en %) y que 10 s sea una vara razonable para "a tiempo".
+- [ ] Usar 3 días sin bloqueos.
+
 **Barra de pestañas al borde (Francisco, en el iPhone real; entrada del 21-12)**
 - [ ] Ajustes › Exportar respaldo; borrar el ícono de Ganita; en Safari, Compartir › Agregar a inicio; Ajustes › Importar el respaldo.
 - [ ] Confirmar que la barra llega al borde de abajo, sin franja vacía, y que la hora se lee en tema claro y oscuro. Si la hora no se lee en oscuro, avisar.
@@ -127,6 +132,21 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 4" · hito 4·2 Conversación
+
+**Hecho**
+- `src/core/conversa.ts`: 8 escenas con persona, rol y lugar (Reunión comercial, Comité de presupuesto, Entrevista de consultoría, Comité de inversión, Directorio, Presupuesto de personas, Compra a un proveedor, Negociación). 3 preguntas encadenadas, cada una desde el resultado correcto de la anterior. Juicio aproximado (`judge`): exacta, cerca, ceros, mal o "No sé"; vale la unidad pedida o la cifra entera. Reacción con la respuesta a 3 cifras significativas ("Bien, son unos 13,6 millones."). Ronda de 3 escenas que evita las de la ronda anterior. Fondo pide MOIC y Directorio pide regla del 72.
+- `src/screens/Talk.tsx`: intro con las 8 personas (las que faltan dicen qué lección las abre), escena tipo chat (la persona con anillos mientras habla, burbuja "Escucha…" / "Haz la cuenta", la pregunta escrita aparece al responder, tu respuesta en verde o rojo con su tiempo), "Otra vez", "No sé", reloj que se pone azafrán pasados 10 s, final con bien de 9, a tiempo, mediana, exactas y las cuentas por escena.
+- Hoy: Conversación deja de ser "próximamente" y muestra la última ronda.
+- `src/core/palabras.ts`: femenino delante de unidades, personas, cuotas, tazas y otros ("cuatro mil doscientas unidades", "veintiuna personas").
+- Registro modo `conversa` (`cv:<escena>:<n>`, ronda `cv`), sin migración: no mueve repasos ni calibración.
+
+**Verificado:** 321 tests (+13: cada escena recalculada desde su texto en 100 a 200 versiones, todo dicho sin cifras ni signos, reacciones, margen, ronda, registro) y build. Ronda completa jugada en Chromium con voz simulada, 390 × 844, oscuro y claro: capturas `hito-4/*-12` a `*-19`.
+
+**Decisiones:** respuesta aproximada ±5% y "a tiempo" bajo 10 s (sin dato de Francisco todavía). La reacción y la pregunta siguiente van en una sola frase. El dólar de la escena del proveedor es un supuesto de la escena ("con el dólar a $950"), no el valor del día.
+
+**Pendiente:** jugarla en el iPhone y 3 días de uso.
+
 ### 2026-12-21 · Thread "Construir hito 4" · De oído con el modo silencio
 
 **Problema:** con el arreglo anterior publicado, la voz suena sin modo silencio y no suena con él. `audioSession.type = "playback"` por sí solo no basta para `speechSynthesis`.
@@ -213,7 +233,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - Oído queda fuera de la sesión diaria de Hoy: cambiaría los tiempos de los repasos.
 
 **Pendiente**
-- Probar la voz en el iPhone (ver "Para cerrar el hito 4·1"). 4·2 Conversación.
+- Probar la voz en el iPhone (ver "Para cerrar el hito 4·1"). 4·2 Conversación (hecho, ver entrada de arriba).
 - Guarda y calcula (visual) dice "Vuelve en un rato" al fallar aunque no repite: texto a corregir fuera de este hito.
 - Publicación del PR 18 falló en GitHub: el test de forma de los mini casos tardó 6 s en el runner (límite 5 s; 1,9 s en local). Arreglado subiendo el límite de los tests a 20 s en `vite.config.ts` (PR 19).
 
