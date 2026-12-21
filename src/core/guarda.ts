@@ -9,17 +9,18 @@ export const GUARDA_ROUNDS = 10;
 export const GUARDA_PASS = 7;
 export const GUARDA_PEEK_MS = 2000;
 
-export const guardaKey = (digits: number) => `g:${digits}`;
+/** `ear`: Guarda de oído (hito 4·1), con nivel propio: la cifra se dice y no se ve. */
+export const guardaKey = (digits: number, ear = false) => `${ear ? "go" : "g"}:${digits}`;
 
 /** Las últimas `GUARDA_ROUNDS` respuestas de un nivel. */
-const lastRounds = (log: LogEntry[], d: number) =>
-  log.filter((e) => e.mode === "guarda" && e.key === guardaKey(d)).slice(-GUARDA_ROUNDS);
+const lastRounds = (log: LogEntry[], d: number, ear = false) =>
+  log.filter((e) => e.mode === (ear ? "oido" : "guarda") && e.key === guardaKey(d, ear)).slice(-GUARDA_ROUNDS);
 
 /** Nivel actual: se sube cuando las últimas 10 respuestas del nivel tienen 7 o más bien. */
-export function guardaLevel(log: LogEntry[]): number {
+export function guardaLevel(log: LogEntry[], ear = false): number {
   let d = GUARDA_MIN;
   while (d < GUARDA_MAX) {
-    const last = lastRounds(log, d);
+    const last = lastRounds(log, d, ear);
     if (last.length < GUARDA_ROUNDS || last.filter((e) => e.ok).length < GUARDA_PASS) break;
     d++;
   }
@@ -27,9 +28,9 @@ export function guardaLevel(log: LogEntry[]): number {
 }
 
 /** Cómo le fue en el nivel actual (últimas 10). */
-export function guardaRecent(log: LogEntry[]) {
-  const d = guardaLevel(log);
-  const last = lastRounds(log, d);
+export function guardaRecent(log: LogEntry[], ear = false) {
+  const d = guardaLevel(log, ear);
+  const last = lastRounds(log, d, ear);
   return { digits: d, played: last.length, ok: last.filter((e) => e.ok).length };
 }
 

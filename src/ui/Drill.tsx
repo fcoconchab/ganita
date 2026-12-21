@@ -6,6 +6,7 @@ import { haptic } from "./haptics";
 import { IconCheck, IconClose } from "./icons";
 import { Keypad } from "./Keypad";
 import { sfx } from "./sound";
+import { speak, stopVoice, voiceSupported } from "./voz";
 
 export interface DrillQuestion {
   key: string;
@@ -49,6 +50,11 @@ export interface DrillQuestion {
   tol?: Tol;
   /** Elige la ruta (3b·2): antes de calcular se elige la técnica entre estas opciones */
   choose?: { options: { label: string; lesson: string }[]; correct: number; why: string };
+  /**
+   * De oído (4·1): la voz dice `text` y el enunciado no se ve hasta responder; el reloj parte cuando termina de hablar.
+   * `showDisplay`: después de hablar se ve el enunciado (Guarda de oído: la cifra escondida y la operación).
+   */
+  ear?: { text: string; showDisplay?: boolean };
 }
 
 export interface DrillResult {
@@ -71,8 +77,9 @@ export interface DrillResult {
 /**
  * "show": ensayo de un show, con reloj y sin reintentos, como el jefe. "guarda": Guarda y calcula, sin reintentos pero con los pasos.
  * "caso": paso de un mini caso, sin reintentos (el caso se califica entero) y con el camino al fallar.
+ * "oido": De oído (4·1), sin reintentos y con el camino al fallar. "presion": Bajo presión (su propia pantalla, solo para el registro).
  */
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel";
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion";
 
 /** Cómo salió cada pregunta: se dibuja como una cuenta en la fila de arriba (y en el resumen). */
 export type Mark = "fast" | "ok" | "bad" | "skip";
@@ -166,6 +173,19 @@ export function Prompt({ q }: { q: PromptQ }) {
   );
 }
 
+/** Ondas de sonido: se mueven mientras la voz habla. */
+export function EarWaves({ on, size = 132 }: { on: boolean; size?: number }) {
+  return (
+    <svg className={`ear-waves${on ? " on" : ""}`} width={size} height={size} viewBox="0 0 132 132" aria-hidden="true">
+      <circle className="ear-core" cx="66" cy="66" r="22" />
+      {[34, 46, 58].map((r, k) => <circle key={k} className="ear-ring" cx="66" cy="66" r={r} style={{ animationDelay: `${k * 240}ms` }} />)}
+      <g className="ear-bars">
+        {[-9, -3, 3, 9].map((x, k) => <rect key={k} x={66 + x - 2} y={56} width="4" height="20" rx="2" style={{ animationDelay: `${k * 110}ms` }} />)}
+      </g>
+    </svg>
+  );
+}
+
 /** Fila de cuentas: una por pregunta, se colorean al responder. */
 export function Beads({ marks, current }: { marks: (Mark | null)[]; current?: number }) {
   return (
@@ -198,6 +218,12 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const [peeking, setPeeking] = useState(false);
   const peekingRef = useRef(false);
   const [whyOpen, setWhyOpen] = useState(false);
+  // De oído: la voz está hablando (teclado en pausa) y cuántas veces se pidió "Otra vez"
+  const [listening, setListening] = useState(false);
+  const listeningRef = useRef(false);
+  const earToken = useRef(0);
+  const earStarted = useRef(false);
+  const [again, setAgain] = useState(0);
   // Elige la ruta: la opción tocada (null = todavía eligiendo)
   const [picked, setPicked] = useState<number | null>(null);
   const routeRef = useRef<DrillResult["route"]>(undefined);
@@ -227,6 +253,31 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     const id = setTimeout(() => { peekingRef.current = false; setPeeking(false); t0.current = performance.now(); }, pk.ms);
     return () => clearTimeout(id);
   }, [i, queue]);
+
+  // De oído: la voz dice el problema; el reloj parte cuando termina (la primera vez)
+  const say = useCallback((text: string) => {
+    const token = ++earToken.current;
+    listeningRef.current = true;
+    setListening(true);
+    void speak(text).then(() => {
+      if (token !== earToken.current) return;
+      listeningRef.current = false;
+      setListening(false);
+      if (!earStarted.current) { earStarted.current = true; t0.current = performance.now(); }
+    });
+  }, []);
+
+  useEffect(() => {
+    const ear = queue[i]?.ear;
+    earStarted.current = false;
+    setAgain(0);
+    if (!ear || !voiceSupported()) { earToken.current++; listeningRef.current = false; setListening(false); return; }
+    // un respiro antes de hablar, para que se alcance a ver el cambio de pregunta
+    const id = setTimeout(() => say(ear.text), 260);
+    listeningRef.current = true;
+    setListening(true);
+    return () => { clearTimeout(id); earToken.current++; stopVoice(); };
+  }, [i, queue, say]);
 
   useEffect(() => {
     t0.current = performance.now();
@@ -289,7 +340,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     sfx.bad();
     haptic("bad");
     const n = requeued.current[q.key] ?? 0;
-    if (!quiet && mode !== "guarda" && mode !== "caso" && mode !== "ruta" && mode !== "papel" && n < MAX_REQUEUE) {
+    if (!quiet && mode !== "guarda" && mode !== "caso" && mode !== "ruta" && mode !== "papel" && mode !== "oido" && n < MAX_REQUEUE) {
       requeued.current[q.key] = n + 1;
       const at = requeueIndex(i, queue.length);
       setQueue((qs) => { const c = [...qs]; c.splice(at, 0, { ...q, isNew: false, retry: true }); return c; });
@@ -300,7 +351,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
 
   const onDigit = useCallback((d: string) => {
     const st = statusRef.current;
-    if (peekingRef.current) return;
+    if (peekingRef.current || (listeningRef.current && st === "ask")) return;
     if (st !== "ask") { if ((st === "bad" && !quiet) || (st === "ok" && holdOk)) next(); return; }
     const pz = q?.pizarra;
     if (pz && pz.level <= 2 && partIdxRef.current < pz.parts.length) {
@@ -333,7 +384,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   /** Listo: solo en preguntas con margen. */
   const onEnter = useCallback(() => {
     const st = statusRef.current;
-    if (peekingRef.current) return;
+    if (peekingRef.current || (listeningRef.current && st === "ask")) return;
     if (st !== "ask") { if ((st === "bad" && !quiet) || (st === "ok" && holdOk)) next(); return; }
     if (!q?.tol || !inputRef.current || inputRef.current.endsWith(",")) return;
     settle(withinTol(typedNumber(inputRef.current), q.answer, q.tol), false);
@@ -350,7 +401,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     inputRef.current = inputRef.current.slice(0, -1);
     setInput(inputRef.current);
   }, [q]);
-  const onSkip = useCallback(() => { if (statusRef.current === "ask" && !peekingRef.current) settle(false, true); }, [settle]);
+  const onSkip = useCallback(() => { if (statusRef.current === "ask" && !peekingRef.current && !listeningRef.current) settle(false, true); }, [settle]);
 
   if (!q) return null;
   const choosing = !!q.choose && picked === null;
@@ -376,6 +427,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   // el error más repetido: los dígitos están bien y la coma o los ceros no
   const zeros = status === "bad" && zerosOff(typedVal, q.answer, q.tol);
   const pz = q.pizarra;
+  // De oído: mientras se pregunta, el enunciado no se ve (salvo Guarda de oído, después de hablar)
+  const earMode = !!q.ear && voiceSupported();
+  const hideProblem = earMode && status === "ask" && !(q.ear?.showDisplay && !listening);
   const writingPart = !!pz && pz.level <= 2 && partIdx < pz.parts.length && status === "ask";
 
   return (
@@ -403,6 +457,21 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             <i className="peek-bar" style={{ animationDuration: `${q.peek.ms}ms` }} />
           </div>
         ) : (<>
+        {earMode && status === "ask" && (
+          <div key={`ear${i}`} className={`ear${listening ? " on" : ""}`}>
+            <EarWaves on={listening} />
+            <span className="eyebrow">{listening ? "Escucha" : q.ear?.showDisplay ? "Guárdala y opera" : "¿Cuánto da?"}</span>
+            <button
+              className="ear-again"
+              disabled={listening}
+              onPointerDown={(e) => { e.preventDefault(); if (!listeningRef.current && q.ear) { setAgain((n) => n + 1); say(q.ear.text); } }}
+            >
+              Otra vez{again > 0 ? ` · ${again}` : ""}
+            </button>
+          </div>
+        )}
+        {!hideProblem && <>
+        {earMode && status !== "ask" && <span key={`eh${i}`} className="ear-heard">Lo que escuchaste</span>}
         {q.display?.lead && <span key={`l${i}`} className="lead-ctx enter">{q.display.lead}</span>}
         {q.scaffold && status === "ask" && (q.scaffoldHidden && !hintOpen
           ? <button className="hint-btn" onPointerDown={(e) => { e.preventDefault(); setHintOpen(true); }}>Ver pista</button>
@@ -411,6 +480,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           <Prompt q={q} />
         </div>
         {q.display?.ask && <div className="ask">{q.display.ask}{q.tol && tolText(q.tol) && <span className="tol-chip">{tolText(q.tol)}</span>}</div>}
+        </>}
+        {hideProblem && q.tol && tolText(q.tol) && <div className="ask"><span className="tol-chip">{tolText(q.tol)}</span></div>}
         {pz && (
           <div className={`pizarra lv${pz.level}`} aria-label="Pizarra">
             {pz.parts.map((pt, k) => {
@@ -487,7 +558,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             {!quiet && q.why && (
               <button className="why-btn" onClick={(e) => { e.stopPropagation(); setWhyOpen(true); }}>Por qué funciona</button>
             )}
-            {!quiet && <span className="hint">{mode === "caso" ? "Toca para seguir: el próximo paso parte del resultado correcto." : "Toca para seguir. Vuelve en un rato."}</span>}
+            {!quiet && <span className="hint">{mode === "caso" ? "Toca para seguir: el próximo paso parte del resultado correcto." : mode === "oido" ? "Toca para seguir." : "Toca para seguir. Vuelve en un rato."}</span>}
           </div>
         )}
       </div>
@@ -506,7 +577,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </>
       )}
 
-      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma || q.tol ? undefined : onSkip} comma={!!q.comma} disabled={peeking || choosing} skipLabel={q.skipLabel}
+      <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma || q.tol ? undefined : onSkip} comma={!!q.comma} disabled={peeking || choosing || (listening && status === "ask")} skipLabel={q.skipLabel}
         {...(q.tol ? { onEnter, ready: status !== "ask" || (input !== "" && !input.endsWith(",")) } : {})} />
     </div>
   );

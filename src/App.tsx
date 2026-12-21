@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { SKILL_PROBLEMS, aggregateSkills, buildDaily, skillKey } from "./core/daily";
-import { FACT_BY_ID, factStrategy, factsOfTier, fmt, tierOf, type TierId } from "./core/facts";
+import { FACT_BY_ID, factStrategy, factsOfTier, fmt, tierOf, type Fact, type TierId } from "./core/facts";
+import { EAR_ROUND, earRound, guardaPhrase } from "./core/oido";
+import { pressureKey, pressureReady, type PressureDeps, type PressureSet } from "./core/presion";
+import { EarIntro } from "./screens/EarIntro";
+import { Pressure } from "./screens/Pressure";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
-import { buildDiagnostic, rng, type Items, type Question } from "./core/session";
+import { buildDiagnostic, rng, unlockedTiers, type Items, type Question } from "./core/session";
 import { newItem, relearn, review } from "./core/srs";
 import { mergeProgress } from "./core/backup";
 import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type Progress, type Settings as SettingsT } from "./core/storage";
@@ -46,8 +50,13 @@ type View =
   | { type: "stage"; id: ShowId }
   | { type: "case"; id: string; from: Tab }
   | { type: "paper" }
+  | { type: "ear" }
+  | { type: "pressure" }
   | { type: "settings" }
   | { type: "times" };
+
+/** Pasos de respaldo de un hecho (tabla o potencia). */
+const factSteps = (f: Fact) => (f.pow ? factStrategy(f) : factStrategy({ a: f.a, b: f.b })).steps;
 
 const targetOf = (factId: string) => (FACT_BY_ID[factId] ? tierOf(FACT_BY_ID[factId].tier).targetMs : 1500);
 
@@ -292,6 +301,60 @@ export default function App() {
     });
   };
 
+  /** Hechos de los niveles abiertos del Arsenal y lecciones aprendidas: el material de los modos (4·1). */
+  const modeMaterial = () => ({
+    facts: unlockedTiers(progress.items).flatMap((t) => factsOfTier(t)),
+    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId]).map((l) => l.id),
+  });
+  const lessonById = (id: string) => LESSONS.find((l) => l.id === id)!;
+
+  /** De oído: 10 problemas dichos por la voz, de tablas y técnicas aprendidas. Práctica (modo "oido"). */
+  const startEarRound = () => {
+    const m = modeMaterial();
+    const rand = rng(Date.now());
+    const qs: DrillQuestion[] = earRound({
+      facts: m.facts, lessons: m.lessons, factSteps,
+      generate: (id, r) => GENERATORS[lessonById(id).techniqueId](r), title: (id) => lessonById(id).title,
+    }, rand).map((q) => ({
+      key: q.key, a: q.a, b: q.b, answer: q.answer, op: q.op, steps: q.steps, stepsTitle: q.stepsTitle,
+      ...(q.display ? { display: q.display } : {}), ...(q.comma ? { comma: true } : {}), ...(q.tol ? { tol: q.tol } : {}),
+      ear: { text: q.phrase },
+    }));
+    setView({
+      type: "drill", title: `De oído · ${EAR_ROUND} problemas`, mode: "oido", questions: qs, fastMs: 2500, before: progress.items,
+      note: "Práctica de oído: no cambia la fecha de tus repasos. Al fallar se ve lo que se dijo.",
+    });
+  };
+
+  /** Guarda de oído: la cifra se dice y no se ve nunca. Nivel propio (claves go:N). */
+  const startEarGuarda = () => {
+    const d = guardaLevel(progress.log, true);
+    const rand = rng(Date.now());
+    const qs: DrillQuestion[] = Array.from({ length: GUARDA_ROUNDS }, () => {
+      const r = guardaRound(rand, d);
+      return {
+        key: guardaKey(d, true), a: r.n, b: 0, answer: r.answer, op: "→", steps: r.steps, stepsTitle: "Lo que escuchaste",
+        display: { parts: [masked(r.n), { op: r.opText.split(" ")[0] }, r.opText.split(" ").slice(1).join(" ")], ask: "A la cifra que escuchaste" },
+        ear: { text: guardaPhrase(r), showDisplay: true },
+        skipLabel: "Se me fue",
+      };
+    });
+    setView({
+      type: "drill", title: `Guarda de oído · ${d} cifras`, mode: "oido", questions: qs, fastMs: 3000, before: progress.items,
+      note: d < GUARDA_MAX ? `Con ${GUARDA_PASS} de ${GUARDA_ROUNDS} bien en tus últimas ${GUARDA_ROUNDS} rondas subes a ${d + 1} cifras.` : "Estás en el nivel máximo: 7 cifras.",
+    });
+  };
+
+  /** Bajo presión: lo que puede tocar cada conjunto (null si todavía no se puede jugar). */
+  const pressureDeps = (set: PressureSet): PressureDeps | null => {
+    const m = modeMaterial();
+    if (!pressureReady(set, m.facts.length, m.lessons.length)) return null;
+    return {
+      set, facts: m.facts, factGoal: (f) => tierOf(f.tier).targetMs, lessons: set === "todo" ? m.lessons : [], factSteps,
+      generate: (id, r) => GENERATORS[lessonById(id).techniqueId](r), lessonGoal: (id) => lessonById(id).targetMs,
+    };
+  };
+
   /** Ensayo de un show: 5 raíces con reloj, sin reintentos. Queda en el registro con modo "show". */
   const rehearse = (id: ShowId) => {
     const show = SHOW_BY_ID[id];
@@ -316,6 +379,42 @@ export default function App() {
     return (
       <div className="app">
         <ShowStage show={SHOW_BY_ID[view.id]} onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
+      </div>
+    );
+  }
+
+  if (view.type === "ear") {
+    return (
+      <div className="app">
+        <EarIntro
+          progress={progress}
+          learned={modeMaterial().lessons.length}
+          onRound={startEarRound}
+          onGuarda={startEarGuarda}
+          onExit={() => { setView({ type: "tabs" }); setTab("hoy"); }}
+        />
+      </div>
+    );
+  }
+
+  if (view.type === "pressure") {
+    return (
+      <div className="app">
+        <Pressure
+          progress={progress}
+          depsOf={pressureDeps}
+          onAnswer={onAnswer}
+          onRound={(set, s, ms) => setProgress((p) => {
+            const at = Date.now();
+            const today = dayKey(at);
+            return {
+              ...p,
+              log: appendLog(p.log, { at, key: pressureKey(set), a: s.score, b: s.bestStreak, ms, ok: s.score > 0, mode: "presion" }),
+              stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
+            };
+          })}
+          onExit={() => { setView({ type: "tabs" }); setTab("hoy"); }}
+        />
       </div>
     );
   }
@@ -460,6 +559,8 @@ export default function App() {
           onGuarda={startGuarda}
           onCase={(id) => setView({ type: "case", id, from: "hoy" })}
           onRoute={startRoute}
+          onEar={() => setView({ type: "ear" })}
+          onPressure={() => setView({ type: "pressure" })}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} />}

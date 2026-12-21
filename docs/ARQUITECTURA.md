@@ -195,7 +195,7 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 | 1 · Núcleo | Unas 10 lecciones del nivel N2 (compensación, complemento, distributiva, ×5, ×9, cuadrados en 5, %) | Pendiente |
 | 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera con un modo entrevista que no se bloquea por niveles (propuesta en `docs/CASOS.md`, hito 3b) | Chile construido (hito 3) |
 | 3 · Shows | Raíces de potencias perfectas (hito 2: cúbica y quinta, con modo público), calendario, 1/7, dígito escondido | Raíces construidas |
-| 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Pendiente |
+| 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Oído y presión construidos (hito 4·1); conversación en el 4·2 |
 | 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Pendiente |
 
 ---
@@ -241,14 +241,17 @@ ganita/
 │   │   ├── casos.ts          mini casos: generadores, calificación, caso del día
 │   │   ├── route.ts          Elige la ruta: qué técnica corresponde a cada problema
 │   │   ├── papel.ts          Papel rápido: cuentas largas, metas y protocolo
+│   │   ├── palabras.ts       números y enunciados en palabras, en español de Chile (De oído)
+│   │   ├── oido.ts           De oído: la ronda, Guarda de oído y oír contra leer
+│   │   ├── presion.ts        Bajo presión: barra, vidas, elección de preguntas y récord
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
 │   ├── content/
 │   │   ├── techniques.json   catálogo completo de técnicas
 │   │   └── lessons/          una lección por archivo
-│   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla)
-│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Papel rápido, Ajustes, Tiempos)
+│   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla, voz)
+│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Papel rápido, De oído, Bajo presión, Ajustes, Tiempos)
 │   └── styles/               tokens de diseño y estilos
 └── tests/                    pruebas de la lógica
 ```
@@ -266,7 +269,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
   lessons:  { "x11": { completedAt, bestBoss } },
   stats:    { days: ["2026-10-20", ...], sessions, answers },
   settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro" },
-  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel
+  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel; "oido" = De oído; "presion" = Bajo presión
   meta:     { createdAt, lastBackupAt }
 }
 ```
@@ -310,6 +313,24 @@ mindicador.cl ──► valores del día ──► ganita:indicadores ──► 
 | Lecciones | `src/core/chile.ts`, `src/content/lessons/{iva,siniva,propina,uf,dolar,tasa,real}.ts` | Tramo aparte (`MUNDO = 8`), como los shows. Árbol **Plata** en Herramientas |
 | Ronda Chile | Pestaña Mundo | 8 escenarios de las lecciones de plata aprendidas, nunca dos seguidos de la misma. Es práctica (claves `l:`): no mueve los repasos |
 
+### Modos (hito 4·1): De oído y Bajo presión
+
+```
+Hoy · tarjeta Modos ──► De oído ──► voz y velocidad ──► Ronda de oído (10)     ──► Drill con `ear`
+                    │                               └─► Guarda de oído (nivel go:N)
+                    └─► Bajo presión ──► Tablas o Todo ──► 3 · 2 · 1 ──► barra + 3 vidas ──► final con récord
+```
+
+| Pieza | Dónde | Regla |
+|---|---|---|
+| Números en palabras | `src/core/palabras.ts` | Enteros hasta 999 billones, decimales con "coma", "un"/"veintiún" delante de mil, millones y monedas, fracciones (tres octavos), raíces, monedas y %. `phraseOf` arma contexto, enunciado y pregunta; "multiplicado por" delante de "cien(to)". Test: todo el rango vuelve a su número y ningún generador ni hecho deja cifras ni signos |
+| Voz | `src/ui/voz.ts` | `speechSynthesis`; voz chilena, si no latinoamericana, si no de España (las de broma al final); velocidad 0,9, 1 o 1,15. iOS pide un toque: "Empezar" dice una frase muda. Si el navegador no avisa el final, se da por terminada por tiempo. Preferencias en `ganita:voz`, aparte del progreso |
+| De oído en el Drill | `ear` en la pregunta, modo `oido` | Mientras habla, teclado en pausa y ondas; el reloj parte al terminar la primera vez. "Otra vez" repite sin parar el reloj. El enunciado aparece al responder ("Lo que escuchaste"); en Guarda de oído (`showDisplay`) la cifra queda escondida y se ve la operación. Sin voz en el navegador, se muestra escrito |
+| Ronda de oído | `src/core/oido.ts` | 10: hasta 5 técnicas aprendidas (nunca dos seguidas de la misma) intercaladas con tablas de los niveles abiertos. Claves `o:<hecho o lección>`; Guarda de oído `go:<cifras>` |
+| Bajo presión | `src/core/presion.ts`, `src/screens/Pressure.tsx` | Barra = meta × factor; factor parte en 2, × 0,93 por acierto (piso 0,7), × 1,1 por vida perdida (techo 2,5). 3 vidas. No repite las últimas 6. Claves `pr:<pregunta>`; la ronda queda como `pr:tablas` o `pr:todo` con a = aciertos y b = mejor racha |
+
+Los modos son práctica: claves propias que no empiezan con `f:` ni `s:`, así no mueven repasos ni entran a la calibración de tiempos.
+
 ### Modo público (hito 2)
 
 ```
@@ -328,4 +349,4 @@ La pantalla queda encendida durante el show (Wake Lock, si el navegador lo permi
 | Nombre final | Ganita (nombre de trabajo) u otro | Antes de publicar |
 | Algoritmo de repaso | SM-2 simple (actual) o FSRS | Después de la investigación |
 | Sincronización | Solo en el teléfono, o cuenta + nube | Si se publica |
-| Voz | Síntesis del navegador o grabaciones | Fase 4 |
+| Voz | ~~Síntesis del navegador o grabaciones~~ Cerrada el 21-12: síntesis del teléfono con frases escritas por la app (ver Modos) | Hecho (4·1) |
