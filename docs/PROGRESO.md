@@ -17,6 +17,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
 | 3b · Casos y matemática financiera | Publicado entero en 4 entregas (PR 14 a 17). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
+| A2 · Tablas del 11 al 19 | Construido (lección, enlace desde el Arsenal, PR abierto); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Partido en 4·1 y 4·2 (21-12). 4·1 De oído y Bajo presión construido (PR abierto); falta iPhone (la voz) y 3 días de uso. 4·2 Conversación pendiente | Thread "Construir hito 4" |
 
 ## Pendientes abiertos
@@ -31,6 +32,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
+
+**Para cerrar la lección Tablas del 11 al 19 (Francisco, en el iPhone real)**
+- [ ] Hacer la lección desde la tarjeta A2 del Arsenal y revisar las rejillas del "por qué" y de la regla.
+- [ ] Calibrar: meta del repaso 3 s (la del A2); si el jefe sale muy fácil, subirle el reloj o el puntaje.
+- [ ] Usar 3 días sin bloqueos.
 
 **Para cerrar el hito 1a (Francisco, en el iPhone real)**
 - [ ] Hacer las 3 lecciones nuevas (×5/×25/×125, ×9/×99, cuadrados en 5) y pasar correcciones con capturas.
@@ -117,6 +123,26 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Enseñar técnicas para 11-19 × 2-9" · lección Tablas del 11 al 19
+
+**Hecho**
+- Revisión: Aprender no enseñaba la tabla A2. La Ruta solo enlazaba las tablas del 2 al 9, el Mapa mostraba "Tablas del 11 al 19" sin lección y con un ejemplo del A3, y "De izquierda a derecha" (tramo 2) tiene la idea pero con 86 × 7.
+- **Lección "Tablas del 11 al 19"** (`src/content/lessons/a2.ts`, id `a2`, técnica `fun.tablas-del-11-al-19`), primera del tramo 1, 6 pasos: gancho 14 × 7 = 70 + 28, por qué con una rejilla de 14 × 7 casillas cortada en la columna 10, regla desde 20 con una rejilla de 20 × 7 a la que le sobra la última columna (19 × 7 = 140 − 7; 18 × 7 = 140 − 14). Guiada, práctica con Pizarra (dos tablas y el total) y jefe 9 de 10. Meta del repaso 3 s, la del A2.
+- Generador `teens` (`src/core/generators.ts`): fácil del 11 al 17, difícil 18 y 19, sin `hard` los 72 hechos parejos.
+- **Arsenal:** la tarjeta A2 trae "Cómo se calculan" con la lección (abre su ficha). El respaldo de los hechos del 18 y el 19 pasa a "Desde 20"; la descripción del nivel lo dice.
+- Árbol de × ("¿Uno es del 11 al 19 y el otro de una cifra?", después de ×11) y Elige la ruta; Compara rutas con 19 × 7 (140 − 7 contra 70 + 63). Ejemplo del catálogo: 14×7 = 98, 19×7 = 133, 13×17 = 221 (también en `docs/atlas.html`).
+
+**Verificado**
+- 307 tests (nuevo `tests/tablas.test.ts`): los 72 hechos llegan por los dos caminos; decena + unidades nunca lleva en las unidades y desde 20 pide préstamo en 64 de 72 (por eso solo 18 y 19); el generador cubre los 72; el respaldo nombra la estrategia correcta en cada hecho; cada número de los textos y visuales. `npm run build` sin errores.
+- Capturas en 390 × 844, claro y oscuro: Arsenal A2, ficha, los 3 visuales, guiada y Ruta, en `/mnt/project-files/tablas-11-19/`. Ajustado en pantalla: la columna que sobra en la regla se pinta en rojo (en oscuro no se veía).
+
+**Decisiones**
+- Desde 20 solo con 18 y 19 (corrige la propuesta inicial de usarlo del 16 al 19). La fila del árbol va antes de base cercana y diferencia de cuadrados: 16 × 4 no es 10² − 6².
+- La lección no tiene pares confundibles. El jefe aprueba por aciertos (9 de 10), como las demás; los 3 s son la meta del repaso.
+
+**Pendiente**
+- Probar en iPhone (ver "Para cerrar la lección Tablas del 11 al 19").
+
 ### 2026-12-21 · Thread "Construir hito 4" · hito 4·1 De oído y Bajo presión
 
 **Hecho**

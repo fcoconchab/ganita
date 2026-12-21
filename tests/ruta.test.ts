@@ -24,7 +24,8 @@ const all = () => true;
 /** Lo que una técnica puede ceder a otra que va antes en su árbol (y es más corta para ese problema). */
 const YIELDS: Record<string, string[]> = {
   dsq: ["nik", "x5", "x9", "x11"],
-  dist: ["x5", "x9", "x11", "soltar", "nik", "dsq"],
+  dist: ["x5", "x9", "x11", "a2", "soltar", "nik", "dsq"],
+  a2: ["x5", "x9", "x11"],
   soltar: ["x5", "x9"],
   x9: ["x5"],
   x11: ["x5", "x9"],

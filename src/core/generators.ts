@@ -147,6 +147,40 @@ export const x11: Generator = (rand, opts = {}) => {
   };
 };
 
+// ---------------------------------------------------------------- tablas del 11 al 19 (Arsenal A2)
+
+/** ¿Conviene partir desde 20? Solo con 18 y 19: lo que falta (2 o 1) hace regalada la cuenta de la tabla. */
+export const fromTwenty = (t: number) => t >= 18;
+
+/** 14 × 7 → 10 × 7 = 70 · 4 × 7 = 28 · 70 + 28 · = 98 · 19 × 7 → 20 × 7 = 140 · 1 × 7 = 7 · 140 − 7 · = 133 */
+export function teensSteps(t: number, d: number): string[] {
+  if (fromTwenty(t)) {
+    const f = 20 - t;
+    return [`20 × ${d} = ${20 * d}`, `${f} × ${d} = ${f * d}`, `${20 * d} − ${f * d}`, `= ${t * d}`];
+  }
+  const u = t - 10;
+  return [`10 × ${d} = ${10 * d}`, `${u} × ${d} = ${u * d}`, `${10 * d} + ${u * d}`, `= ${t * d}`];
+}
+
+/** Parciales de la Pizarra: 14 × 7 → 10 × 7, 4 × 7 · 19 × 7 → 20 × 7, 1 × 7. */
+export function teensParts(t: number, d: number): Part[] {
+  const [base, k] = fromTwenty(t) ? [20, 20 - t] : [10, t - 10];
+  return [{ label: `${base} × ${d}`, value: base * d }, { label: `${k} × ${d}`, value: k * d }];
+}
+
+/**
+ * 11–19 × 2–9, los 72 hechos del Arsenal A2. hard = false: del 11 al 17, decena + unidades (14 × 7) ·
+ * hard = true: 18 y 19, desde 20 (19 × 7). Sin `hard`, cualquiera de los 72 con la misma probabilidad.
+ */
+export const teens: Generator = (rand, opts = {}) => {
+  const t = opts.hard === undefined ? int(rand, 11, 19) : opts.hard ? int(rand, 18, 19) : int(rand, 11, 17);
+  const d = int(rand, 2, 9);
+  const hint: HintPart[] = fromTwenty(t)
+    ? [{ hl: `20 × ${d}` }, "−", `${20 - t} × ${d}`]
+    : [{ hl: `10 × ${d}` }, "+", `${t - 10} × ${d}`];
+  return { a: t, b: d, op: "×", answer: t * d, steps: teensSteps(t, d), hint, parts: teensParts(t, d) };
+};
+
 // ---------------------------------------------------------------- ×5, ×25, ×125
 
 /** ×5 = ×10 ÷ 2 · ×25 = ×100 ÷ 4 · ×125 = ×1000 ÷ 8 */
@@ -946,6 +980,7 @@ export const GENERATORS: Record<string, Generator> = {
   "mul.base-cercana-nikhilam": nikhilam,
   "mul.diferencia-de-cuadrados": diffSquares,
   "mul.x11-y-x101": x11,
+  "fun.tablas-del-11-al-19": teens,
   "mul.x5-x25-x125": x5,
   "mul.x9-x99-x999": x9,
   "pot.cuadrados-terminados-en-5": sq5,

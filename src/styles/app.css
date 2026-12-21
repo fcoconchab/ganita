@@ -660,6 +660,12 @@ p { margin: 0; }
 .area .hole { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .area .ring { fill: none; stroke: var(--good); stroke-width: 2; }
 .lbl.bad { fill: var(--bad); font-weight: 600; }
+/* tablas del 11 al 19: una casilla por unidad del producto */
+.area .cel { fill: var(--ink-3); fill-opacity: .3; }
+.area .cel.acc { fill: var(--accent); fill-opacity: .62; }
+.area .cel.bad { fill: var(--bad); fill-opacity: .7; }
+.area .frame { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+.area .frame.acc { stroke: var(--accent); }
 
 /* ---------- hito D: Aprender, escalera y repaso con ruta ---------- */
 /* anillo de la escalera */
@@ -1347,3 +1353,7 @@ a.btn { text-decoration: none; display: grid; place-items: center; }
   .ear-waves.on .ear-ring, .ear-waves.on .ear-bars rect, .pr-bar.demo > i { animation: none; }
 }
 .case-row > .pill { align-self: center; }
+
+/* Arsenal: la lección que enseña a calcular los hechos del nivel */
+.tier-lesson { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 4px; border-radius: var(--radius-s); background: var(--surface-2); border: 1px solid var(--line); }
+.tier-lesson .node { padding: 4px 0 6px; }

@@ -8,7 +8,7 @@ import { elastVolSteps, metaSteps, mixSteps, totHardSteps, veAndSteps } from "..
 import { evSteps, paybackSteps, pvSteps } from "../core/valorar";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
-  blocksSteps, nikhilamSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
+  blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
 export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
@@ -48,6 +48,7 @@ export interface LessonMeta {
 }
 
 export const META: Record<string, LessonMeta> = {
+  a2: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: decena + unidades, y desde 20", confuses: [] },
   x11: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Trachtenberg", confuses: ["x9"] },
   x5: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: ×25 es ÷4 y ×100", confuses: ["div"] },
   x9: { tramo: 1, op: "mult", goals: ["diario"], origin: "Trachtenberg", confuses: ["x11"] },
@@ -128,6 +129,7 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Uno es 5, 25 o 125?", lesson: "x5", ex: "48 × 25 = 1.200" },
     { q: "¿Uno es 9 o 99?", lesson: "x9", ex: "72 × 99 = 7.128" },
     { q: "¿Uno es 11?", lesson: "x11", ex: "72 × 11 = 792" },
+    { q: "¿Uno es del 11 al 19 y el otro de una cifra?", lesson: "a2", ex: "17 × 8 = 136" },
     { q: "¿Es un cuadrado terminado en 5?", lesson: "sq5", ex: "65² = 4.225" },
     { q: "¿Los dos están cerca de 100?", lesson: "nik", ex: "97 × 96 = 9.312" },
     { q: "¿Están a la misma distancia de un redondo?", lesson: "dsq", ex: "47 × 53 = 2.491" },
@@ -208,6 +210,12 @@ export interface Compare {
 const LONG = "Distributiva";
 
 export const COMPARE: Record<string, Compare> = {
+  a2: {
+    prompt: "19 × 7", answer: 133,
+    fast: { title: "Desde 20", steps: teensSteps(19, 7) },
+    slow: { title: LONG, steps: distSteps(19, 7) },
+    verdict: "Con 19, lo que falta es 1 × 7: restas 7 de 140 en vez de buscar 9 × 7 y sumar 70 + 63.",
+  },
   x11: {
     prompt: "76 × 11", answer: 836,
     fast: { title: "×11", steps: x11Steps(76) },
@@ -475,6 +483,9 @@ export const BRANCH_ICON: Record<string, string> = {
   FUN: "7×8", MEM: "000", MAG: "10⁶", SUM: "±", MUL: "×", POT: "x²", DIV: "÷", RAI: "√",
   LOG: "log", CAL: "31", EST: "≈", VER: "✓", FIN: "%", CHI: "UF", PRU: "A·B",
 };
+
+/** Lección que enseña a calcular los hechos de un nivel del Arsenal (botón "Ver la técnica" de su tarjeta). */
+export const LESSON_OF_TIER: Partial<Record<TierId, string>> = { A2: "a2" };
 
 /** Técnicas del catálogo que se entrenan como hechos en el Arsenal (nivel que las cubre). */
 export const ARSENAL_OF: Record<string, TierId> = {

@@ -10,6 +10,7 @@ import { FINANZAS_VISUALS } from "./visualsFinanzas";
 import { METODOS_VISUALS } from "./visualsMetodos";
 import { RETENER_VISUALS } from "./visualsRetener";
 import { SHOWS_VISUALS } from "./visualsShows";
+import { TABLAS_VISUALS } from "./visualsTablas";
 import { VEDICO_VISUALS } from "./visualsVedico";
 
 // ---------------------------------------------------------------- ×11
@@ -305,6 +306,7 @@ export const VISUALS: Record<string, () => ReactElement> = {
   "sq5-hook": Sq5Hook,
   "sq5-area": Sq5Area,
   "sq5-rule": Sq5Rule,
+  ...TABLAS_VISUALS,
   ...METODOS_VISUALS,
   ...CASOS_VISUALS,
   ...SHOWS_VISUALS,

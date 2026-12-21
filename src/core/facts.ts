@@ -22,7 +22,7 @@ export interface Tier {
 
 export const TIERS: Tier[] = [
   { id: "A1", name: "Tablas del 2 al 9", description: "36 hechos. Memoria pura.", targetMs: 1500 },
-  { id: "A2", name: "11–19 × 2–9", description: "72 hechos. Decena + unidades.", targetMs: 3000 },
+  { id: "A2", name: "11–19 × 2–9", description: "72 hechos. Decena + unidades; el 18 y el 19, desde 20.", targetMs: 3000 },
   { id: "A3", name: "11–19 × 11–19", description: "45 hechos. Decenas iguales.", targetMs: 3000 },
   { id: "A4", name: "Cuadrados 20–30", description: "11 hechos. Arriba-abajo.", targetMs: 3000 },
 ];
@@ -110,7 +110,16 @@ export function strategyFor(a: number, b: number): Strategy {
     };
   }
 
-  // 11–19 × dígito: 10 × d + u × d
+  // 18 y 19 × dígito: desde 20, lo que falta (2 o 1) hace regalada la tabla → 20 × d − f × d
+  if (y >= 18) {
+    const f = 20 - y;
+    return {
+      name: "Desde 20",
+      steps: [`${y} × ${x} = 20 × ${x} − ${f} × ${x}`, `= ${20 * x} − ${f * x}`, `= ${r}`],
+    };
+  }
+
+  // 11–17 × dígito: 10 × d + u × d
   if (y >= 11) {
     const u = y - 10;
     return {

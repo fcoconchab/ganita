@@ -1,4 +1,5 @@
 // Todas las lecciones, en el orden en que se sugieren.
+import { a2Lesson } from "./a2";
 import { compLesson } from "./comp";
 import { cubicaLesson } from "./cubica";
 import { complementLesson } from "./complement";
@@ -39,7 +40,7 @@ import { presenteLesson } from "./presente";
 import { evpatLesson } from "./evpat";
 
 export const LESSONS: Lesson[] = [
-  x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
+  a2Lesson, x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
   compLesson, complementLesson, distLesson, soltarLesson,
   divLesson, fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
   cubicaLesson, quintaLesson,
