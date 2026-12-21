@@ -39,7 +39,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones, ficha aprobada; falta probar en iPhone y 3 días de uso · ficha abajo |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Construido · pestaña Mundo, valores del día, respuesta aproximada y 7 lecciones; falta probar en iPhone (sobre todo que bajen la UF y el dólar) y 3 días de uso · ficha abajo |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Publicado entero, en 4 entregas (PR 14 a 17) · 10 mini casos · falta iPhone y 3 días de uso · ficha abajo |
-| 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión construido** (PR abierto) · 4·2 Conversación pendiente · ficha abajo |
+| 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión publicado** (voz con modo silencio arreglada, PR 22 y 23) · **4·2 Conversación construido** (PR abierto) · falta iPhone y 3 días de uso · ficha abajo |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Pendiente |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
@@ -56,17 +56,20 @@ Partido en dos por Francisco el 21-12-2026 (tarjeta): **4·1 De oído y Bajo pre
 | Guarda de oído (4·1) | Como Guarda y calcula, pero la cifra se dice y no se ve nunca; después se ve la operación. Nivel propio de 3 a 7 cifras (sube con 7 de 10) | "Cuatro mil trescientos ochenta. Más quince por ciento." → 5.037 |
 | Oír contra leer (4·1) | Mediana de tus tablas de oído contra las mismas leídas en Hoy | Leyendo 1,3 s · de oído 2,5 s |
 | Bajo presión (4·1) | Cada pregunta trae una barra que se vacía y hay 3 vidas. La barra parte en 2× la meta, se acorta 7% con cada acierto (piso 0,7×) y se alarga 10% con cada vida perdida (techo 2,5×). Puntaje = aciertos, récord por conjunto: **Tablas** o **Todo lo aprendido** (mitad técnicas). Al final: racha, barra final y dónde se fueron las vidas | 7 × 8 con meta 1,5 s: primera barra 3 s; con 10 seguidos, 3 × 0,93¹⁰ = 1,45 s; piso a los 15 aciertos |
-| Conversación (4·2) | Escenas de reunión o entrevista habladas, 3 preguntas encadenadas, respuesta aproximada | "Vendimos 4.200 unidades a $3.500, ¿cuánto facturamos?" → 14,7 millones → "con margen de 30%, ¿cuánto queda?" |
+| Conversación (4·2) | Una persona habla (gerenta comercial, socia en una entrevista, cliente…) y hace 3 preguntas encadenadas; se responde con el teclado. Margen ±5% (±1 punto en %, ±0,1 en múltiplos, ±2 puntos en TIR, ±0,5 en años); si pide millones vale 14,7 o la cifra entera. Reacciona ("Exacto." · "Bien, son unos 13,6 millones." · "Ojo con los ceros…") y sigue desde el número correcto. La pregunta queda escrita después de responder. Ronda de 3 escenas de 8; a tiempo = bajo 10 s. Fondo (MOIC) y Directorio (regla del 72) piden esas lecciones | "Vendimos 4.200 unidades a $3.500 cada una, ¿cuánto facturamos, en millones?" → 14,7 → "con un margen de 30%, ¿cuánto nos queda?" → 4,41 |
 
 **Decisiones:**
 - **Se responde con teclado.** El reconocimiento de voz no está disponible en apps agregadas a la pantalla de inicio de iOS (WebKit, bug 225298, cerrado como "más adelante"). Confianza media-alta de que sigue igual.
 - **Voz: síntesis del teléfono, no grabaciones** (decisión abierta de la arquitectura, cerrada): los números son infinitos. La app escribe cada número en palabras en español de Chile (`src/core/palabras.ts`): "veintiún mil", "un millón", "sesenta y un millones", "multiplicado por" delante de "cien" para no confundir con un porcentaje. Voz preferida: chilena, si no latinoamericana, si no de España; velocidad pausada, normal o rápida. Se guarda en `ganita:voz`, fuera del progreso.
 - **Práctica, sin migración:** registro con modos `oido` y `presion` y claves propias (`o:…`, `go:N`, `pr:…`, ronda `pr:tablas` y `pr:todo`). No mueven repasos ni la calibración de tiempos.
-- **Dónde:** tarjeta "Modos" en Hoy con De oído, Bajo presión y Conversación (próximamente).
+- **Dónde:** tarjeta "Modos" en Hoy con De oído, Bajo presión y Conversación.
+- **Conversación (4·2), construido sobre la ficha del 21-12 sin cambios de Francisco:** escenas en `src/core/conversa.ts` (números al azar de listas elegidas para que la cuenta salga de cabeza), registro modo `conversa` con claves `cv:<escena>:<pregunta>` y la ronda `cv` (a = bien, b = a tiempo). La voz dice los números en femenino delante de "unidades", "personas", "cuotas" ("cuatro mil doscientas unidades").
 
 **Listo cuando (4·1):** número a palabras probado en todo el rango y cada generador y hecho dicho sin cifras ni signos (test); ronda, Guarda de oído y presión con tests; todo jugado en 390 × 844 en oscuro y claro; la voz suena en el iPhone (con el interruptor de silencio puesto y sin él); 3 días de uso.
 
-**Fuera del 4·1:** Conversación (4·2); respuesta hablada (iOS no la permite en la app instalada); oído en la sesión diaria de Hoy (cambiaría los tiempos de los repasos).
+**Listo cuando (4·2):** cada escena recalculada desde su texto y dicha sin cifras (test); ronda jugada en 390 × 844 en oscuro y claro; una ronda en el iPhone con la voz; 3 días de uso.
+
+**Fuera del 4·1 y 4·2:** respuesta hablada (iOS no la permite en la app instalada); oído en la sesión diaria de Hoy (cambiaría los tiempos de los repasos).
 
 ### Ficha del hito 3 · Mundo real · Chile
 

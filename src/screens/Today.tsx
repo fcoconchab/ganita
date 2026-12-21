@@ -9,6 +9,7 @@ import { Ring } from "../ui/Ring";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_ROUNDS, guardaRecent } from "../core/guarda";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
+import { talkLast } from "../core/conversa";
 import { IconChevron, IconEar, IconPressure, IconSettings, IconTalk } from "../ui/icons";
 import { earRecent } from "../core/oido";
 import { pressureBest } from "../core/presion";
@@ -29,6 +30,7 @@ interface Props {
   onRoute: () => void;
   onEar: () => void;
   onPressure: () => void;
+  onTalk: () => void;
 }
 
 const BACKUP_NUDGE_DAYS = 14;
@@ -54,7 +56,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure }: Props) {
+export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure, onTalk }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -169,6 +171,7 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
       {seen > 0 && (() => {
         const ear = earRecent(progress.log);
         const best = pressureBest(progress.log, "tablas");
+        const talk = talkLast(progress.log);
         return (
           <div className="card modes-card">
             <div className="row between">
@@ -185,10 +188,11 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
                 <b>Bajo presión</b>
                 <small>{best !== null ? `Récord ${best}` : "3 vidas, reloj"}</small>
               </button>
-              <div className="mode-tile soon" aria-disabled="true">
+              <button className="mode-tile wide" onClick={onTalk}>
                 <span className="mode-ico"><IconTalk /></span>
-                <span><b>Conversación</b><small>Escenas de reunión habladas · próximamente</small></span>
-              </div>
+                <span><b>Conversación</b><small>{talk ? `Última: ${talk.ok} de ${talk.total} bien · ${talk.onTime} a tiempo` : "Una reunión hablada, 3 preguntas encadenadas"}</small></span>
+                <IconChevron />
+              </button>
             </div>
           </div>
         );

@@ -79,7 +79,7 @@ export interface DrillResult {
  * "caso": paso de un mini caso, sin reintentos (el caso se califica entero) y con el camino al fallar.
  * "oido": De oído (4·1), sin reintentos y con el camino al fallar. "presion": Bajo presión (su propia pantalla, solo para el registro).
  */
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion";
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion" | "conversa";
 
 /** Cómo salió cada pregunta: se dibuja como una cuenta en la fila de arriba (y en el resumen). */
 export type Mark = "fast" | "ok" | "bad" | "skip";

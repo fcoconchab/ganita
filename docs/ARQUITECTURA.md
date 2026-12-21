@@ -244,6 +244,7 @@ ganita/
 │   │   ├── palabras.ts       números y enunciados en palabras, en español de Chile (De oído)
 │   │   ├── oido.ts           De oído: la ronda, Guarda de oído y oír contra leer
 │   │   ├── presion.ts        Bajo presión: barra, vidas, elección de preguntas y récord
+│   │   ├── conversa.ts       Conversación: 8 escenas de 3 preguntas, juicio aproximado y reacción
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
@@ -269,7 +270,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
   lessons:  { "x11": { completedAt, bestBoss } },
   stats:    { days: ["2026-10-20", ...], sessions, answers },
   settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro" },
-  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel; "oido" = De oído; "presion" = Bajo presión
+  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel; "oido" = De oído; "presion" = Bajo presión; "conversa" = Conversación
   meta:     { createdAt, lastBackupAt }
 }
 ```
@@ -313,21 +314,24 @@ mindicador.cl ──► valores del día ──► ganita:indicadores ──► 
 | Lecciones | `src/core/chile.ts`, `src/content/lessons/{iva,siniva,propina,uf,dolar,tasa,real}.ts` | Tramo aparte (`MUNDO = 8`), como los shows. Árbol **Plata** en Herramientas |
 | Ronda Chile | Pestaña Mundo | 8 escenarios de las lecciones de plata aprendidas, nunca dos seguidos de la misma. Es práctica (claves `l:`): no mueve los repasos |
 
-### Modos (hito 4·1): De oído y Bajo presión
+### Modos (hito 4): De oído, Bajo presión y Conversación
 
 ```
 Hoy · tarjeta Modos ──► De oído ──► voz y velocidad ──► Ronda de oído (10)     ──► Drill con `ear`
                     │                               └─► Guarda de oído (nivel go:N)
-                    └─► Bajo presión ──► Tablas o Todo ──► 3 · 2 · 1 ──► barra + 3 vidas ──► final con récord
+                    ├─► Bajo presión ──► Tablas o Todo ──► 3 · 2 · 1 ──► barra + 3 vidas ──► final con récord
+                    └─► Conversación ──► 3 escenas ──► persona habla ──► respondes ──► reacción + pregunta siguiente
 ```
 
 | Pieza | Dónde | Regla |
 |---|---|---|
 | Números en palabras | `src/core/palabras.ts` | Enteros hasta 999 billones, decimales con "coma", "un"/"veintiún" delante de mil, millones y monedas, fracciones (tres octavos), raíces, monedas y %. `phraseOf` arma contexto, enunciado y pregunta; "multiplicado por" delante de "cien(to)". Test: todo el rango vuelve a su número y ningún generador ni hecho deja cifras ni signos |
-| Voz | `src/ui/voz.ts` | `speechSynthesis`; voz chilena, si no latinoamericana, si no de España (las de broma al final); velocidad 0,9, 1 o 1,15. iOS pide un toque: "Empezar" dice una frase muda. Si el navegador no avisa el final, se da por terminada por tiempo. Preferencias en `ganita:voz`, aparte del progreso |
+| Voz | `src/ui/voz.ts` | `speechSynthesis`; voz chilena, si no latinoamericana, si no de España (las de broma al final); velocidad 0,9, 1 o 1,15. iOS pide un toque: "Empezar" dice "Escucha." de verdad. Nunca cancela justo antes de hablar (iOS bota la frase). Con el interruptor de silencio: `audioSession.type = "playback"` y un WAV mudo de 0,05 s en un `<audio>` antes de cada frase (solo iOS). Si la frase nunca empieza, avisa y muestra el problema escrito. Preferencias en `ganita:voz`, aparte del progreso |
 | De oído en el Drill | `ear` en la pregunta, modo `oido` | Mientras habla, teclado en pausa y ondas; el reloj parte al terminar la primera vez. "Otra vez" repite sin parar el reloj. El enunciado aparece al responder ("Lo que escuchaste"); en Guarda de oído (`showDisplay`) la cifra queda escondida y se ve la operación. Sin voz en el navegador, se muestra escrito |
 | Ronda de oído | `src/core/oido.ts` | 10: hasta 5 técnicas aprendidas (nunca dos seguidas de la misma) intercaladas con tablas de los niveles abiertos. Claves `o:<hecho o lección>`; Guarda de oído `go:<cifras>` |
 | Bajo presión | `src/core/presion.ts`, `src/screens/Pressure.tsx` | Barra = meta × factor; factor parte en 2, × 0,93 por acierto (piso 0,7), × 1,1 por vida perdida (techo 2,5). 3 vidas. No repite las últimas 6. Claves `pr:<pregunta>`; la ronda queda como `pr:tablas` o `pr:todo` con a = aciertos y b = mejor racha |
+
+| Conversación | `src/core/conversa.ts`, `src/screens/Talk.tsx` | 8 escenas (`SCENES`), 3 preguntas cada una; cada una parte del resultado correcto de la anterior. `judge`: exacta (±0,5%), cerca (dentro del margen), ceros o mal; en la unidad pedida o la cifra entera (`scale`). La persona reacciona con la respuesta a 3 cifras significativas y la dice junto con la pregunta siguiente. Ronda: 3 escenas, primero las que no salieron la vez anterior. Claves `cv:<escena>:<n>` y la ronda `cv` (a = bien, b = a tiempo bajo 10 s, answer = total) |
 
 Los modos son práctica: claves propias que no empiezan con `f:` ni `s:`, así no mueven repasos ni entran a la calibración de tiempos.
 

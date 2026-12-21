@@ -89,6 +89,12 @@ export function fractionWords(num: string, den: string): string {
 
 /** Palabras de escala que siguen a un número y piden "un"/"veintiún": "61 millones" → "sesenta y un millones". */
 const SCALE_WORD = /^(mil|mill[oó]n|millones|bill[oó]n|billones)\b/i;
+/** Sustantivos femeninos que siguen a una cifra: "cuatro mil doscientas unidades", "veintiuna personas". */
+const FEM_WORD = /^(unidades|personas|cuotas|tazas|horas|semanas|acciones|tiendas|empresas|cuentas|cajas|botellas)\b/i;
+
+/** Pasa al femenino una cantidad dicha (antes de un sustantivo femenino): "doscientos un" → "doscientas una". */
+export const feminine = (w: string) =>
+  /mill|bill/.test(w) ? w : w.replace(/ientos\b/g, "ientas").replace(/\bveintiún$/, "veintiuna").replace(/\b(un|uno)$/, "una");
 
 // Un número dentro de un texto: prefijo de moneda o signo, cifras con punto de miles, coma y sufijo (% o x).
 const NUM_RE = /(US\$\s?|\$)?([+−-])?(×)?(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?(\s?%|x\b)?/g;
@@ -102,8 +108,10 @@ export function spokenText(text: string, millions = false): string {
   const replaced = text.replace(NUM_RE, (m, cur: string | undefined, sign: string | undefined, times: string | undefined, int: string, dec: string | undefined, suf: string | undefined, offset: number, whole: string) => {
     const after = whole.slice(offset + m.length).trimStart();
     const beforeScale = SCALE_WORD.test(after);
-    const noun = !!cur || beforeScale;
+    const fem = !cur && !dec && FEM_WORD.test(after);
+    const noun = !!cur || beforeScale || fem;
     let w = numberWords(int + (dec ?? ""), noun);
+    if (fem) w = feminine(w);
     if (sign === "+") w = `más ${w}`;
     else if (sign) w = `menos ${w}`;
     const pct = suf?.trim() === "%";
