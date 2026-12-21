@@ -2,6 +2,8 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { height: 100%; }
+/* iOS pinta con este color lo que queda fuera de la ventana de la app (y la barra de estado) */
+html { background: var(--bg); }
 body {
   margin: 0;
   background: var(--bg);
@@ -53,6 +55,8 @@ p { margin: 0; }
   /* compacta como la del sistema: la franja del indicador de inicio ya da aire, no se suma más */
   padding: 6px 8px max(8px, calc(var(--safe-b) - 10px));
 }
+/* ventana corta: la barra ya termina antes del borde, así que los íconos bajan hasta el final de la ventana */
+.short-vp .tabbar { padding-bottom: 2px; }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; font-size: 11.5px; color: var(--ink-3); font-weight: 600; letter-spacing: .02em; }
 .tab svg { width: 24px; height: 24px; }
 .tab { position: relative; }
