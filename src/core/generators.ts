@@ -6,6 +6,7 @@ import { DECIDIR_GENERATORS } from "./decidir";
 import { VALORAR_GENERATORS } from "./valorar";
 import { GRANDES_GENERATORS } from "./grandes";
 import { MEMORIA_GENERATORS } from "./memoria";
+import { ESTIMAR_GENERATORS } from "./estimar";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -89,6 +90,8 @@ export interface Problem {
   parts?: Part[];
   /** margen aceptado (Mundo real): se responde con Listo y se muestra el exacto */
   tol?: Tol;
+  /** adonde llega el método cuando no es el exacto (Estimar): los pasos lo muestran como resultado y el exacto va aparte */
+  approx?: number;
   /** se responde con botones en vez del teclado (días de la semana, palabras): `answer` es la posición de la correcta */
   keys?: string[];
 }
@@ -105,6 +108,7 @@ export const problemExtras = (p: Problem) => ({
   ...(p.comma ? { comma: true } : {}),
   ...(p.parts ? { parts: p.parts } : {}),
   ...(p.tol ? { tol: p.tol } : {}),
+  ...(p.approx !== undefined && p.approx !== p.answer ? { approx: p.approx } : {}),
   ...(p.keys ? { keys: p.keys } : {}),
 });
 
@@ -997,4 +1001,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...FINANZAS_GENERATORS,
   ...GRANDES_GENERATORS,
   ...MEMORIA_GENERATORS,
+  ...ESTIMAR_GENERATORS,
 };

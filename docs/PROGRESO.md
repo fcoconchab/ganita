@@ -17,9 +17,10 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
 | 3b · Casos y matemática financiera | Publicado entero en 4 entregas (PR 14 a 17). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
-| A2 · Tablas del 11 al 19 | Construido (lección, enlace desde el Arsenal, PR abierto); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
+| A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
-| 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario construido (3 lecciones y el show El día de cualquier fecha, PR abierto). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
+| 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
+| 6 · Estimar y verificar | 6·1 Estimar construido (4 lecciones, PR abierto); falta iPhone y 3 días de uso. 6·2 Verificar pendiente | Thread "Construir hito 6 Estimar y verificar" |
 
 ## Pendientes abiertos
 
@@ -111,6 +112,12 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Que el margen se sienta justo (±5%, ±1 punto en %) y que 10 s sea una vara razonable para "a tiempo".
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 6·1 (Francisco, en el iPhone real)**
+- [ ] Hacer las 4 lecciones en orden (Dos cifras, Corrige el redondeo, Dividir por casi redondo, Entre dos cotas) y pasar correcciones con capturas.
+- [ ] Que los márgenes se sientan justos: 5%, 1%, 1% y 10%; y que se alcance a leer "exacto · a X%" al acertar en la práctica.
+- [ ] Calibrar metas: 10 s (jefe 14 s), cotas 8 s (11 s).
+- [ ] Usar 3 días sin bloqueos.
+
 **Para cerrar el hito 5·2 (Francisco, en el iPhone real)**
 - [ ] Código fonético: que las 100 palabras se sientan naturales (cambiar las que no: Anime, Enojo, Fama, Jibia son las más débiles).
 - [ ] Teclado de días y de 4 palabras: que se toque cómodo y que "No sé" no se confunda con domingo.
@@ -148,6 +155,23 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 6 Estimar y verificar" · hito 6·1 Estimar
+
+**Hecho**
+- Francisco: "¿cómo continuamos?". El ROADMAP terminaba en el 5: se propuso el hito 6 (tramo 5 de Aprender, el único vacío) en dos entregas, con tarjeta, y se construyó el 6·1 sobre la recomendada.
+- `src/core/estimar.ts`: generadores `dos`, `ajuste`, `casiRedondo` y `cotas`, con sus pasos y márgenes (5%, 1%, 1% y 10%).
+- 4 lecciones de 6 pasos en el tramo 5: **Dos cifras**, **Corrige el redondeo**, **Dividir por casi redondo** y **Entre dos cotas**. Visuales en `visualsEstimar.tsx`: barras contra el exacto, el peor caso en la recta, ceros como fichas, la franja de 4% que se cae, 50 bloques y 50 personas, la recta de %, el balancín divisor y resultado, las cotas con cuentas y la regla logarítmica.
+- Herramientas: operación nueva **Estimar y verificar** con su árbol; las 4 entran a Elige la ruta.
+- Respuesta aproximada: `approx` en `Problem`, `DrillQuestion` y Compara rutas (adonde llega el método; el exacto va aparte). Al acertar con margen en la guiada y la libre, 1,3 s para leer el exacto (también en Mundo real).
+- Compara rutas apilado: sin la frase de introducción, para que el veredicto casi quepa sin deslizar. La ficha no repite el nombre del tramo si es igual al de la operación.
+- Catálogo: 141 técnicas (`div.divisor-casi-redondo`, `est.medio-entre-dos-cotas`) y `est.control-del-error` corregido: el error se mide contra el redondo.
+
+**Verificado:** 366 tests (+15 en `tests/estimar.test.ts`: último paso igual al exacto, cuentas que cuadran, el método siempre dentro del margen y el redondeo sin corregir siempre fuera del 1%, todos los números de las animaciones). Build OK. Las 4 lecciones jugadas completas en Chromium, jefe 10 de 10, 390 × 844, oscuro y claro, sin errores: capturas en `hito-6/`.
+
+**Decisiones:** cotas con margen de 10% porque la regla queda a 6,1% o menos de la raíz exacta; primeras cifras de las cotas a lo más al doble una de la otra (más lejos el promedio falla); redondos a 2-6% y solo % que se dicen fácil.
+
+**Pendiente:** respuesta de Francisco a la tarjeta, iPhone y 3 días de uso. Después 6·2 Verificar.
+
 ### 2026-12-21 · Thread "Construir hito 5 Avanzado" · hito 5·2 Código fonético y calendario
 
 **Hecho**

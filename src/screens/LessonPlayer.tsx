@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { fmt } from "../core/facts";
 import { GENERATORS, problemId } from "../core/generators";
 import { median } from "../core/mastery";
 import { rng } from "../core/session";
@@ -66,6 +67,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         ...(p.display ? { display: p.display } : {}),
         ...(p.comma ? { comma: true } : {}),
         ...(p.tol ? { tol: p.tol } : {}),
+        ...(p.approx !== undefined && p.approx !== p.answer ? { approx: p.approx } : {}),
         ...(p.keys ? { keys: p.keys } : {}),
         steps: p.steps,
         stepsTitle: "El camino",
@@ -197,7 +199,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         <span className="eyebrow">{lesson.title}</span>
         <h2 className="title-xl">{step.title}</h2>
         {Visual && <div className="visual"><Visual /></div>}
-        <p className="muted" style={{ fontSize: 17 }}>{keepTogether(step.body)}</p>
+        {!(step.type === "compare" && compare?.stack) && <p className="muted" style={{ fontSize: 17 }}>{keepTogether(step.body)}</p>}
         {step.type === "compare" && compare && (
           <div className="compare">
             <div className={`compare-prompt num${compare.prompt.length > 14 ? " long" : ""}`}>{compare.prompt}</div>
@@ -209,7 +211,9 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
                   <ol>
                     {lines(r.steps).map((x, k) => <li key={k} className="num" style={{ animationDelay: `${(cls === "fast" ? 0 : 500) + k * 140}ms` }}>{keepTogether(x)}</li>)}
                   </ol>
-                  <span className="route-end num">{r.steps[r.steps.length - 1]}</span>
+                  {cls === "fast" && compare.approx !== undefined
+                    ? <span className="route-end num">≈ {fmt(compare.approx)} <small>exacto {fmt(compare.answer)}</small></span>
+                    : <span className="route-end num">{r.steps[r.steps.length - 1]}</span>}
                 </div>
               ))}
             </div>

@@ -8,13 +8,14 @@ import { elastVolSteps, metaSteps, mixSteps, totHardSteps, veAndSteps } from "..
 import { evSteps, paybackSteps, pvSteps } from "../core/valorar";
 import { crossSteps, sq2Steps, sq3Steps, sq4Steps } from "../core/grandes";
 import { anyYearSteps, dateSteps, pegLine, weekday } from "../core/memoria";
+import { ajuste2Steps, casiSteps, cotasSteps, dosSteps } from "../core/estimar";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
 export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
-export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin" | "dec" | "memo";
+export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin" | "dec" | "memo" | "est";
 
 export const GOALS: { id: Goal | "todo"; label: string }[] = [
   { id: "todo", label: "Todo" },
@@ -35,6 +36,7 @@ export const OPS: { id: OpId; icon: string; label: string }[] = [
   { id: "fin", icon: "72", label: "Crecer y valorar" },
   { id: "dec", icon: "Σ%", label: "Márgenes y decisiones" },
   { id: "memo", icon: "31", label: "Memoria y fechas" },
+  { id: "est", icon: "≈", label: "Estimar y verificar" },
 ];
 
 /** Tramo de las lecciones de Mundo real · Chile (hito 3): van aparte de la ruta, como los shows. */
@@ -60,7 +62,7 @@ export const META: Record<string, LessonMeta> = {
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp"] },
   dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
-  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be"] },
+  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be", "casi"] },
   frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div"] },
   pct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["var", "frac", "tot", "mezcla"] },
   var: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "meta"] },
@@ -75,6 +77,10 @@ export const META: Record<string, LessonMeta> = {
   fon: { tramo: 7, op: "memo", goals: ["shows", "entrevista"], origin: "Benjamin: código fonético (Major System), versión en español", confuses: [] },
   cal: { tramo: 7, op: "memo", goals: ["diario", "shows"], origin: "Conway: Doomsday, las fechas ancla", confuses: ["calano"] },
   calano: { tramo: 7, op: "memo", goals: ["shows"], origin: "Conway: Doomsday + «impar suma 11» (Fong y Walters)", confuses: ["cal"] },
+  dos: { tramo: 5, op: "est", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: dos cifras significativas", confuses: ["ajuste"] },
+  ajuste: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Clásico: el error medido contra el número redondo", confuses: ["dos", "casi"] },
+  casi: { tramo: 5, op: "est", goals: ["entrevista", "finanzas", "diario"], origin: "Clásico: si el divisor baja, el resultado sube", confuses: ["ajuste", "div"] },
+  cotas: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Física de servilleta: Weinstein y Mahajan, la media geométrica de dos cotas", confuses: [] },
   r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente"] },
   cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic"] },
   moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr", "evpat"] },
@@ -117,7 +123,7 @@ export const TRAMOS: Tramo[] = [
   { n: 2, title: "Métodos generales", subtitle: "Sirven para cualquier número", soon: [] },
   { n: 3, title: "Porcentajes y magnitudes", subtitle: "La base de los casos", soon: [] },
   { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }, { icon: "+10", title: "Mismas decenas, unidades suman 10" }] },
-  { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [{ icon: "≈", title: "Control del error" }, { icon: "2c", title: "Dos cifras significativas" }, { icon: "9", title: "Prueba del 9" }] },
+  { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [{ icon: "✓", title: "Descartar por tamaño y última cifra" }, { icon: "9", title: "Prueba del 9" }, { icon: "11", title: "Prueba del 11" }] },
   { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [] },
   { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [] },
 ];
@@ -203,6 +209,12 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Qué día cae una fecha de este año?", lesson: "cal", ex: "18 de septiembre de 2026 = viernes" },
     { q: "¿Una fecha de otro año?", lesson: "calano", ex: "20 de julio de 1969 = domingo" },
   ],
+  est: [
+    { q: "¿No sabes el número, solo entre qué está?", lesson: "cotas", ex: "entre 100 y 10.000 = 1.000" },
+    { q: "¿Divides por algo casi redondo?", lesson: "casi", ex: "4.500 ÷ 48 = 93,75" },
+    { q: "¿Un factor es casi redondo y quieres quedar a 1%?", lesson: "ajuste", ex: "48 × 73 = 3.504" },
+    { q: "¿Basta con el tamaño?", lesson: "dos", ex: "160 × 370 = 59.200" },
+  ],
 };
 
 // ---------------------------------------------------------------- Compara rutas
@@ -224,6 +236,8 @@ export interface Compare {
   slow: Route;
   /** por qué conviene la nueva, en una frase */
   verdict: string;
+  /** adonde llega la ruta nueva cuando es una estimación: se muestra "≈ 59.200" y el exacto al lado */
+  approx?: number;
   /** las dos rutas una sobre otra: sus pasos son cuentas largas que no caben en media pantalla */
   stack?: boolean;
   /** respuesta con botones (un día, una palabra): así se dice; `answer` es su posición */
@@ -531,11 +545,42 @@ Object.assign(COMPARE, {
   },
 } satisfies Record<string, Compare>);
 
+// Estimar (hito 6·1): la nueva llega a `approx`; el exacto va al lado, igual que al responder.
+Object.assign(COMPARE, {
+  dos: {
+    prompt: "158 × 371", answer: 58618, approx: 59200, stack: true,
+    fast: { title: "Dos cifras", steps: dosSteps(158, 371) },
+    slow: { title: LONG, steps: ["158 × 300 = 47.400", "158 × 70 = 11.060", "158 × 1 = 158", "47.400 + 11.060 + 158", "= 58.618"] },
+    verdict: "Una multiplicación de 2 cifras contra tres y una suma larga. Llegas a 59.200, a 1% del exacto: para decidir, casi siempre basta.",
+  },
+  ajuste: {
+    prompt: "196 × 485", answer: 95060, approx: 95000,
+    fast: { title: "Redondear y corregir", steps: ajuste2Steps({ n: 196, round: 200, pct: -2 }, { n: 485, round: 500, pct: -3 }) },
+    slow: { title: LONG, steps: ["196 × 400 = 78.400", "196 × 80 = 15.680", "196 × 5 = 980", "78.400 + 15.680 + 980", "= 95.060"] },
+    verdict: "200 × 500 es regalado y el 5% de 100.000 también. Quedas a menos de 0,1%.",
+    stack: true,
+  },
+  casi: {
+    prompt: "4.500 ÷ 48", answer: 93.75, approx: 93.6,
+    fast: { title: "Entre 50, más 4%", steps: casiSteps(4500, { n: 48, round: 50, pct: -4 }) },
+    slow: { title: "División larga", steps: ["48 × 90 = 4.320, sobran 180", "48 × 3 = 144, sobran 36", "36 ÷ 48 = 0,75", "90 + 3 + 0,75", "= 93,75"] },
+    verdict: "La larga pide tres divisiones por 48. Entre 50 es una, y el 4% de 90 sale solo: 93,6, a 0,2% del exacto.",
+    stack: true,
+  },
+  cotas: {
+    prompt: "entre 2.000 y 400.000", answer: 28284, approx: 30000, stack: true,
+    fast: { title: "Cifras y ceros", steps: cotasSteps({ c: 2, z: 3 }, { c: 4, z: 5 }) },
+    slow: { title: "Con la raíz", steps: ["2.000 × 400.000 = 800 millones", "28.000² = 784 millones, corto", "29.000² = 841 millones, se pasa", "= 28.284"] },
+    verdict: "Sacar la raíz de 800 millones es probar cuadrados. Promediar cifras y ceros da 30.000: a 6%, y para un dato que no sabías sobra.",
+  },
+} satisfies Record<string, Compare>);
+
 /** Ejemplo corto de la ficha: el problema de Compara rutas con su resultado. */
 export const exampleOf = (id: string) => {
   const c = COMPARE[id];
   if (!c) return "";
   if (c.answerWord) return `${c.prompt} = ${c.answerWord}`;
+  if (c.approx !== undefined) return `${c.prompt} ≈ ${fmt(c.approx)}`;
   return `${c.prompt.replace(", en %", "").replace(" en %", "")} = ${fmt(c.answer)}${c.unit ?? ""}`;
 };
 

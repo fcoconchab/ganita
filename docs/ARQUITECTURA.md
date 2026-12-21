@@ -187,6 +187,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Memoria y fechas (hito 5·2):** 3 lecciones con generadores en `src/core/memoria.ts` y visuales en `visualsMemoria.tsx`. El código fonético lee las palabras como suenan en español (`segments`) y usa 100 palabras fijas (`PEGS`). El día de la semana sale de las fechas ancla de Conway y de «impar suma 11» con el ancla del siglo. Un problema con `keys` se responde con botones (`ChoicePad`): `answer` es la posición de la correcta y el registro no cambia. Esas lecciones no entran a De oído ni a Bajo presión (`KEYED_LESSONS`). El show de fechas (`DATE_SHOW`) tiene su propio modo con público (`DateStage`).
 
+**Estimar (hito 6·1):** 4 lecciones del tramo 5 con generadores en `src/core/estimar.ts` (solo importa tipos de `generators.ts`) y visuales en `visualsEstimar.tsx`; operación nueva `est` con su árbol y en Elige la ruta. El error se mide contra el número redondo (`pctOff`): con un redondeo la corrección es exacta y con dos se suman los %. Un problema con `approx` tiene un método que no llega al exacto: los pasos y Compara rutas muestran `approx` como resultado y el exacto aparte. En la guiada y la libre, un acierto con margen espera 1,3 s para leer el exacto.
+
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
 ---
@@ -200,7 +202,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 | 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera con un modo entrevista que no se bloquea por niveles (propuesta en `docs/CASOS.md`, hito 3b) | Chile construido (hito 3) |
 | 3 · Shows | Raíces de potencias perfectas (hito 2: cúbica y quinta, con modo público), calendario, 1/7, dígito escondido | Raíces construidas |
 | 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Oído y presión construidos (hito 4·1); conversación en el 4·2 |
-| 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Cuadrados de 2, 3 y 4 cifras y 3 × 3 cruzada publicados (hito 5·1); código fonético, fechas y el show de fechas construidos (hito 5·2) |
+| 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Cuadrados de 2, 3 y 4 cifras y 3 × 3 cruzada publicados (hito 5·1); código fonético, fechas y el show de fechas publicados (hito 5·2) |
+| 6 · Estimar y verificar | Dos cifras, control del error, cotas; pruebas del 9 y del 11, dígito escondido | Estimar construido (hito 6·1); verificar en el 6·2 |
 
 ---
 
@@ -251,6 +254,7 @@ ganita/
 │   │   ├── conversa.ts       Conversación: 8 escenas de 3 preguntas, juicio aproximado y reacción
 │   │   ├── grandes.ts        Grandes ligas: cuadrados de 2, 3 y 4 cifras (arriba-abajo) y multiplicación cruzada
 │   │   ├── memoria.ts        Código fonético (100 palabras) y día de la semana de cualquier fecha (Doomsday)
+│   │   ├── estimar.ts        Estimar: dos cifras, corregir el redondeo, dividir por casi redondo y cotas
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos

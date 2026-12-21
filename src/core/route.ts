@@ -4,6 +4,7 @@
 // Todo se prueba en tests/ruta.test.ts.
 import { FACTOR_DIVISORS, roundOf, type Problem } from "./generators";
 import { ANNUAL_MULTS } from "./finanzas";
+import { isNear } from "./estimar";
 import type { LogEntry } from "./storage";
 
 /** Una fila del árbol: la pregunta, la lección que responde (null = todavía no existe) y su nombre corto. */
@@ -14,11 +15,11 @@ export interface RouteRow {
 }
 
 /** Operaciones con árbol que se entrenan en Elige la ruta (las raíces son shows y la plata se lee del enunciado). */
-export const ROUTE_OPS = ["mult", "suma", "div", "pct", "fin", "dec"] as const;
+export const ROUTE_OPS = ["mult", "suma", "div", "pct", "fin", "dec", "est"] as const;
 export type RouteOp = (typeof ROUTE_OPS)[number];
 
 /** Lecciones que entran a Elige la ruta: las de los árboles de ROUTE_OPS (lo comprueba un test). */
-export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "sq2", "sq3", "sq4", "cruz", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat"];
+export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "sq2", "sq3", "sq4", "cruz", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat", "dos", "ajuste", "casi", "cotas"];
 
 const has = (p: Problem, ...xs: number[]) => xs.includes(p.a) || xs.includes(p.b);
 const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
@@ -63,7 +64,12 @@ export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
     case "frac": case "pct": case "var": case "r72": case "be":
     case "tot": case "meta": case "mezcla": case "elast": case "ve":
     case "payback": case "presente": case "evpat":
+    case "cotas":
       return from === l;
+    // estimar (6·1): se pide un resultado aproximado; la forma de los números dice con qué
+    case "casi": return p.op === "÷" && isNear(p.b);
+    case "ajuste": return p.op === "×" && (isNear(p.a) || isNear(p.b));
+    case "dos": return p.op === "×";
     default: return false;
   }
 }

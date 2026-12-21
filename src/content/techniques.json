@@ -791,6 +791,19 @@
    "show": false
   },
   {
+   "id": "div.divisor-casi-redondo",
+   "branch": "DIV",
+   "level": 3,
+   "name": "Dividir por casi redondo",
+   "summary": "Dividir por el redondo más cercano y mover el resultado al revés: si el divisor es 4% más chico, el resultado es 4% más grande (y un poco más).",
+   "example": "4.500 ÷ 48 ≈ 4.500 ÷ 50 = 90, + 4% = 93,6 (real 93,75)",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Aproximada",
+   "show": false
+  },
+  {
    "id": "div.reglas-de-divisibilidad",
    "branch": "DIV",
    "level": 2,
@@ -1104,6 +1117,20 @@
    "example": "Mercado = población × % que usa × frecuencia × precio",
    "schools": [
     "Común"
+   ],
+   "kind": "Aproximada",
+   "show": false
+  },
+  {
+   "id": "est.medio-entre-dos-cotas",
+   "branch": "EST",
+   "level": 3,
+   "name": "El medio entre dos cotas",
+   "summary": "Para un dato que no sabes: un número que seguro es menos y otro que seguro es más. Tu mejor número es el medio en ceros (la media geométrica), no el promedio. Promedia las cifras y los ceros; si los ceros suman impar, saca uno y multiplica por 3.",
+   "example": "Entre 100 y 10.000 → 1.000, no 5.050\nEntre 2.000 y 400.000 → 3 y 4 ceros = 30.000 (real 28.284)",
+   "schools": [
+    "Weinstein",
+    "Mahajan"
    ],
    "kind": "Aproximada",
    "show": false
@@ -1876,8 +1903,8 @@
    "branch": "EST",
    "level": 3,
    "name": "Control del error al redondear",
-   "summary": "En × y ÷ cada redondeo mueve el resultado por un factor: se multiplican los factores y se divide por el neto (o se resta el error e y se suma e²). Restar porcentajes se queda corto.",
-   "example": "48 × 205 ≈ 50 × 200 = 10.000; factor neto (50/48) × (200/205) = 1,0163 → 10.000 ÷ 1,0163 = 9.840, el exacto. Restar 4,2% − 2,4% = 1,8% da 9.820: se queda corto",
+   "summary": "Mide cuánto te moviste contra el número redondo, no contra el original: 48 es 50 menos 4%. Suma los % de cada redondeo y corrige una vez. Con un solo redondeo da exacto; con dos, lo que sobra es el producto de los dos %.",
+   "example": "48 × 73 = 50 × 73 menos 4% = 3.650 − 146 = 3.504\n48 × 205 ≈ 50 × 200 = 10.000; −4% y +2,5% → −1,5% → 9.850 (real 9.840)",
    "schools": [
     "Común"
    ],

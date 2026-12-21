@@ -45,6 +45,10 @@ import { cruzLesson } from "./cruz";
 import { fonLesson } from "./fon";
 import { calLesson } from "./cal";
 import { calanoLesson } from "./calano";
+import { dosLesson } from "./dos";
+import { ajusteLesson } from "./ajuste";
+import { casiLesson } from "./casi";
+import { cotasLesson } from "./cotas";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
@@ -52,6 +56,7 @@ export const LESSONS: Lesson[] = [
   divLesson, fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
   cubicaLesson, quintaLesson,
   nikLesson, dsqLesson, sq2Lesson,
+  dosLesson, ajusteLesson, casiLesson, cotasLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
   totLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
   paybackLesson, presenteLesson, evpatLesson,
@@ -73,3 +78,5 @@ export const VALORAR_LESSON_IDS = ["payback", "presente", "evpat"];
 export const GRANDES_LESSON_IDS = ["sq3", "sq4", "cruz"];
 /** Código fonético y calendario (hito 5·2), tramo 7. Se responden con botones. */
 export const MEMORIA_LESSON_IDS = ["fon", "cal", "calano"];
+/** Lecciones de Estimar (hito 6·1), tramo 5. Se responden con margen. */
+export const ESTIMAR_LESSON_IDS = ["dos", "ajuste", "casi", "cotas"];

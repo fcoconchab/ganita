@@ -48,6 +48,8 @@ export interface DrillQuestion {
   skipLabel?: string;
   /** margen aceptado (Mundo real): se responde con Listo y se muestra el exacto */
   tol?: Tol;
+  /** adonde llega el método cuando no es el exacto (Estimar): el último paso se lee "exacto …" */
+  approx?: number;
   /** Elige la ruta (3b·2): antes de calcular se elige la técnica entre estas opciones */
   choose?: { options: { label: string; lesson: string }[]; correct: number; why: string };
   /**
@@ -339,7 +341,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
       if (mark === "fast") sfx.fast(c); else sfx.ok(c);
       const milestone = c % COMBO_STEP === 0;
       if (milestone) { setCheer((n) => n + 1); setTimeout(() => sfx.milestone(), 120); }
-      if (!holdOk) setTimeout(next, milestone ? 620 : 380);
+      // con margen, en la guiada y la libre, se alcanza a leer el exacto y a qué distancia quedaste
+      const readOff = (mode === "guided" || mode === "practice") && !!q.tol && tolText(q.tol) !== "" && typed !== q.answer;
+      if (!holdOk) setTimeout(next, readOff ? 1300 : milestone ? 620 : 380);
       return;
     }
 
@@ -575,7 +579,10 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             <span className="eyebrow">{showSteps ? q.stepsTitle ?? "El camino" : "La respuesta"}</span>
             <div className="steps">
               {showSteps
-                ? q.steps!.map((s, k) => <div key={k} style={{ animationDelay: `${120 + k * 160}ms` }}>{s}</div>)
+                ? q.steps!.map((s, k, all) => {
+                    const exact = q.approx !== undefined && k === all.length - 1;
+                    return <div key={k} className={exact ? "exact" : undefined} style={{ animationDelay: `${120 + k * 160}ms` }}>{exact ? s.replace(/^= /, "exacto ") : s}</div>;
+                  })
                 : <div>= {q.keys ? q.keys[q.answer] : fmt(q.answer)}{unit && ` ${unit}`}</div>}
             </div>
             {!quiet && q.why && (
