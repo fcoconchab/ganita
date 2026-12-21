@@ -88,3 +88,38 @@ export function Keypad({ onDigit, onDelete, onSkip, comma, disabled, skipLabel =
     </div>
   );
 }
+
+interface ChoiceProps {
+  keys: string[];
+  onPick: (k: number) => void;
+  onSkip?: () => void;
+  disabled?: boolean;
+  skipLabel?: string;
+}
+
+/**
+ * Teclado de botones (días de la semana, palabras del código fonético). Con 7 botones va en 3 columnas, con la semana
+ * en orden y "No sé" al lado del domingo; con 4, en 2 columnas. Las teclas 1 a 9 del teclado físico eligen en orden.
+ */
+export function ChoicePad({ keys, onPick, onSkip, disabled, skipLabel = "No sé" }: ChoiceProps) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (disabled) return;
+      const k = Number(e.key);
+      if (/^[1-9]$/.test(e.key) && k <= keys.length) onPick(k - 1);
+      else if (e.key === "?" && onSkip) onSkip();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [keys, onPick, onSkip, disabled]);
+
+  const week = keys.length === 7;
+  return (
+    <div className={`keypad choice${week ? " week" : ""}`} aria-label="Opciones">
+      {keys.map((k, i) => (
+        <Key key={k} label={k} className={`key word${week && i >= 5 ? " weekend" : ""}`} onPress={() => onPick(i)} disabled={disabled}>{k}</Key>
+      ))}
+      {onSkip && <Key label={skipLabel} className={`key fn${week ? " wide" : ""}`} onPress={onSkip} disabled={disabled}>{skipLabel}</Key>}
+    </div>
+  );
+}

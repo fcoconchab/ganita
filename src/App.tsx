@@ -22,7 +22,8 @@ import { lessonLadder, pizarraLevel } from "./core/ladder";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_PEEK_MS, GUARDA_ROUNDS, guardaKey, guardaLevel, guardaRound, masked } from "./core/guarda";
 import { TechniqueSheet } from "./screens/TechniqueSheet";
 import { GENERATORS, problemExtras, problemId } from "./core/generators";
-import { REHEARSAL_COUNT, SHOW_BY_ID, SHOW_GOAL_MS, showKey, type ShowId } from "./core/shows";
+import { KEYED_LESSONS } from "./core/memoria";
+import { REHEARSAL_COUNT, SHOW_BY_ID, showGoal, showKey, showMeta, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
 import { CasePlayer } from "./screens/CasePlayer";
 import { CASE_BY_ID, bestCaseMs, caseKey } from "./core/casos";
@@ -31,6 +32,7 @@ import { useRates } from "./ui/rates";
 import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
 import { Settings } from "./screens/Settings";
+import { DateStage } from "./screens/DateStage";
 import { ShowStage } from "./screens/ShowStage";
 import { Shows } from "./screens/Shows";
 import { Summary } from "./screens/Summary";
@@ -307,7 +309,7 @@ export default function App() {
   /** Hechos de los niveles abiertos del Arsenal y lecciones aprendidas: el material de los modos (4·1). */
   const modeMaterial = () => ({
     facts: unlockedTiers(progress.items).flatMap((t) => factsOfTier(t)),
-    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId]).map((l) => l.id),
+    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id)).map((l) => l.id),
   });
   const lessonById = (id: string) => LESSONS.find((l) => l.id === id)!;
 
@@ -360,7 +362,7 @@ export default function App() {
 
   /** Ensayo de un show: 5 raíces con reloj, sin reintentos. Queda en el registro con modo "show". */
   const rehearse = (id: ShowId) => {
-    const show = SHOW_BY_ID[id];
+    const show = showMeta(id);
     const gen = GENERATORS[show.techniqueId];
     const rand = rng(Date.now());
     const seen = new Set<string>();
@@ -370,18 +372,21 @@ export default function App() {
       const pid = problemId(p);
       if (seen.has(pid)) continue;
       seen.add(pid);
-      qs.push({ key: showKey(id, pid), a: p.a, b: p.b, op: p.op, answer: p.answer, steps: p.steps, stepsTitle: "El camino", ...(p.display ? { display: p.display } : {}) });
+      qs.push({ key: showKey(id, pid), a: p.a, b: p.b, op: p.op, answer: p.answer, steps: p.steps, stepsTitle: "El camino", ...(p.display ? { display: p.display } : {}), ...(p.keys ? { keys: p.keys } : {}) });
     }
+    const goal = showGoal(id);
     setView({
-      type: "drill", title: `Ensayo · ${show.title}`, mode: "show", questions: qs, fastMs: SHOW_GOAL_MS, before: progress.items,
-      note: "Meta de show: bajo 5 segundos por raíz. Tu récord queda en la pestaña Shows.",
+      type: "drill", title: `Ensayo · ${show.title}`, mode: "show", questions: qs, fastMs: goal, before: progress.items,
+      note: `Meta de show: bajo ${goal / 1000} segundos por ${id === "fecha" ? "fecha" : "raíz"}. Tu récord queda en la pestaña Shows.`,
     });
   };
 
   if (view.type === "stage") {
     return (
       <div className="app">
-        <ShowStage show={SHOW_BY_ID[view.id]} onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
+        {view.id === "fecha"
+          ? <DateStage onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
+          : <ShowStage show={SHOW_BY_ID[view.id]} onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />}
       </div>
     );
   }

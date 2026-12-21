@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fmt } from "../src/core/facts";
 import { CONFUSES, COMPARE, META, MUNDO, TRAMOS, TREES, exampleOf, longRouteOf } from "../src/content/learn";
 import { LESSONS } from "../src/content/lessons";
+import { MONTHS, WEEK, decode } from "../src/core/memoria";
 import { CHAIN, chainValues, evalExpr } from "./expr";
 
 const IDS = LESSONS.map((l) => l.id);
@@ -21,6 +22,17 @@ function checkExample(ex: string) {
   const [l, r] = ex.split(" = ");
   let left: number;
   let m: RegExpMatchArray | null;
+  // fechas (5·2): el día de la semana con el calendario de JavaScript
+  if ((m = l.match(/^(\d+) de ([a-z]+) de (\d{4})$/))) {
+    const js = new Date(Number(m[3]), MONTHS.indexOf(m[2] as (typeof MONTHS)[number]), Number(m[1])).getDay();
+    expect(r).toBe(WEEK[(js + 6) % 7].toLowerCase());
+    return;
+  }
+  // código fonético (5·2): palabras que guardan un número
+  if (/^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+( [A-ZÁÉÍÓÚÑ][a-záéíóúñü]+)*$/.test(l)) {
+    expect(Number(l.split(" ").map(decode).join(""))).toBe(evalExpr(r));
+    return;
+  }
   if ((m = l.match(/^([\d.]+)²$/))) left = Number(m[1].replace(/\./g, "")) ** 2;
   else if ((m = l.match(/^de (\S+) a (\S+)$/))) left = ((evalExpr(m[2]) - evalExpr(m[1])) / evalExpr(m[1]));
   else if (/ (millones|millón|mil)( |$)/.test(l) && !/[×÷+−]/.test(l)) left = blocksOf(l);
@@ -100,6 +112,12 @@ describe("Compara rutas", () => {
       const c = COMPARE[id];
       expect(c, id).toBeDefined();
       const last = (r: string[]) => r[r.length - 1];
+      if (c.answerWord) {
+        expect(last(c.fast.steps), `${id} rápida`).toBe(`= ${c.answerWord}`);
+        expect(last(c.slow.steps), `${id} larga`).toBe(`= ${c.answerWord}`);
+        expect(WEEK[c.answer].toLowerCase()).toBe(c.answerWord);
+        continue;
+      }
       const ans = c.unit === "%" ? c.answer / 100 : c.unit === " millones" ? c.answer * 1e6 : c.answer;
       expect(rhs(last(c.fast.steps)), `${id} rápida`).toBeCloseTo(ans, 9);
       expect(rhs(last(c.slow.steps)), `${id} larga`).toBeCloseTo(ans, 9);

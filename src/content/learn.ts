@@ -7,13 +7,14 @@ import { beUnitsSteps, cagrSteps, moicSteps, r72Steps } from "../core/finanzas";
 import { elastVolSteps, metaSteps, mixSteps, totHardSteps, veAndSteps } from "../core/decidir";
 import { evSteps, paybackSteps, pvSteps } from "../core/valorar";
 import { crossSteps, sq2Steps, sq3Steps, sq4Steps } from "../core/grandes";
+import { anyYearSteps, dateSteps, pegLine, weekday } from "../core/memoria";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
 export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
-export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin" | "dec";
+export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin" | "dec" | "memo";
 
 export const GOALS: { id: Goal | "todo"; label: string }[] = [
   { id: "todo", label: "Todo" },
@@ -33,6 +34,7 @@ export const OPS: { id: OpId; icon: string; label: string }[] = [
   { id: "plata", icon: "$", label: "Plata en Chile" },
   { id: "fin", icon: "72", label: "Crecer y valorar" },
   { id: "dec", icon: "Σ%", label: "Márgenes y decisiones" },
+  { id: "memo", icon: "31", label: "Memoria y fechas" },
 ];
 
 /** Tramo de las lecciones de Mundo real · Chile (hito 3): van aparte de la ruta, como los shows. */
@@ -70,6 +72,9 @@ export const META: Record<string, LessonMeta> = {
   sq3: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Benjamin: arriba-abajo a la centena", confuses: ["sq2", "sq4"] },
   sq4: { tramo: 7, op: "mult", goals: ["shows"], origin: "Benjamin: al mil más cercano, un cuadrado adentro de otro", confuses: ["sq3"] },
   cruz: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Védico, sutra Urdhva Tiryagbhyam (vertical y en cruz)", confuses: ["dist"] },
+  fon: { tramo: 7, op: "memo", goals: ["shows", "entrevista"], origin: "Benjamin: código fonético (Major System), versión en español", confuses: [] },
+  cal: { tramo: 7, op: "memo", goals: ["diario", "shows"], origin: "Conway: Doomsday, las fechas ancla", confuses: ["calano"] },
+  calano: { tramo: 7, op: "memo", goals: ["shows"], origin: "Conway: Doomsday + «impar suma 11» (Fong y Walters)", confuses: ["cal"] },
   r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente"] },
   cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic"] },
   moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr", "evpat"] },
@@ -114,7 +119,7 @@ export const TRAMOS: Tramo[] = [
   { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }, { icon: "+10", title: "Mismas decenas, unidades suman 10" }] },
   { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [{ icon: "≈", title: "Control del error" }, { icon: "2c", title: "Dos cifras significativas" }, { icon: "9", title: "Prueba del 9" }] },
   { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [] },
-  { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [{ icon: "abc", title: "Código fonético" }, { icon: "31", title: "El día de cualquier fecha" }] },
+  { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [] },
 ];
 
 // ---------------------------------------------------------------- ¿Qué técnica uso?
@@ -193,6 +198,11 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Un descuento o un cambio de precio?", lesson: "elast", ex: "margen 50% y descuento 10% = 25%" },
     { q: "¿Hay probabilidades de por medio?", lesson: "ve", ex: "60% × 50% de 800 = 240" },
   ],
+  memo: [
+    { q: "¿Hay que guardar un número mientras calculas?", lesson: "fon", ex: "Lima Jefe = 5.388" },
+    { q: "¿Qué día cae una fecha de este año?", lesson: "cal", ex: "18 de septiembre de 2026 = viernes" },
+    { q: "¿Una fecha de otro año?", lesson: "calano", ex: "20 de julio de 1969 = domingo" },
+  ],
 };
 
 // ---------------------------------------------------------------- Compara rutas
@@ -216,6 +226,8 @@ export interface Compare {
   verdict: string;
   /** las dos rutas una sobre otra: sus pasos son cuentas largas que no caben en media pantalla */
   stack?: boolean;
+  /** respuesta con botones (un día, una palabra): así se dice; `answer` es su posición */
+  answerWord?: string;
 }
 
 const LONG = "Distributiva";
@@ -498,12 +510,32 @@ Object.assign(COMPARE, {
     verdict: "En bloques guardas 260.800 mientras haces otra multiplicación de 2 × 3 cifras. En cruz cada columna es una suma de tablas y llevas un solo número.",
     stack: true,
   },
+  fon: {
+    prompt: "Lima Jefe", answer: 5388,
+    fast: { title: "Dos palabras", steps: [pegLine("Lima"), pegLine("Jefe"), "= 5.388"] },
+    slow: { title: "Cifra por cifra", steps: ["5, 3, 8, 8 en voz baja", "mientras calculas 347²", "¿era 5.388 o 5.288?", "= 5.388"] },
+    verdict: "Repetir cifras compite con las cifras de la cuenta. Una imagen, el jefe de Lima, se guarda en otro lado y no se pisa.",
+  },
+  cal: {
+    prompt: "18 de septiembre de 2026", answer: weekday(2026, 9, 18), answerWord: "viernes",
+    fast: { title: "Fecha ancla", steps: dateSteps(2026, 9, 18) },
+    slow: { title: "Desde el 1 de enero", steps: ["1 de enero: jueves", "hasta el 18/9 van 260 días", "260 = 37 × 7 + 1", "jueves y 1 día", "= viernes"] },
+    verdict: "Contar desde enero pide sumar el largo de ocho meses. El ancla de cada mes queda a 3 días o menos de cualquier fecha.",
+  },
+  calano: {
+    prompt: "20 de julio de 1969", answer: weekday(1969, 7, 20), answerWord: "domingo",
+    fast: { title: "Impar suma 11", steps: anyYearSteps(1969, 7, 20) },
+    slow: { title: "Método de códigos", steps: ["Julio: código 6", "69 y sus 17 bisiestos: 86, deja 2", "Siglo 1900: código 0", "20 + 6 + 2 + 0 = 28", "28 deja 0: domingo", "= domingo"] },
+    verdict: "Los códigos piden memorizar uno por mes y sumar cuatro números. Con el ancla, el mes ya lo sabes y el año sale con dos mitades.",
+    stack: true,
+  },
 } satisfies Record<string, Compare>);
 
 /** Ejemplo corto de la ficha: el problema de Compara rutas con su resultado. */
 export const exampleOf = (id: string) => {
   const c = COMPARE[id];
   if (!c) return "";
+  if (c.answerWord) return `${c.prompt} = ${c.answerWord}`;
   return `${c.prompt.replace(", en %", "").replace(" en %", "")} = ${fmt(c.answer)}${c.unit ?? ""}`;
 };
 

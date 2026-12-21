@@ -241,8 +241,8 @@
    "branch": "MEM",
    "level": 4,
    "name": "Código fonético (Major System)",
-   "summary": "Cada dígito es una consonante: un parcial se guarda como palabra. Así se hacen cuadrados de 4 y 5 dígitos.",
-   "example": "Variante en español: 1=t/d 2=n 3=m 4=r 5=l 6=ch/ll 7=k/q 8=f/j 9=p/b 0=s/z\n32 = MaNo   52 = LuNa   74 = CaRo",
+   "summary": "Cada dígito es una consonante: un parcial se guarda como palabra. 100 palabras fijas del 00 al 99.",
+   "example": "1=t/d 2=n/ñ 3=m 4=r 5=l 6=ch/ll/y 7=c/k/q/g duras 8=f/j 9=p/b/v 0=s/z/c suave\n53 = LiMa   88 = JeFe   5.388 = Lima Jefe",
    "schools": [
     "Benjamin",
     "Nugmanov"

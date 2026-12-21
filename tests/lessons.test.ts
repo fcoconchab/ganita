@@ -94,7 +94,11 @@ describe("lecciones", () => {
     for (const l of LESSONS) {
       for (const t of texts(l)) {
         expect(t, t).not.toMatch(/—/);
-        expect(t, t).not.toMatch(/\d{4,}/);
+        // miles con punto; los años (1900 a 2099) van sin punto
+        for (const m of t.matchAll(/(?<![\d,.])\d{4,}(?![\d,])/g)) {
+          const n = Number(m[0]);
+          expect(m[0].length === 4 && n >= 1900 && n <= 2099, `${m[0]} en: ${t}`).toBe(true);
+        }
       }
     }
   });

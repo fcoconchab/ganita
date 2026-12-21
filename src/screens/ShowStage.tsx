@@ -23,10 +23,10 @@ interface Props {
 type Phase = "intro" | "pick" | "power" | "reveal";
 
 const sec = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
-const STAGGER = 70; // ms entre cifras al aparecer
+export const STAGGER = 70; // ms entre cifras al aparecer
 
 /** Mantiene la pantalla encendida durante el show (si el navegador lo permite). */
-function useWakeLock() {
+export function useWakeLock() {
   useEffect(() => {
     let lock: { release: () => Promise<void> } | null = null;
     const nav = navigator as Navigator & { wakeLock?: { request: (t: "screen") => Promise<{ release: () => Promise<void> }> } };
@@ -36,7 +36,7 @@ function useWakeLock() {
 }
 
 /** Un número que aparece cifra por cifra, desde abajo. */
-function Rolling({ text, delay = 0 }: { text: string; delay?: number }) {
+export function Rolling({ text, delay = 0 }: { text: string; delay?: number }) {
   let k = 0;
   return (
     <span className="rolling">
