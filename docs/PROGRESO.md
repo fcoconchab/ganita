@@ -105,6 +105,10 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Jugar Bajo presión con Tablas y con Todo: que la barra se sienta exigente pero justa (parte en 2× la meta, −7% por acierto).
 - [ ] Usar 3 días sin bloqueos.
 
+**Barra de pestañas al borde (Francisco, en el iPhone real; entrada del 21-12)**
+- [ ] Ajustes › Exportar respaldo; borrar el ícono de Ganita; en Safari, Compartir › Agregar a inicio; Ajustes › Importar el respaldo.
+- [ ] Confirmar que la barra llega al borde de abajo, sin franja vacía, y que la hora se lee en tema claro y oscuro. Si la hora no se lee en oscuro, avisar.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -123,6 +127,23 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Bajar la barra de pestañas" · franja vacía bajo la barra
+
+**Hecho**
+- Diagnóstico con la captura de Francisco (iPhone de 430 × 932 pt): la ventana de la app instalada mide 873 pt y termina 59 pt antes del borde. La simulación con esa ventana calza al punto con la captura (borde de la barra en 807, íconos en 818 a 842). Es el bug de WebKit 313800 (abierto, sin solución): con `black-translucent`, iOS 26 y 27 achican la ventana en el alto de la barra de estado y dejan la franja de abajo fuera de ella. Ahí no se puede dibujar nada. Un ingeniero de WebKit (bug 317153) dice que `black-translucent` está obsoleto y pide quitarlo.
+- `index.html`: sin `apple-mobile-web-app-status-bar-style`. En una instalación nueva la ventana empieza bajo la barra de estado y llega al borde de abajo (WebKit 336512, caso vertical); la barra de pestañas baja 43 pt y queda sobre el indicador de inicio. El color del tema (`theme-color`) se fija antes de pintar, según el tema guardado, y `html` lleva el fondo, para que la franja de la barra de estado sea del color de la app.
+- `main.tsx`: `.short-vp` solo cuando la ventana es corta **y** el área segura de arriba es mayor que 0 (la ventana pasa bajo la barra de estado, así que la franja corta está abajo). En la instalación nueva el área segura de arriba vale 0 y el área segura de abajo se respeta.
+- `app.css`: con `.short-vp` la barra deja 2 px abajo en vez de 8: en la instalación actual los íconos bajan 6 pt, hasta el final de la ventana.
+
+**Verificado**
+- 307 tests y build sin errores. Simulación en Chromium de las dos instalaciones (430 × 873 más la franja de 59 pt arriba o abajo), claro y oscuro. Diagrama en `/mnt/project-files/barra-pestanas/`.
+
+**Decisiones**
+- La instalación decide dónde queda la franja: iOS lee la meta de la barra de estado solo al agregar el ícono. Para ver el cambio grande hay que reinstalar (con respaldo antes, porque borrar el ícono borra los datos).
+
+**Pendiente**
+- Francisco: exportar respaldo, borrar el ícono, agregarlo de nuevo desde Safari, importar respaldo, y confirmar que la barra llega al borde y que la hora se lee en claro y en oscuro (confianza media: no se pudo probar en un iPhone real).
+
 ### 2026-12-21 · Thread "Enseñar técnicas para 11-19 × 2-9" · lección Tablas del 11 al 19
 
 **Hecho**

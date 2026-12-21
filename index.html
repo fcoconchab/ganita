@@ -8,7 +8,8 @@
     <meta name="theme-color" content="#0d1420" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Sin "black-translucent": en iOS 26 y 27 deja la app instalada más corta que la pantalla y la franja
+         de abajo queda vacía (WebKit 313800). Con la barra de estado normal, la app termina en el borde de abajo. -->
     <meta name="apple-mobile-web-app-title" content="Ganita" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -20,6 +21,9 @@
         var t = raw && JSON.parse(raw).settings && JSON.parse(raw).settings.theme;
         if (t === "oscuro") document.documentElement.dataset.theme = "dark";
         if (t === "claro") document.documentElement.dataset.theme = "light";
+        // la barra de estado toma este color: que calce con el fondo desde el primer cuadro
+        var light = t === "claro" || (t !== "oscuro" && matchMedia("(prefers-color-scheme: light)").matches);
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", light ? "#f3f4f7" : "#0d1420");
       } catch (e) {}
     </script>
   </head>
