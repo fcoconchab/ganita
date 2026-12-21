@@ -1361,3 +1361,6 @@ a.btn { text-decoration: none; display: grid; place-items: center; }
 /* Arsenal: la lección que enseña a calcular los hechos del nivel */
 .tier-lesson { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 4px; border-radius: var(--radius-s); background: var(--surface-2); border: 1px solid var(--line); }
 .tier-lesson .node { padding: 4px 0 6px; }
+.voice-help { color: var(--bad); line-height: 1.4; }
+.voice-help b { color: var(--bad); }
+.pr-time.wrap { white-space: normal; text-align: center; max-width: 300px; }

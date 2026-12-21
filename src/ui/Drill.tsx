@@ -6,7 +6,7 @@ import { haptic } from "./haptics";
 import { IconCheck, IconClose } from "./icons";
 import { Keypad } from "./Keypad";
 import { sfx } from "./sound";
-import { speak, stopVoice, voiceSupported } from "./voz";
+import { speak, stopVoice, voiceSession, voiceSupported } from "./voz";
 
 export interface DrillQuestion {
   key: string;
@@ -224,6 +224,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const earToken = useRef(0);
   const earStarted = useRef(false);
   const [again, setAgain] = useState(0);
+  // la voz no sonó (el teléfono la rechazó o nunca empezó): se muestra escrito y se avisa
+  const [voiceFailed, setVoiceFailed] = useState(false);
+  const voiceFailedRef = useRef(false);
   // Elige la ruta: la opción tocada (null = todavía eligiendo)
   const [picked, setPicked] = useState<number | null>(null);
   const routeRef = useRef<DrillResult["route"]>(undefined);
@@ -259,8 +262,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     const token = ++earToken.current;
     listeningRef.current = true;
     setListening(true);
-    void speak(text).then(() => {
+    void speak(text).then((r) => {
       if (token !== earToken.current) return;
+      if (r === "silent" || r === "error") { voiceFailedRef.current = true; setVoiceFailed(true); }
       listeningRef.current = false;
       setListening(false);
       if (!earStarted.current) { earStarted.current = true; t0.current = performance.now(); }
@@ -271,13 +275,16 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     const ear = queue[i]?.ear;
     earStarted.current = false;
     setAgain(0);
-    if (!ear || !voiceSupported()) { earToken.current++; listeningRef.current = false; setListening(false); return; }
+    if (!ear || !voiceSupported() || voiceFailedRef.current) { earToken.current++; listeningRef.current = false; setListening(false); return; }
     // un respiro antes de hablar, para que se alcance a ver el cambio de pregunta
     const id = setTimeout(() => say(ear.text), 260);
     listeningRef.current = true;
     setListening(true);
     return () => { clearTimeout(id); earToken.current++; stopVoice(); };
   }, [i, queue, say]);
+
+  // al salir de De oído, el audio vuelve a obedecer el interruptor de silencio
+  useEffect(() => () => { if (questions.some((x) => x.ear)) voiceSession(false); }, [questions]);
 
   useEffect(() => {
     t0.current = performance.now();
@@ -428,7 +435,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const zeros = status === "bad" && zerosOff(typedVal, q.answer, q.tol);
   const pz = q.pizarra;
   // De oído: mientras se pregunta, el enunciado no se ve (salvo Guarda de oído, después de hablar)
-  const earMode = !!q.ear && voiceSupported();
+  const earMode = !!q.ear && voiceSupported() && !voiceFailed;
   const hideProblem = earMode && status === "ask" && !(q.ear?.showDisplay && !listening);
   const writingPart = !!pz && pz.level <= 2 && partIdx < pz.parts.length && status === "ask";
 
@@ -469,6 +476,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
               Otra vez{again > 0 ? ` · ${again}` : ""}
             </button>
           </div>
+        )}
+        {q.ear && voiceFailed && status === "ask" && (
+          <span className="pr-time wrap" role="status">No se oyó la voz: sube el volumen o saca el modo silencio</span>
         )}
         {!hideProblem && <>
         {earMode && status !== "ask" && <span key={`eh${i}`} className="ear-heard">Lo que escuchaste</span>}
