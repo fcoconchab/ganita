@@ -127,6 +127,23 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 4" · De oído sin sonido en el iPhone
+
+**Problema:** Francisco no escuchó nada en De oído.
+
+**Causas probables, sin confirmar en el teléfono:**
+- La app cancelaba la voz justo antes de cada frase. En iOS, una frase que se pide justo después de `cancel()` puede perderse (WebKit, bug 238189).
+- El desbloqueo era una frase muda (" " con volumen 0), que iOS puede descartar.
+- iOS trata el audio de la página como "ambiente" y el interruptor de silencio lo calla (WebKit, bug 252746).
+
+**Hecho**
+- `src/ui/voz.ts`: solo cancela si algo suena, y cuando corta espera 150 ms. El desbloqueo dice "Escucha." de verdad dentro del toque y la frase de prueba también se dice dentro del toque. Pide `navigator.audioSession.type = "playback"` mientras se usa De oído (Safari 17 o más) y lo devuelve al salir. Si la voz elegida falla, reintenta con la voz del sistema. Avisa si la frase nunca empezó.
+- Drill: si la voz no suena, muestra el problema escrito con el aviso "No se oyó la voz" y deja de esperar la voz el resto de la ronda. Probar muestra qué hacer si no sonó.
+
+**Verificado:** 307 tests y build. En Chromium con voz simulada, el camino normal sigue igual. Con una voz que nunca empieza, aparecen los dos avisos y el problema escrito.
+
+**Pendiente:** que Francisco pruebe en el iPhone y cuente si suena con el interruptor de silencio puesto y sin él.
+
 ### 2026-12-21 · Thread "Bajar la barra de pestañas" · franja vacía bajo la barra
 
 **Hecho**

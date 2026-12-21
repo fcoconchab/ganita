@@ -78,56 +78,99 @@ export function voiceLabel(v: SpeechSynthesisVoice | null): string {
   return `${name} · ${region[v.lang.replace("_", "-")] ?? "español"}`;
 }
 
-// Safari suelta la frase si nadie la referencia: se guarda la actual.
-let current: SpeechSynthesisUtterance | null = null;
+// Safari suelta la frase si nadie la referencia: se guardan las que están en curso.
+const live = new Set<SpeechSynthesisUtterance>();
 
 /**
- * iOS solo deja hablar después de un toque. Se llama dentro del toque de "Empezar": dice una frase muda
- * y desde ahí las siguientes suenan solas.
+ * iOS trata el audio de la página como "ambiente" y lo calla con el interruptor de silencio.
+ * Mientras se usa De oído se pide sesión de reproducción (Safari 17 o más), como un video; al salir se devuelve.
  */
-export function unlockVoice() {
+type AudioSessionNav = Navigator & { audioSession?: { type: string } };
+export function voiceSession(on: boolean) {
+  try {
+    const as = (navigator as AudioSessionNav).audioSession;
+    if (as) as.type = on ? "playback" : "auto";
+  } catch { /* nada */ }
+}
+
+/**
+ * iOS solo deja hablar después de un toque. Se llama dentro del toque de "Empezar": dice "Escucha" y desde ahí
+ * las frases siguientes suenan solas. Antes era una frase muda, pero iOS la descarta y no queda desbloqueado.
+ */
+export function unlockVoice(text = "Escucha.") {
   const s = synth();
   if (!s) return;
+  voiceSession(true);
   try {
-    const u = new SpeechSynthesisUtterance(" ");
-    u.volume = 0;
-    current = u;
+    s.resume();
+    const u = utterance(text, loadVoicePrefs());
     s.speak(u);
   } catch { /* nada */ }
 }
 
+/** Corta lo que esté sonando (solo si algo suena: en iOS, cancelar sin necesidad puede botar la frase siguiente). */
 export function stopVoice() {
-  try { synth()?.cancel(); } catch { /* nada */ }
+  try {
+    const s = synth();
+    if (s && (s.speaking || s.pending)) s.cancel();
+  } catch { /* nada */ }
+  live.clear();
 }
 
+function utterance(text: string, prefs: VoicePrefs, withVoice = true): SpeechSynthesisUtterance {
+  const u = new SpeechSynthesisUtterance(text);
+  const v = withVoice ? pickVoice(prefs) : null;
+  if (v) u.voice = v;
+  u.lang = v?.lang ?? "es-CL";
+  u.rate = prefs.rate;
+  u.volume = 1;
+  live.add(u);
+  const drop = () => live.delete(u);
+  u.addEventListener?.("end", drop);
+  u.addEventListener?.("error", drop);
+  return u;
+}
+
+/** Cómo terminó una frase: "end" la dijo · "error" el teléfono la rechazó · "silent" nunca empezó · "none" sin voz. */
+export type SpeakResult = "end" | "error" | "silent" | "none";
+
 /**
- * Dice una frase. Resuelve cuando termina; si el navegador nunca avisa el final (pasa en iOS),
- * resuelve igual por tiempo estimado.
+ * Dice una frase. No corta lo que esté sonando (en iOS, cortar y hablar al tiro hace que la frase nueva se pierda):
+ * la pone en fila. Con `interrupt` corta primero y espera un momento. Resuelve cuando termina; si el navegador nunca
+ * avisa el final, resuelve igual por tiempo estimado. Si la voz elegida falla, reintenta con la del sistema.
  */
-export function speak(text: string, prefs: VoicePrefs = loadVoicePrefs()): Promise<"end" | "none"> {
+export function speak(text: string, prefs: VoicePrefs = loadVoicePrefs(), opts: { interrupt?: boolean } = {}): Promise<SpeakResult> {
   const s = synth();
   if (!s) return Promise.resolve("none");
   return new Promise((resolve) => {
     let done = false;
-    const finish = (r: "end" | "none") => { if (!done) { done = true; clearTimeout(guard); resolve(r); } };
-    // unos 14 caracteres por segundo a velocidad normal, más margen
-    const guard = setTimeout(() => finish("end"), 1500 + (text.length * 95) / prefs.rate);
-    try {
+    let started = false;
+    let retried = false;
+    const finish = (r: SpeakResult) => { if (!done) { done = true; clearTimeout(guard); resolve(r); } };
+    // unos 14 caracteres por segundo a velocidad normal, más margen (y lo que haya en fila)
+    const guard = setTimeout(() => finish(started ? "end" : "silent"), 2500 + (text.length * 95) / prefs.rate);
+    const go = (withVoice: boolean) => {
+      try {
+        s.resume();
+        const u = utterance(text, prefs, withVoice);
+        u.onstart = () => { started = true; };
+        u.onend = () => finish("end");
+        u.onerror = (e) => {
+          const err = (e as SpeechSynthesisErrorEvent).error;
+          if (err === "interrupted" || err === "canceled") return finish("end");
+          // la voz elegida no está disponible: otra vez con la del sistema
+          if (!retried && withVoice) { retried = true; go(false); return; }
+          finish("error");
+        };
+        s.speak(u);
+      } catch {
+        finish("none");
+      }
+    };
+    voiceSession(true);
+    if (opts.interrupt && (s.speaking || s.pending)) {
       s.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const v = pickVoice(prefs);
-      if (v) u.voice = v;
-      u.lang = v?.lang ?? "es-CL";
-      u.rate = prefs.rate;
-      u.onend = () => finish("end");
-      u.onerror = () => finish("end");
-      current = u;
-      s.speak(u);
-    } catch {
-      finish("none");
-    }
+      setTimeout(() => go(true), 150);
+    } else go(true);
   });
 }
-
-/** Para los tests de pantalla: saber si hay una frase en curso. */
-export const speaking = () => !!current && !!synth()?.speaking;

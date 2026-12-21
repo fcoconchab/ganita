@@ -6,7 +6,8 @@ import type { Progress } from "../core/storage";
 import { EarWaves } from "../ui/Drill";
 import { IconChevron, IconClose } from "../ui/icons";
 import {
-  RATES, loadVoicePrefs, onVoicesChanged, pickVoice, saveVoicePrefs, spanishVoices, speak, unlockVoice, voiceLabel, voiceSupported, type VoicePrefs,
+  RATES, loadVoicePrefs, onVoicesChanged, pickVoice, saveVoicePrefs, spanishVoices, speak, unlockVoice, voiceLabel, voiceSession, voiceSupported,
+  type SpeakResult, type VoicePrefs,
 } from "../ui/voz";
 
 interface Props {
@@ -24,6 +25,7 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
   const [prefs, setPrefs] = useState<VoicePrefs>(() => loadVoicePrefs());
   const [, setTick] = useState(0);
   const [testing, setTesting] = useState(false);
+  const [tested, setTested] = useState<SpeakResult | null>(null);
   useEffect(() => onVoicesChanged(() => setTick((n) => n + 1)), []);
   const supported = voiceSupported();
   const voices = spanishVoices();
@@ -38,18 +40,21 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
     saveVoicePrefs(next);
   };
 
+  // la frase de prueba se dice dentro del toque: así iOS la deja sonar
   const test = () => {
-    unlockVoice();
     setTesting(true);
-    void speak("Siete por ocho. Quince por ciento de ochenta y cuatro. Cuatro millones trescientos ochenta mil.", prefs).then(() => setTesting(false));
+    setTested(null);
+    void speak("Siete por ocho. Quince por ciento de ochenta y cuatro. Cuatro millones trescientos ochenta mil.", prefs, { interrupt: true })
+      .then((r) => { setTesting(false); setTested(r); });
   };
+  const exit = () => { voiceSession(false); onExit(); };
 
   const start = (go: () => void) => { unlockVoice(); go(); };
 
   return (
     <div className="drill">
       <div className="drill-top">
-        <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
+        <button className="close" onClick={exit} aria-label="Salir"><IconClose /></button>
         <span className="eyebrow" style={{ flex: 1, textAlign: "center" }}>Modos</span>
         <span className="drill-count" />
       </div>
@@ -80,6 +85,11 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
                 <button key={r.id} role="radio" aria-checked={prefs.rate === r.id} className={prefs.rate === r.id ? "on" : ""} onClick={() => change({ rate: r.id })}>{r.label}</button>
               ))}
             </div>
+            {(tested === "silent" || tested === "error") && (
+              <span className="small voice-help" role="status">
+                <b>No sonó.</b> Sube el volumen con los botones del costado (con la app abierta) y, si el interruptor de silencio está puesto, sácalo. Después toca Probar otra vez.
+              </span>
+            )}
             {voices.length === 0 && <span className="small muted">Usa la voz del sistema. En el iPhone puedes bajar voces en español en Ajustes › Accesibilidad › Contenido leído.</span>}
           </div>
         )}
