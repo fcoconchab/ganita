@@ -4,10 +4,12 @@ import type { TierId } from "./facts";
 import { rng } from "./session";
 import type { LogEntry } from "./storage";
 
-export type ShowId = "cubica" | "quinta";
+/** Shows de raíces (con potencias del Arsenal). */
+export type RootShowId = "cubica" | "quinta";
+export type ShowId = RootShowId | "fecha";
 
 export interface Show {
-  id: ShowId;
+  id: RootShowId;
   lessonId: string;
   techniqueId: string;
   /** exponente: 3 (cubo) o 5 (quinta) */
@@ -38,10 +40,27 @@ export const SHOWS: Show[] = [
   },
 ];
 
-export const SHOW_BY_ID = Object.fromEntries(SHOWS.map((s) => [s.id, s])) as Record<ShowId, Show>;
+export const SHOW_BY_ID = Object.fromEntries(SHOWS.map((s) => [s.id, s])) as Record<RootShowId, Show>;
 
-/** Meta de un show: responder bajo 5 segundos impresiona. */
+/** Meta de un show de raíces: responder bajo 5 segundos impresiona. */
 export const SHOW_GOAL_MS = 5000;
+
+/** El día de cualquier fecha (hito 5·2): el espectador da una fecha y tú dices el día de la semana. */
+export const DATE_SHOW = {
+  id: "fecha" as const,
+  lessonId: "calano",
+  techniqueId: "cal.codigo-del-ano-odd-11",
+  title: "El día de cualquier fecha",
+  pitch: "Alguien te dice su fecha de nacimiento. Tú le dices qué día de la semana nació.",
+  /** con 10 segundos ya impresiona: son tres cuentas chicas */
+  goalMs: 10000,
+};
+
+/** Meta de cada show. */
+export const showGoal = (id: ShowId) => (id === "fecha" ? DATE_SHOW.goalMs : SHOW_GOAL_MS);
+
+/** Título y técnica de un show, sea de raíces o de fechas. */
+export const showMeta = (id: ShowId) => (id === "fecha" ? DATE_SHOW : SHOW_BY_ID[id]);
 /** Preguntas de un ensayo. */
 export const REHEARSAL_COUNT = 5;
 

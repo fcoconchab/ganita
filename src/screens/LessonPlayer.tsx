@@ -66,6 +66,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         ...(p.display ? { display: p.display } : {}),
         ...(p.comma ? { comma: true } : {}),
         ...(p.tol ? { tol: p.tol } : {}),
+        ...(p.keys ? { keys: p.keys } : {}),
         steps: p.steps,
         stepsTitle: "El camino",
         scaffold: guided
@@ -199,7 +200,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         <p className="muted" style={{ fontSize: 17 }}>{keepTogether(step.body)}</p>
         {step.type === "compare" && compare && (
           <div className="compare">
-            <div className="compare-prompt num">{compare.prompt}</div>
+            <div className={`compare-prompt num${compare.prompt.length > 14 ? " long" : ""}`}>{compare.prompt}</div>
             <div className={`compare-cols${compare.stack ? " stack" : ""}`}>
               {[{ r: compare.fast, cls: "fast", tag: "Nueva" }, { r: compare.slow, cls: "slow", tag: "La que sabías" }].map(({ r, cls, tag }) => (
                 <div key={cls} className={`route-col ${cls}`}>

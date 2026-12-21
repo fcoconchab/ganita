@@ -42,6 +42,9 @@ import { sq2Lesson } from "./sq2";
 import { sq3Lesson } from "./sq3";
 import { sq4Lesson } from "./sq4";
 import { cruzLesson } from "./cruz";
+import { fonLesson } from "./fon";
+import { calLesson } from "./cal";
+import { calanoLesson } from "./calano";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
@@ -52,7 +55,7 @@ export const LESSONS: Lesson[] = [
   r72Lesson, cagrLesson, moicLesson, beLesson,
   totLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
   paybackLesson, presenteLesson, evpatLesson,
-  sq3Lesson, sq4Lesson, cruzLesson,
+  sq3Lesson, sq4Lesson, cruzLesson, fonLesson, calLesson, calanoLesson,
   ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, tasaLesson, realLesson,
 ];
 
@@ -68,3 +71,5 @@ export const DECIDIR_LESSON_IDS = ["tot", "meta", "mezcla", "elast", "ve"];
 export const VALORAR_LESSON_IDS = ["payback", "presente", "evpat"];
 /** Lecciones de Grandes ligas (hito 5·1), tramo 7. Cuadrados de 2 cifras va en el tramo 4. */
 export const GRANDES_LESSON_IDS = ["sq3", "sq4", "cruz"];
+/** Código fonético y calendario (hito 5·2), tramo 7. Se responden con botones. */
+export const MEMORIA_LESSON_IDS = ["fon", "cal", "calano"];

@@ -19,7 +19,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 3b · Casos y matemática financiera | Publicado entero en 4 entregas (PR 14 a 17). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
 | A2 · Tablas del 11 al 19 | Construido (lección, enlace desde el Arsenal, PR abierto); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
-| 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 construido (4 lecciones, PR abierto). Falta iPhone y 3 días de uso. Sigue el 5·2: código fonético y calendario | Thread "Construir hito 5 Avanzado" |
+| 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario construido (3 lecciones y el show El día de cualquier fecha, PR abierto). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
 
 ## Pendientes abiertos
 
@@ -111,6 +111,14 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Que el margen se sienta justo (±5%, ±1 punto en %) y que 10 s sea una vara razonable para "a tiempo".
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 5·2 (Francisco, en el iPhone real)**
+- [ ] Código fonético: que las 100 palabras se sientan naturales (cambiar las que no: Anime, Enojo, Fama, Jibia son las más débiles).
+- [ ] Teclado de días y de 4 palabras: que se toque cómodo y que "No sé" no se confunda con domingo.
+- [ ] Hacer Fechas de este año antes que Cualquier año: el show suma el año encima de las fechas ancla.
+- [ ] Shows → El día de cualquier fecha → Con público: escribir una fecha, que aparezca gigante, decir el día y tocar. Meta del show: bajo 10 s.
+- [ ] Calibrar metas: código 4 s (jefe 6 s), fechas del año 8 s (12 s), cualquier año 20 s (30 s).
+- [ ] Usar 3 días sin bloqueos.
+
 **Para cerrar el hito 5·1 (Francisco, en el iPhone real)**
 - [ ] Hacer Cuadrados de 2 cifras (tramo 4) antes que las de Grandes ligas: las de 3 y 4 cifras la usan adentro.
 - [ ] Revisar en el iPhone las animaciones del "por qué": la franja que se corta y se pega (48² y 314²), las muñecas rusas de 2.347² y la grilla de 847 × 326 que se enciende por diagonales.
@@ -140,6 +148,23 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 5 Avanzado" · hito 5·2 Código fonético y calendario
+
+**Hecho**
+- Francisco: "continuemos". Ficha del 5·2 enviada y construida encima.
+- `src/core/memoria.ts`: código fonético en español (`segments`/`decode`: ch, ll e y ante vocal son 6, rr un 4, c y g suaves 0 y 8, qu y gu con u muda, h muda) y las 100 palabras fijas `PEGS`; calendario (`weekday`, fechas ancla `anchorOf`, `odd11` «impar suma 11», anclas de siglo 1900 miércoles y 2000 martes, pasos `dateSteps` y `anyYearSteps`). Generadores `fon` (una palabra, dos palabras o elegir entre 4), `cal` (año del teléfono; truco = meses pares) y `calano` (truco 2000 a 2029, regla 1930 a 1999).
+- 3 lecciones de 6 pasos en el tramo 7: **Código fonético** (`fon`), **Fechas de este año** (`cal`) y **Cualquier año** (`calano`). Visuales en `visualsMemoria.tsx`: 5.388 → Lima Jefe, las 10 consonantes con su razón, las 100 palabras por decena, septiembre de 2026 en grilla, las 5 fechas pares a 63 días, las 12 anclas por grupo, los pasos del año y la semana que avanza 2 días de 1900 a 1969.
+- Respuesta con botones: `keys` en `Problem` y `DrillQuestion`; `ChoicePad` (7 días en 3 columnas con domingo junto a "No sé", o 4 palabras en 2). Lo elegido queda escrito en la respuesta. Las 3 lecciones quedan fuera de De oído y Bajo presión (`KEYED_LESSONS`).
+- Show **El día de cualquier fecha** en Shows (`DATE_SHOW`, meta 10 s): tarjeta con récord y aviso de hacer antes Fechas de este año, ensayo de 5 fechas y modo con público (`DateStage`: escribe dd/mm/aaaa, fecha gigante, revela el día con el tiempo y Cómo lo hice).
+- Herramientas: operación nueva **Memoria y fechas** con su árbol (guardar un número, fecha de este año, fecha de otro año). Compara rutas: dos palabras contra cifra por cifra; fecha ancla contra contar desde el 1 de enero; impar suma 11 contra el método de códigos. `answerWord` en Compara rutas para respuestas con palabra.
+- Catálogo: ejemplo del código fonético con las consonantes completas y Lima Jefe.
+
+**Verificado:** 351 tests (+15 en `tests/memoria.test.ts`: las 100 palabras guardan su número, lectura de casos difíciles, palabras parecidas nunca correctas, fechas ancla e impar suma 11 para todo año del 1900 al 2099, el ancla cercana a 3 días o menos, los pasos de 1 de cada 7 años terminan en el día correcto y sus cuentas cuadran, rangos de los generadores). Los textos aceptan años de 1900 a 2099 sin punto. Build OK. Las 3 lecciones jugadas en Chromium hasta Compara rutas y el show con público completo, 390 × 844, oscuro y claro: capturas en `hito-5/`.
+
+**Decisiones:** respuesta por posición en `keys` (sin cambio de formato del progreso); y como 6 por el yeísmo de Chile; las fechas de este año usan el año del teléfono, así en 2027 el ancla pasa sola a domingo.
+
+**Pendiente:** iPhone y 3 días de uso; fechas fuera de 1900 a 2099; palabras propias.
+
 ### 2026-12-21 · Thread "Construir hito 5 Avanzado" · hito 5·1 Cuadrados grandes y 3 × 3
 
 **Hecho**

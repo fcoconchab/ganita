@@ -5,6 +5,7 @@ import { FINANZAS_GENERATORS } from "./finanzas";
 import { DECIDIR_GENERATORS } from "./decidir";
 import { VALORAR_GENERATORS } from "./valorar";
 import { GRANDES_GENERATORS } from "./grandes";
+import { MEMORIA_GENERATORS } from "./memoria";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -88,6 +89,8 @@ export interface Problem {
   parts?: Part[];
   /** margen aceptado (Mundo real): se responde con Listo y se muestra el exacto */
   tol?: Tol;
+  /** se responde con botones en vez del teclado (días de la semana, palabras): `answer` es la posición de la correcta */
+  keys?: string[];
 }
 
 /** Un parcial de la Pizarra: "64 × 40" = 2.560. */
@@ -102,6 +105,7 @@ export const problemExtras = (p: Problem) => ({
   ...(p.comma ? { comma: true } : {}),
   ...(p.parts ? { parts: p.parts } : {}),
   ...(p.tol ? { tol: p.tol } : {}),
+  ...(p.keys ? { keys: p.keys } : {}),
 });
 
 /** Lo que hay que teclear: sin puntos de miles, con coma decimal. 12.5 → "12,5". */
@@ -992,4 +996,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...VALORAR_GENERATORS,
   ...FINANZAS_GENERATORS,
   ...GRANDES_GENERATORS,
+  ...MEMORIA_GENERATORS,
 };

@@ -4,7 +4,7 @@ import { answerText, tolText, typedNumber, withinTol, zerosOff, type Display, ty
 import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
 import { IconCheck, IconClose } from "./icons";
-import { Keypad } from "./Keypad";
+import { ChoicePad, Keypad } from "./Keypad";
 import { sfx } from "./sound";
 import { speak, stopVoice, voiceSession, voiceSupported } from "./voz";
 
@@ -55,6 +55,8 @@ export interface DrillQuestion {
    * `showDisplay`: después de hablar se ve el enunciado (Guarda de oído: la cifra escondida y la operación).
    */
   ear?: { text: string; showDisplay?: boolean };
+  /** se responde con botones (días, palabras): `answer` es la posición de la correcta */
+  keys?: string[];
 }
 
 export interface DrillResult {
@@ -410,6 +412,17 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   }, [q]);
   const onSkip = useCallback(() => { if (statusRef.current === "ask" && !peekingRef.current && !listeningRef.current) settle(false, true); }, [settle]);
 
+  /** Botones (días, palabras): se responde con un toque. Lo elegido queda escrito en la respuesta. */
+  const onPick = useCallback((k: number) => {
+    const st = statusRef.current;
+    if (peekingRef.current || (listeningRef.current && st === "ask")) return;
+    if (st !== "ask") { if ((st === "bad" && !quiet) || (st === "ok" && holdOk)) next(); return; }
+    if (!q?.keys) return;
+    inputRef.current = q.keys[k];
+    setInput(q.keys[k]);
+    settle(k === q.answer, false);
+  }, [q, settle, next, quiet, holdOk]);
+
   if (!q) return null;
   const choosing = !!q.choose && picked === null;
   const choose = (k: number) => {
@@ -530,9 +543,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           </div>
         ))}
         {!choosing && <>
-        <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${fmt(q.answer).length > 8 ? " long" : ""}`}>
-          {status === "ok" ? (q.tol ? typed : fmt(q.answer)) : shown}
-          {status === "ask" && !writingPart && <span className="caret" />}
+        <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${q.keys ? " word" : fmt(q.answer).length > 8 ? " long" : ""}`}>
+          {status === "ok" ? (q.keys ? q.keys[q.answer] : q.tol ? typed : fmt(q.answer)) : status === "ask" && q.keys ? <span className="choice-q">?</span> : shown}
+          {status === "ask" && !writingPart && !q.keys && <span className="caret" />}
           {unit && <span className={`unit${unit.length > 2 ? " word" : ""}`}>{unit}</span>}
           {fast && <span key={`g${i}`} className="glow" aria-hidden="true" />}
         </div>
@@ -563,7 +576,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             <div className="steps">
               {showSteps
                 ? q.steps!.map((s, k) => <div key={k} style={{ animationDelay: `${120 + k * 160}ms` }}>{s}</div>)
-                : <div>= {fmt(q.answer)}{unit && ` ${unit}`}</div>}
+                : <div>= {q.keys ? q.keys[q.answer] : fmt(q.answer)}{unit && ` ${unit}`}</div>}
             </div>
             {!quiet && q.why && (
               <button className="why-btn" onClick={(e) => { e.stopPropagation(); setWhyOpen(true); }}>Por qué funciona</button>
@@ -587,8 +600,12 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         </>
       )}
 
+      {q.keys ? (
+        <ChoicePad keys={q.keys} onPick={onPick} onSkip={onSkip} disabled={peeking || choosing || (listening && status === "ask")} skipLabel={q.skipLabel} />
+      ) : (
       <Keypad onDigit={onDigit} onDelete={onDelete} onSkip={q.comma || q.tol ? undefined : onSkip} comma={!!q.comma} disabled={peeking || choosing || (listening && status === "ask")} skipLabel={q.skipLabel}
         {...(q.tol ? { onEnter, ready: status !== "ask" || (input !== "" && !input.endsWith(",")) } : {})} />
+      )}
     </div>
   );
 }

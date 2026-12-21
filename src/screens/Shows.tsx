@@ -1,7 +1,7 @@
 import { factsOfTier, fmt } from "../core/facts";
 import { atLeast, rankOf } from "../core/mastery";
 import { unlockedPowerTiers } from "../core/session";
-import { SHOWS, SHOW_GOAL_MS, showRecord, type Show, type ShowId } from "../core/shows";
+import { DATE_SHOW, SHOWS, SHOW_GOAL_MS, showRecord, type RootShowId, type Show, type ShowId } from "../core/shows";
 import type { Progress } from "../core/storage";
 import { LESSONS } from "../content/lessons";
 import { Radical } from "../ui/Drill";
@@ -18,11 +18,10 @@ interface Props {
 const sec = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
 
 /** El número de muestra de cada show (la raíz es 67 y 37: los ejemplos de las lecciones). */
-const ART: Record<ShowId, { n: number; e: 3 | 5 }> = { cubica: { n: 67 ** 3, e: 3 }, quinta: { n: 37 ** 5, e: 5 } };
+const ART: Record<RootShowId, { n: number; e: 3 | 5 }> = { cubica: { n: 67 ** 3, e: 3 }, quinta: { n: 37 ** 5, e: 5 } };
 
 /** Shows que vienen (sin construir). */
 const SOON = [
-  { icon: "31", title: "El día de cualquier fecha", note: "Calendario de memoria" },
   { icon: "¹⁄₇", title: "Los decimales de 1/7", note: "142857 que gira" },
   { icon: "?", title: "El dígito escondido", note: "Prueba del 9" },
 ];
@@ -89,6 +88,63 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
   );
 }
 
+/** El día de cualquier fecha (5·2): sin potencias del Arsenal; pide las dos lecciones de fechas. */
+function DateShowCard({ progress, onLesson, onStage, onRehearse }: Props) {
+  const lesson = LESSONS.find((l) => l.id === DATE_SHOW.lessonId)!;
+  const base = LESSONS.find((l) => l.id === "cal")!;
+  const done = !!progress.lessons[lesson.id];
+  const baseDone = !!progress.lessons[base.id];
+  const rec = showRecord(progress.log, DATE_SHOW.id);
+  const goal = DATE_SHOW.goalMs;
+
+  return (
+    <div className="card show-card">
+      <div className="show-art" aria-hidden="true">
+        <div className="cal-page"><b>domingo</b><span className="num">20</span><i>julio · 1969</i></div>
+      </div>
+      <div className="row between">
+        <h2 className="card-title" style={{ fontSize: 24 }}>{DATE_SHOW.title}</h2>
+        {done ? <span className="pill good" style={{ flex: "none" }}>Lección hecha</span> : <span className="pill accent" style={{ flex: "none" }}>{lesson.minutes} min</span>}
+      </div>
+      <p className="small muted">{DATE_SHOW.pitch}</p>
+
+      <div className="show-stats">
+        <div>
+          <b className="num">{rec.best === null ? "–" : `${sec(rec.best)} s`}</b>
+          <span>récord del ensayo</span>
+        </div>
+        <div>
+          <b className="num">{rec.correct}</b>
+          <span>fechas acertadas</span>
+        </div>
+      </div>
+
+      {!baseDone && (
+        <button className="show-prereq with-icon" onClick={() => onLesson(base.id)}>
+          <span className="lesson-icon" style={{ width: 36, height: 36, fontSize: 15 }}>{base.icon}</span>
+          <span className="small"><b>Primero, {base.title.toLowerCase()}</b>: las fechas ancla de cada mes. El show suma el año.</span>
+          <IconChevron />
+        </button>
+      )}
+
+      <div className="show-actions">
+        <button className="btn block show-live" onClick={() => onStage(DATE_SHOW.id)}>
+          <span className="live-dot" />Con público
+        </button>
+        <div className="row" style={{ gap: 8 }}>
+          <button className="btn ghost" style={{ flex: 1 }} onClick={() => onLesson(lesson.id)}>{done ? "Lección" : "Aprender"}</button>
+          <button className="btn line" style={{ flex: 1 }} onClick={() => onRehearse(DATE_SHOW.id)}>Ensayar</button>
+        </div>
+      </div>
+      {rec.recent !== null && (
+        <p className="small muted">
+          Últimos ensayos: {sec(rec.recent)} s de mediana. {rec.recent <= goal ? "Listo para el público." : `Meta de show: bajo ${sec(goal)} s.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function Shows(props: Props) {
   return (
     <div className="screen">
@@ -99,6 +155,7 @@ export function Shows(props: Props) {
       </div>
 
       {SHOWS.map((s) => <ShowCard key={s.id} show={s} {...props} />)}
+      <DateShowCard {...props} />
 
       <div className="path-head" style={{ marginTop: 6 }}>
         <span className="eyebrow">Próximamente</span>

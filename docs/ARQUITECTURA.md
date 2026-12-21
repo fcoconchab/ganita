@@ -185,6 +185,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Grandes ligas (hito 5·1):** 4 lecciones con generadores en `src/core/grandes.ts` (solo importa tipos de `generators.ts`) y visuales en `src/content/lessons/visualsGrandes.tsx`. Cuadrados por arriba-abajo (`upDown`: n² = (n − d)(n + d) + d², con el redondo más cercano): 2 cifras a la decena (tramo 4), 3 cifras a la centena y 4 cifras al mil, con la sobra de 3 cifras elevada como en la lección de 3 cifras (tramo 7). Multiplicación cruzada (`crossColumns`): cada diagonal de la grilla de cifras es una columna y el total se lleva de izquierda a derecha; sin `hard` el generador da 3 × 3, el 2 × 2 es solo de la guiada. Los parciales van a la Pizarra que se borra. En Compara rutas, `stack` pone las dos rutas una sobre otra cuando sus pasos son cuentas largas.
 
+**Memoria y fechas (hito 5·2):** 3 lecciones con generadores en `src/core/memoria.ts` y visuales en `visualsMemoria.tsx`. El código fonético lee las palabras como suenan en español (`segments`) y usa 100 palabras fijas (`PEGS`). El día de la semana sale de las fechas ancla de Conway y de «impar suma 11» con el ancla del siglo. Un problema con `keys` se responde con botones (`ChoicePad`): `answer` es la posición de la correcta y el registro no cambia. Esas lecciones no entran a De oído ni a Bajo presión (`KEYED_LESSONS`). El show de fechas (`DATE_SHOW`) tiene su propio modo con público (`DateStage`).
+
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
 ---
@@ -198,7 +200,7 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 | 2 · Mundo real | Escenarios: Chile (UF, IVA, dólar del día), finanzas, entrevistas; después, casos y matemática financiera con un modo entrevista que no se bloquea por niveles (propuesta en `docs/CASOS.md`, hito 3b) | Chile construido (hito 3) |
 | 3 · Shows | Raíces de potencias perfectas (hito 2: cúbica y quinta, con modo público), calendario, 1/7, dígito escondido | Raíces construidas |
 | 4 · Modos | Modo oído (la app dicta), modo presión, modo conversación | Oído y presión construidos (hito 4·1); conversación en el 4·2 |
-| 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Cuadrados de 2, 3 y 4 cifras y 3 × 3 cruzada construidos (hito 5·1); código fonético y calendario en el 5·2 |
+| 5 · Avanzado | N3 a N5, código fonético, 3 × 3 | Cuadrados de 2, 3 y 4 cifras y 3 × 3 cruzada publicados (hito 5·1); código fonético, fechas y el show de fechas construidos (hito 5·2) |
 
 ---
 
@@ -248,6 +250,7 @@ ganita/
 │   │   ├── presion.ts        Bajo presión: barra, vidas, elección de preguntas y récord
 │   │   ├── conversa.ts       Conversación: 8 escenas de 3 preguntas, juicio aproximado y reacción
 │   │   ├── grandes.ts        Grandes ligas: cuadrados de 2, 3 y 4 cifras (arriba-abajo) y multiplicación cruzada
+│   │   ├── memoria.ts        Código fonético (100 palabras) y día de la semana de cualquier fecha (Doomsday)
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos

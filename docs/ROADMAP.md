@@ -40,9 +40,31 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Construido · pestaña Mundo, valores del día, respuesta aproximada y 7 lecciones; falta probar en iPhone (sobre todo que bajen la UF y el dólar) y 3 días de uso · ficha abajo |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Publicado entero, en 4 entregas (PR 14 a 17) · 10 mini casos · falta iPhone y 3 días de uso · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión publicado** (voz con modo silencio arreglada, PR 22 y 23) · **4·2 Conversación publicado** (PR 24) · falta iPhone y 3 días de uso · ficha abajo |
-| 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Partido en 2 (21-12): **5·1 Cuadrados grandes y 3 × 3 construido** (4 lecciones, PR abierto) · 5·2 código fonético y calendario, pendiente · ficha abajo |
+| 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Partido en 2 (21-12): **5·1 Cuadrados grandes y 3 × 3 publicado** (4 lecciones, PR 25) · **5·2 Código fonético y calendario construido** (3 lecciones y el show El día de cualquier fecha, PR abierto) · falta iPhone y 3 días de uso · fichas abajo |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito 5·2 · Código fonético y calendario
+
+Ficha enviada el 21-12-2026 ("continuemos") y construida encima.
+
+**Qué:** guardar números como palabras (para los parciales de las cuentas grandes) y el día de la semana de cualquier fecha, como lección y como show.
+
+| Lección | Truco | Regla completa | Meta |
+|---|---|---|---|
+| Código fonético (`fon`) | Cada cifra es una consonante: 1 t/d, 2 n/ñ, 3 m, 4 r, 5 l, 6 ch/ll/y, 7 c/k/q/g duras, 8 f/j, 9 p/b/v, 0 s/z/c suave | 100 palabras fijas del 00 al 99 (53 Lima, 88 Jefe: 5.388 es Lima Jefe). Se responde de dos formas: palabra → número (teclado) y número → palabra (4 botones) | 4 s (jefe 6 s) |
+| Fechas de este año (`cal`) | 4/4, 6/6, 8/8, 10/10, 12/12 caen el mismo día (en 2026, sábado): el 18/9 es 5 + 14 = 19 menos 1, viernes | 9/5, 5/9, 7/11, 11/7; enero 3 (4 en bisiesto), febrero su último día, marzo 14 | 8 s (jefe 12 s) |
+| Cualquier año (`calano`) | Siglo 2000 martes + «impar suma 11»: 26 → 13 → 24, deja 3, faltan 4 → sábado | Siglo 1900 miércoles: 20/7/1969 → 69 + 11 = 80, mitad 40, deja 5, faltan 2 → viernes; julio 18 viernes + 2 = domingo | 20 s (jefe 30 s) |
+
+**Show "El día de cualquier fecha"** en la pestaña Shows: tarjeta con récord, ensayo de 5 fechas (1930 a 2029, meta 10 s) y modo con público: la otra persona escribe su fecha (día, mes y año, 1900 a 2099), la fecha aparece gigante, dices el día, tocas y aparece con tu tiempo y "Cómo lo hice".
+
+**Decisiones:** se responde con botones (`keys` en el problema: 7 días o 4 palabras, la respuesta es la posición). Estas lecciones no entran a De oído ni a Bajo presión (usan el teclado numérico). Las fechas de este año usan el año del teléfono. Código del catálogo: el de `mem.codigo-fonetico-major-system`, con y como 6 (yeísmo) y v con 9.
+
+**Motor:** `src/core/memoria.ts`, `visualsMemoria.tsx`, `DateStage.tsx`, `ChoicePad` en `Keypad.tsx`; sin cambio de formato del progreso.
+
+**Listo cuando:** las 3 lecciones con 6 pasos, generador y test; las 100 palabras guardan su número; el método del año probado del 1900 al 2099 y las fechas ancla de todos los meses; jugadas en 390 × 844 en oscuro y claro; probadas en el iPhone; 3 días de uso.
+
+**Fuera del 5·2:** fechas antes de 1900 y después de 2099 (siglos 1800 viernes y 2100 domingo); palabras propias en vez de las 100 fijas; código fonético dentro de Guarda y calcula.
 
 ### Ficha del hito 5·1 · Cuadrados grandes y 3 × 3
 
