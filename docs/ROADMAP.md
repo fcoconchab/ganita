@@ -33,16 +33,38 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 0 | **Fase 0 en tu iPhone** | Arsenal, diagnóstico, repaso espaciado, lección ×11 | Publicado · falta validar en iPhone |
 | 0.5 | **Cimientos** | Respaldo del progreso (exportar/importar), ajustes (largo de sesión, sonido, tema), registro de tiempos, correcciones de tu prueba · aviso "dígitos bien, ceros mal" (agregado el 16-12) | Publicado · respaldo, ajustes, tiempos y pulido visual del juego; faltan tus correcciones del iPhone y 3 días de uso |
 | 1a | **Victorias rápidas** | ×5 · ×25 · ×125 · ×9 · ×99 · cuadrados terminados en 5 | Publicado · 3 lecciones; falta probarlas en iPhone y 3 días de uso (en paralelo con el cierre del 0.5) |
-| A2 | **Tablas del 11 al 19** (pedido del 21-12) | Lección de 6 pasos para los 72 hechos del Arsenal A2: decena + unidades del 11 al 17 (14 × 7 = 70 + 28) y desde 20 con el 18 y el 19 (19 × 7 = 140 − 7) · botón "Cómo se calculan" en la tarjeta A2 · primera lección del tramo 1 · respaldo de 18 y 19 desde 20 · fila en el árbol de × y en Elige la ruta | Construido (PR abierto); falta probar en iPhone y 3 días de uso |
+| A2 | **Tablas del 11 al 19** (pedido del 21-12) | Lección de 6 pasos para los 72 hechos del Arsenal A2: decena + unidades del 11 al 17 (14 × 7 = 70 + 28) y desde 20 con el 18 y el 19 (19 × 7 = 140 − 7) · botón "Cómo se calculan" en la tarjeta A2 · primera lección del tramo 1 · respaldo de 18 y 19 desde 20 · fila en el árbol de × y en Elige la ruta | Publicado (PR 20); falta probar en iPhone y 3 días de uso |
 | 1b | **Métodos generales** | Compensación · complemento · distributiva de izquierda a derecha · **base de casos:** división corta y por factores, fracción ↔ %, bloques de %, variación %, ceros y magnitudes (adelantado del 3b) | Construido · 8 lecciones (motor general, 3 métodos y la base de casos); falta probar en iPhone y 3 días de uso · ficha abajo |
 | 2 | **Primeros shows** | Raíz cúbica de 6 dígitos · raíz quinta · cubos 1-10 al Arsenal · modo público | Construido · 2 lecciones, potencias P3 y P5 en el Arsenal, pestaña Shows y modo público; falta tu show en vivo y 3 días de uso · ficha abajo |
 | 1c | **Védico I** | Base cercana (Nikhilam) · diferencia de cuadrados (bloques de % pasó al 1b) | Construido · 2 lecciones, ficha aprobada; falta probar en iPhone y 3 días de uso · ficha abajo |
 | 3 | **Mundo real · Chile** | UF y dólar del día · IVA · propinas · rentabilidades | Construido · pestaña Mundo, valores del día, respuesta aproximada y 7 lecciones; falta probar en iPhone (sobre todo que bajen la UF y el dólar) y 3 días de uso · ficha abajo |
 | 3b | **Casos y matemática financiera** | Ceros y magnitudes · estimación con control de error · market sizing por cadena · márgenes, mezcla y break-even · crecimiento (Δ%, pp, CAGR, regla del 72) · payback · mini casos cronometrados · del cruce con tus libros: total desde %, umbral, elasticidad, EV, valor esperado, Elige la ruta y Papel rápido | Publicado entero, en 4 entregas (PR 14 a 17) · 10 mini casos · falta iPhone y 3 días de uso · ficha abajo |
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión publicado** (voz con modo silencio arreglada, PR 22 y 23) · **4·2 Conversación publicado** (PR 24) · falta iPhone y 3 días de uso · ficha abajo |
-| 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Partido en 2 (21-12): **5·1 Cuadrados grandes y 3 × 3 publicado** (4 lecciones, PR 25) · **5·2 Código fonético y calendario construido** (3 lecciones y el show El día de cualquier fecha, PR abierto) · falta iPhone y 3 días de uso · fichas abajo |
+| 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Partido en 2 (21-12): **5·1 Cuadrados grandes y 3 × 3 publicado** (4 lecciones, PR 25) · **5·2 Código fonético y calendario publicado** (3 lecciones y el show El día de cualquier fecha, PR 26) · falta iPhone y 3 días de uso · fichas abajo |
+| 6 | **Estimar y verificar** | Dos cifras significativas · control del error · dividir por casi redondo · cotas · descartar por tamaño y última cifra · pruebas del 9 y del 11 · show del dígito escondido | Propuesto en 2 (21-12): **6·1 Estimar construido** (4 lecciones, PR abierto) · **6·2 Verificar** pendiente · falta iPhone y 3 días de uso · ficha abajo |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito 6·1 · Estimar
+
+Ficha y propuesta de partirlo en dos enviadas el 21-12-2026 ("¿cómo continuamos?"); construida encima de la recomendada: **6·1 Estimar**, después **6·2 Verificar** (descartar por tamaño y última cifra, prueba del 9, prueba del 11 y el show del dígito escondido). Con esto el tramo 5 de Aprender deja de estar vacío.
+
+**Qué:** llegar a un número defendible en segundos y saber a cuánto queda del exacto.
+
+| Lección | Truco | Regla completa | Margen | Meta |
+|---|---|---|---|---|
+| Dos cifras (`dos`) | 158 × 371 ≈ 160 × 370: 16 × 37 = 592 y dos ceros, 59.200 (a 1%) | Los ceros van aparte: 4.870 × 213 → 49 × 21 = 1.029 y tres ceros | 5% | 10 s (jefe 14 s) |
+| Corrige el redondeo (`ajuste`) | 48 × 73: 50 × 73 = 3.650, menos 4% (146) = 3.504, exacto | Dos redondeos: se suman los %. 48 × 205 → −4% y +2,5% → 10.000 − 150 = 9.850 (exacto 9.840) | 1% | 10 s (jefe 14 s) |
+| Dividir por casi redondo (`casi`) | 4.500 ÷ 48: 90, más 4% = 93,6 (exacto 93,75) | El resultado va al revés que el divisor: 7.000 ÷ 102 = 70 − 2% = 68,6 | 1% | 10 s (jefe 14 s) |
+| Entre dos cotas (`cotas`) | Entre 100 y 10.000: 2 y 4 ceros, el medio tiene 3, 1.000 | Cifras y ceros se promedian aparte; si los ceros suman impar, saca uno y × 3 | 10% | 8 s (jefe 11 s) |
+
+**Decisiones:** el error se mide contra el número redondo, no contra el original: con un solo redondeo el resultado corregido es exacto. Se responde con margen y Listo; al acertar en la guiada y la libre se alcanza a leer el exacto y a qué distancia quedaste. En los pasos y en Compara rutas el resultado del método va en verde y el exacto aparte (`approx`). Jefe con 9 de 10. Dos técnicas nuevas en el catálogo (141): `div.divisor-casi-redondo` y `est.medio-entre-dos-cotas`.
+
+**Motor:** `src/core/estimar.ts`, `visualsEstimar.tsx`, operación nueva `est` (Estimar y verificar) en Herramientas y en Elige la ruta; sin cambio de formato del progreso.
+
+**Listo cuando:** las 4 lecciones con 6 pasos, generador y test; el método siempre dentro del margen; jugadas en 390 × 844 en oscuro y claro; probadas en el iPhone; 3 días de uso.
+
+**Fuera del 6·1:** verificar (6·2); estimar raíces y potencias; cotas dentro de una escena de Conversación.
 
 ### Ficha del hito 5·2 · Código fonético y calendario
 

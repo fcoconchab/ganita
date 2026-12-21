@@ -970,6 +970,8 @@ p { margin: 0; }
 .m-round-n { font-family: var(--display); font-size: 24px; color: var(--ink-3); }
 /* la séptima herramienta (Plata en Chile) ocupa toda la fila */
 .op-tile:last-child:nth-child(3n + 1) { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 10px; padding: 10px; }
+/* si quedan dos en la última fila, la última ocupa lo que sobra */
+.op-tile:last-child:nth-child(3n + 2) { grid-column: span 2; }
 .cl-cmp .htrack i.bad { background: var(--bad-soft); box-shadow: inset 0 0 0 1.5px var(--bad); }
 .cl-cmp .htrack i.good { background: var(--good-soft); box-shadow: inset 0 0 0 1.5px var(--good); }
 .cl-people span { padding: 6px 8px; font-size: 15.5px; }
@@ -1575,3 +1577,72 @@ a.btn { text-decoration: none; display: grid; place-items: center; }
 .mc-rows .gl-row { padding: 6px 14px; font-size: 19px; }
 .mc-rows .gl-row .gl-l { font-size: 17px; }
 .compare-prompt.long { font-size: 34px; line-height: 1.15; text-wrap: balance; }
+
+/* ---------------------------------------------------------------- 6·1 · estimar */
+.es-bars { position: relative; display: flex; flex-direction: column; gap: 7px; width: min(100%, 330px); }
+.es-bars .hrow { grid-template-columns: 56px 1fr 66px; }
+.es-bars .hlab { font-family: var(--body); font-size: 12.5px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+.es-bars .htrack { height: 26px; }
+.es-bars .htrack i.good { background: var(--good-soft); box-shadow: inset 0 0 0 1.5px var(--good); }
+.es-bars .htrack i.bad { background: var(--bad-soft); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.es-bars .hval { display: flex; flex-direction: column; line-height: 1.1; }
+.es-bars .hval small { font-family: var(--body); font-size: 11.5px; font-weight: 800; }
+/* el exacto, como una línea que cruza las tres barras (la columna del medio: 56 px + 10 de aire a la izquierda, 66 + 10 a la derecha) */
+.es-mark { position: absolute; top: -4px; bottom: -4px; left: calc(66px + (100% - 142px) * var(--at)); border-left: 2px dashed var(--ink-2); }
+.lbl.es-t { font-family: var(--body); font-size: 13px; font-weight: 800; fill: var(--ink-3); }
+.lbl.big.bad { fill: var(--bad); }
+.nline .jump.bad { stroke: var(--bad); }
+.nline .jump.good { stroke: var(--good); }
+.nline .dot.bad { fill: var(--bad); }
+.es-split { display: grid; grid-template-columns: auto auto auto auto; gap: 8px 14px; align-items: center; font-size: 26px; }
+.es-split b { font-size: 34px; font-weight: 600; text-align: right; }
+.es-zeros { display: inline-flex; gap: 5px; }
+.es-zeros i { display: grid; place-items: center; width: 30px; height: 36px; border-radius: 10px; font-style: normal; font-family: var(--display); font-size: 24px; background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.es-fifty { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; width: min(100%, 270px); }
+.es-fifty i { height: 17px; border-radius: 5px; background: color-mix(in srgb, var(--ink-3) 34%, var(--surface-2)); }
+.es-fifty.round i { height: auto; aspect-ratio: 1; border-radius: 50%; background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.es-fifty.round { width: min(100%, 236px); gap: 6px; }
+.es-fifty i.out, .es-fifty.round i.out { background: var(--bad-soft); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.es-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 330px); margin-top: 4px; }
+.es-vs > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; }
+.es-vs small, .es-steps small, .es-line small, .es-bound small { font-family: var(--body); font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.es-vs b { font-size: 19px; font-weight: 550; white-space: nowrap; }
+.es-vs span { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.es-vs .good { background: var(--good-soft); }
+.es-vs .good b { color: var(--good); }
+.es-vs .bad { background: var(--bad-soft); }
+.es-vs .bad b { color: var(--bad); }
+.nline .es-arrow { stroke-width: 4; stroke-linecap: round; stroke: var(--ink-2); }
+.nline .es-tip { fill: var(--ink-2); }
+.nline .acc .es-arrow { stroke: var(--accent); }
+.nline .acc .es-tip { fill: var(--accent); }
+.nline .es-drop { stroke: var(--good); stroke-width: 2; stroke-dasharray: 3 4; }
+.es-saw .es-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
+.es-saw .es-box.acc { fill: var(--accent-soft); stroke: var(--accent); }
+.es-saw .es-box.good { fill: var(--good-soft); stroke: var(--good); }
+.es-saw .es-plank { fill: var(--ink-3); }
+.es-saw .es-pivot { fill: var(--ink-3); }
+.es-steps { display: flex; flex-direction: column; gap: 7px; width: min(100%, 300px); font-size: 20px; }
+.es-steps > span { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; white-space: nowrap; }
+.es-steps b { font-weight: 600; }
+.es-bound { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; width: min(100%, 300px); padding: 9px 16px; border-radius: 14px; background: var(--surface-2); }
+.es-bound small { grid-column: 1 / -1; }
+.es-bound b { font-size: 27px; font-weight: 500; line-height: 1.15; }
+.es-bound.mid { background: var(--good-soft); box-shadow: inset 0 0 0 1.5px var(--good); }
+.es-bound.mid b { color: var(--good); font-size: 34px; }
+.es-beads { display: inline-flex; gap: 6px; }
+.es-beads i { width: 15px; height: 15px; border-radius: 50%; background: color-mix(in srgb, var(--ink-3) 70%, var(--surface-2)); }
+.es-bound.mid .es-beads i { background: var(--good); }
+.es-cards { display: flex; flex-direction: column; gap: 10px; width: min(100%, 320px); }
+.es-cards > div { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; align-items: baseline; padding: 11px 16px; border-radius: 16px; background: var(--surface-2); }
+.es-cards > div > b { grid-column: 1 / -1; font-size: 20px; font-weight: 550; }
+.es-cards b small { font-family: var(--body); font-size: 13px; color: var(--ink-3); }
+.es-line { grid-column: 1 / -1; display: grid; grid-template-columns: 48px 1fr; align-items: baseline; font-size: 18px; color: var(--ink-2); }
+.es-line em { font-style: normal; font-weight: 650; color: var(--accent); }
+.es-cards strong { grid-column: 1 / -1; font-size: 27px; font-weight: 600; color: var(--good); }
+.es-cards strong span { font-size: 18px; font-weight: 500; color: var(--ink-2); }
+
+/* Estimar: el resultado del método manda; el exacto va aparte, más quieto */
+.reveal .steps div:has(+ .exact) { color: var(--good); font-weight: 600; }
+.reveal .steps div.exact { color: var(--ink-2); font-weight: 500; font-size: .82em; }
+.route-end small { margin-left: 8px; font-size: 14px; font-weight: 500; color: var(--ink-2); }

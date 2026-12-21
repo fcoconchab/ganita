@@ -322,7 +322,7 @@ export default function App() {
       generate: (id, r) => GENERATORS[lessonById(id).techniqueId](r), title: (id) => lessonById(id).title,
     }, rand).map((q) => ({
       key: q.key, a: q.a, b: q.b, answer: q.answer, op: q.op, steps: q.steps, stepsTitle: q.stepsTitle,
-      ...(q.display ? { display: q.display } : {}), ...(q.comma ? { comma: true } : {}), ...(q.tol ? { tol: q.tol } : {}),
+      ...(q.display ? { display: q.display } : {}), ...(q.comma ? { comma: true } : {}), ...(q.tol ? { tol: q.tol } : {}), ...(q.approx !== undefined ? { approx: q.approx } : {}),
       ear: { text: q.phrase },
     }));
     setView({

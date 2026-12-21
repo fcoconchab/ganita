@@ -22,6 +22,7 @@ export interface EarQuestion {
   display?: Display;
   comma?: boolean;
   tol?: Tol;
+  approx?: number;
   steps: string[];
   stepsTitle: string;
   /** lo que dice la voz */
@@ -69,7 +70,7 @@ export function earRound(deps: EarDeps, rand: () => number): EarQuestion[] {
     prev = id;
     skills.push({
       key: earKey(id), a: p.a, b: p.b, op: p.op, answer: p.answer,
-      ...(p.display ? { display: p.display } : {}), ...(p.comma ? { comma: true } : {}), ...(p.tol ? { tol: p.tol } : {}),
+      ...(p.display ? { display: p.display } : {}), ...(p.comma ? { comma: true } : {}), ...(p.tol ? { tol: p.tol } : {}), ...(p.approx !== undefined && p.approx !== p.answer ? { approx: p.approx } : {}),
       steps: p.steps, stepsTitle: deps.title(id), phrase: phraseOf(p), lesson: id,
     });
   }

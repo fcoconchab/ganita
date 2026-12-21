@@ -82,7 +82,7 @@ Ordenado de la base a lo financiero. Un caso típico usa 4 o 5 de estas filas en
 | Qué piden | Ejemplo | Técnica más rápida | Estado |
 |---|---|---|---|
 | Redondear sin perder precisión | 158 × 371 ≈ 160 × 370 | `est.dos-cifras-significativas` · `est.redondeo-compensado` | ✓ |
-| Saber cuánto te equivocaste al redondear | 48 × 205 ≈ 10.000 ÷ 1,0163 = 9.840 (restar 1,8% da 9.820: se queda corto) | `est.control-del-error` | ＋ |
+| Saber cuánto te equivocaste al redondear | 48 es 50 − 4% y 205 es 200 + 2,5%: 10.000 − 1,5% = 9.850 (exacto 9.840). El % se mide contra el redondo | `est.control-del-error` | ✓ |
 | Market sizing por cadena | población → hogares → penetración → frecuencia → precio | `est.problemas-de-fermi` + escenarios (regla nueva: segundo camino por oferta, locales × clientes al día × ticket, para triangular) | ✓ · ◆ regla |
 | Chequear que la respuesta tenga sentido | Magnitud y último dígito | `ver.cantidad-de-digitos` · `pru.descartar-alternativas` | ✓ |
 | Chequear las unidades | Litros = empleados × (litros ÷ empleado) | `ver.chequeo-de-unidades`: la ecuación con unidades antes de los números; paso fijo de cada mini caso | ◆ |

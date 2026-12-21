@@ -52,6 +52,8 @@ function checkExample(ex: string) {
   else if ((m = l.match(/^margen (\S+)% y descuento (\S+)%$/))) left = evalExpr(m[2]) / (evalExpr(m[1]) - evalExpr(m[2]));
   // Valorar (3b·4): valor hoy de un monto futuro, a 2 decimales
   else if ((m = l.match(/^(\S+) en (\S+) años al (\S+)%$/))) left = Math.round((evalExpr(m[1]) / (1 + evalExpr(m[3]) / 100) ** evalExpr(m[2])) * 100) / 100;
+  // Estimar (6·1): el medio entre dos cotas es la raíz de su producto
+  else if ((m = l.match(/^entre (\S+) y (\S+)$/))) left = Math.round(Math.sqrt(evalExpr(m[1]) * evalExpr(m[2])));
   else left = evalExpr(l);
   const right = evalExpr(r.replace(/ (años|unidades)$/, ""));
   if (l.startsWith("∛")) expect(left ** 3).toBe(evalExpr(l.slice(1)));
@@ -141,7 +143,9 @@ describe("Compara rutas", () => {
     expect(exampleOf("frac")).toBe("3/8 = 37,5%");
     expect(exampleOf("var")).toBe("de 80 a 100 = 25%");
     expect(exampleOf("mag")).toBe("3,2 millones × 4.500 = 14.400 millones");
-    for (const id of IDS) checkExample(exampleOf(id));
+    // las de Estimar muestran adonde llega el método, no el exacto (los ≈ se verifican en estimar.test.ts)
+    expect(exampleOf("dos")).toBe("158 × 371 ≈ 59.200");
+    for (const id of IDS) if (COMPARE[id].approx === undefined) checkExample(exampleOf(id));
   });
   it("ruta larga del repaso: 98 × 94 = 8.820 + 392 = 9.212", () => {
     const r = longRouteOf("nik", 98, 94)!;
