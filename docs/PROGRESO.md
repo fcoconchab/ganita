@@ -139,6 +139,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 **Pendiente**
 - Probar la voz en el iPhone (ver "Para cerrar el hito 4·1"). 4·2 Conversación.
 - Guarda y calcula (visual) dice "Vuelve en un rato" al fallar aunque no repite: texto a corregir fuera de este hito.
+- Publicación del PR 18 falló en GitHub: el test de forma de los mini casos tardó 6 s en el runner (límite 5 s; 1,9 s en local). Arreglado subiendo el límite de los tests a 20 s en `vite.config.ts` (PR 19).
 
 
 ### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·4
