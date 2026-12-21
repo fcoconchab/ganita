@@ -16,7 +16,8 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | D · Aprender y dominio | Publicado (PR 8); Francisco lo usó el 16-12 sin molestias; faltan 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | M · Retener números | Construido (PR 9); falta probar en iPhone y 3 días de uso | Thread "Rediseñar Aprender y camino al dominio" |
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
-| 3b · Casos y matemática financiera | Construido entero en 4 entregas: 3b·1, 3b·2 y 3b·3 publicados (PR 14, 15 y 16); 3b·4 Valorar construido (3 lecciones, 3 mini casos; PR abierto). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
+| 3b · Casos y matemática financiera | Publicado entero en 4 entregas (PR 14 a 17). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
+| 4 · Modos | Partido en 4·1 y 4·2 (21-12). 4·1 De oído y Bajo presión construido (PR abierto); falta iPhone (la voz) y 3 días de uso. 4·2 Conversación pendiente | Thread "Construir hito 4" |
 
 ## Pendientes abiertos
 
@@ -91,6 +92,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Calibrar metas: payback 7 s, presente y EV 8 s en el repaso (2 s más en el jefe); casos 1:40.
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 4·1 (Francisco, en el iPhone real)**
+- [x] Aprobar la ficha del hito 4: en dos entregas (tarjeta del 21-12).
+- [ ] Abrir Hoy → Modos → De oído y tocar Probar: que la voz se oiga, con el interruptor de silencio puesto y sin él (confianza media). Si no hay voz en español, bajar una en Ajustes del iPhone › Accesibilidad › Contenido leído › Voces.
+- [ ] Jugar una Ronda de oído y una Guarda de oído: que la voz diga bien los números ("veintiún mil", "un millón") y que el reloj parta al terminar de hablar.
+- [ ] Jugar Bajo presión con Tablas y con Todo: que la barra se sienta exigente pero justa (parte en 2× la meta, −7% por acierto).
+- [ ] Usar 3 días sin bloqueos.
+
 **Riesgos a revisar con el uso**
 - [x] Barra de estado en tema claro: en las capturas del iPhone la hora se ve oscura y legible. Cerrado.
 - [ ] Pausa después de un acierto (380 ms, 620 ms en celebración): si se siente lenta para ir rápido, bajarla.
@@ -109,6 +117,29 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 4" · hito 4·1 De oído y Bajo presión
+
+**Hecho**
+- **Ficha del hito 4** (en `docs/ROADMAP.md`), partida en dos por Francisco: 4·1 De oído y Bajo presión, 4·2 Conversación.
+- **Números en palabras** (`src/core/palabras.ts`): enteros hasta billones, decimales con coma, "un" y "veintiún" delante de mil, millones y monedas, fracciones, raíces, monedas, % y "veces". `phraseOf` dice cualquier problema: contexto, enunciado y pregunta.
+- **Voz** (`src/ui/voz.ts`): síntesis del teléfono, voz preferida chilena, si no latinoamericana, si no de España; velocidad pausada, normal o rápida; preferencias en `ganita:voz`.
+- **De oído:** el Drill acepta `ear` (ondas mientras habla, teclado en pausa, reloj desde que termina, "Otra vez", "Lo que escuchaste" al responder). Ronda de 10 (tablas y hasta 5 técnicas aprendidas, intercaladas) y Guarda de oído con nivel propio. Pantalla `EarIntro` con voz, velocidad y "Oír contra leer".
+- **Bajo presión** (`src/core/presion.ts`, `src/screens/Pressure.tsx`): barra que se vacía (2× la meta, −7% por acierto, piso 0,7×, +10% por vida perdida), 3 vidas, cuenta 3 · 2 · 1, Tablas o Todo lo aprendido, récord, racha, barra final y "dónde se fueron las vidas".
+- **Hoy:** tarjeta Modos con De oído, Bajo presión y Conversación (próximamente).
+
+**Verificado**
+- 301 tests (nuevos `tests/palabras.test.ts` y `tests/modos.test.ts`): todos de 0 a 5.000, saltos hasta 2 millones y 3.000 números al azar hasta billones vuelven a su número leyendo las palabras; los 37 generadores (150 problemas cada uno) y todos los hechos se dicen sin cifras ni signos; 3 s × 0,93¹⁰ = 1,452 s; piso a los 15 aciertos; las claves nuevas no entran a la calibración ni al repaso. `npm run build` sin errores.
+- Jugado en 390 × 844 en oscuro y claro con una voz simulada (Chromium sin audio): Hoy con Modos, De oído (intro, escuchando, al fallar), Guarda de oído, Bajo presión (intro, cuenta, ronda, final). Ajustado en pantalla: tarjeta Modos en 2 + 1, selector de voz, "multiplicado por ciento veinticinco" (antes sonaba a porcentaje). Capturas en `/mnt/project-files/hito-4/`.
+
+**Decisiones**
+- Respuesta con teclado: el reconocimiento de voz no funciona en apps de inicio de iOS (WebKit, bug 225298).
+- Voz sintetizada, no grabaciones; la app escribe las frases. Sin cambio de formato del progreso: modos `oido` y `presion` con claves propias.
+- Oído queda fuera de la sesión diaria de Hoy: cambiaría los tiempos de los repasos.
+
+**Pendiente**
+- Probar la voz en el iPhone (ver "Para cerrar el hito 4·1"). 4·2 Conversación.
+- Guarda y calcula (visual) dice "Vuelve en un rato" al fallar aunque no repite: texto a corregir fuera de este hito.
+
 
 ### 2026-12-17 · Thread "Construir hito 3b Casos" · hito 3b·4
 

@@ -9,7 +9,9 @@ import { Ring } from "../ui/Ring";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_ROUNDS, guardaRecent } from "../core/guarda";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
-import { IconChevron, IconSettings } from "../ui/icons";
+import { IconChevron, IconEar, IconPressure, IconSettings, IconTalk } from "../ui/icons";
+import { earRecent } from "../core/oido";
+import { pressureBest } from "../core/presion";
 import { bestCaseMs, caseKey, caseOfDay, clock } from "../core/casos";
 import { ROUTE_ROUND, routeReady, routeScore } from "../core/route";
 
@@ -25,6 +27,8 @@ interface Props {
   onGuarda: () => void;
   onCase: (id: string) => void;
   onRoute: () => void;
+  onEar: () => void;
+  onPressure: () => void;
 }
 
 const BACKUP_NUDGE_DAYS = 14;
@@ -50,7 +54,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute }: Props) {
+export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -159,6 +163,34 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
               </div>
             )}
           </button>
+        );
+      })()}
+
+      {seen > 0 && (() => {
+        const ear = earRecent(progress.log);
+        const best = pressureBest(progress.log, "tablas");
+        return (
+          <div className="card modes-card">
+            <div className="row between">
+              <span className="eyebrow">Modos · lo que sabes, de otra forma</span>
+            </div>
+            <div className="modes">
+              <button className="mode-tile" onClick={onEar}>
+                <span className="mode-ico"><IconEar /></span>
+                <b>De oído</b>
+                <small>{ear.played ? `${ear.ok} de ${ear.played} bien` : "La app lo dice"}</small>
+              </button>
+              <button className="mode-tile" onClick={onPressure}>
+                <span className="mode-ico"><IconPressure /></span>
+                <b>Bajo presión</b>
+                <small>{best !== null ? `Récord ${best}` : "3 vidas, reloj"}</small>
+              </button>
+              <div className="mode-tile soon" aria-disabled="true">
+                <span className="mode-ico"><IconTalk /></span>
+                <span><b>Conversación</b><small>Escenas de reunión habladas · próximamente</small></span>
+              </div>
+            </div>
+          </div>
         );
       })()}
 
