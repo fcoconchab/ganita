@@ -10,6 +10,7 @@ import { crossSteps, sq2Steps, sq3Steps, sq4Steps } from "../core/grandes";
 import { anyYearSteps, dateSteps, pegLine, weekday } from "../core/memoria";
 import { ajuste2Steps, casiSteps, cotasSteps, dosSteps } from "../core/estimar";
 import { escondidoSteps, filtroSteps, nueveSteps, onceSteps } from "../core/verificar";
+import { cellSteps } from "../core/magico";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
@@ -101,6 +102,7 @@ export const META: Record<string, LessonMeta> = {
   ve: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Probabilidad: valor esperado (Pascal y Fermat, 1654)", confuses: ["mezcla"] },
   cubica: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["quinta"] },
   quinta: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["cubica"] },
+  magico: { tramo: 0, op: "memo", goals: ["shows"], origin: "El cuadrado del templo de Parshvanatha, en Khajuraho (India)", confuses: [] },
   iva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: IVA de 19% (desde octubre de 2003)", confuses: ["siniva"] },
   siniva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: el neto son 100 de cada 119", confuses: ["iva"] },
   propina: { tramo: MUNDO, op: "plata", goals: ["diario"], origin: "Chile: el 10% sugerido de la mesa", confuses: ["div"] },
@@ -214,6 +216,7 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Hay que guardar un número mientras calculas?", lesson: "fon", ex: "Lima Jefe = 5.388" },
     { q: "¿Qué día cae una fecha de este año?", lesson: "cal", ex: "18 de septiembre de 2026 = viernes" },
     { q: "¿Una fecha de otro año?", lesson: "calano", ex: "20 de julio de 1969 = domingo" },
+    { q: "¿Un cuadrado donde todo sume el número que te digan?", lesson: "magico", ex: "20 + 25 + 14 + 28 = 87" },
   ],
   est: [
     { q: "¿No sabes el número, solo entre qué está?", lesson: "cotas", ex: "entre 100 y 10.000 = 1.000" },
@@ -614,6 +617,16 @@ Object.assign(COMPARE, {
     fast: { title: "Con la prueba del 9", steps: escondidoSteps(263, 546, 2) },
     slow: { title: "Hacer la cuenta", steps: ["263 × 500 = 131.500", "263 × 46 = 12.098", "131.500 + 12.098 = 143.598", "= 3"] },
     verdict: "Nadie espera que multipliques eso en la cabeza, y no lo haces: solo sumas cifras.",
+  },
+} satisfies Record<string, Compare>);
+
+// Show del cuadrado mágico: una casilla suelta también sale restando, pero solo si ya están las otras tres de la fila.
+Object.assign(COMPARE, {
+  magico: {
+    prompt: "87 en 4 × 4: ¿qué va en la casilla 15?", answer: 29, stack: true, example: "Te dicen 87: 20 + 25 + 14 + 28 = 87",
+    fast: { title: "Reparto y recorrido", steps: cellSteps(87, 15) },
+    slow: { title: "Cuadrar la fila a mano", steps: ["22 + 19 + 17 = 58", "87 − 58 = 29", "= 29"] },
+    verdict: "Restar sirve para una casilla, y solo si ya tienes las otras tres. Con el reparto haces una cuenta y las 16 salen contando.",
   },
 } satisfies Record<string, Compare>);
 

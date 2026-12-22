@@ -46,6 +46,29 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | P | **Pulido general** (21-12) | Hoy con un solo paso a la vez · Aprender con tramos plegables · contraste en claro · lecciones completas en pantalla chica · largo real de la sesión · "Para repasar" y las celdas del Arsenal abren la técnica y su práctica corta · salir a medias no pierde nada (22-12) | Publicado (PR 29 a 32); falta el visto bueno en iPhone |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+| S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | PR abierto · falta iPhone y hacerlo ante una persona · ficha abajo |
+
+### Ficha del show S · Cuadrado mágico
+
+Lo eligió Claude el 22-12-2026, después de que Francisco pidió avanzar en algo adicional mientras practica la calibración esa semana.
+
+**Qué:** alguien dice un número y llenas una grilla de 4 × 4 donde filas, columnas, diagonales, bloques y esquinas suman ese número. Es el primer show en que el público ve crecer el resultado.
+
+| Pieza | Qué es |
+|---|---|
+| Base | El cuadrado inscrito en el templo de Parshvanatha, en Khajuraho: 7 12 1 14 / 2 13 8 11 / 16 3 10 5 / 9 6 15 4. Todo suma 34 |
+| Truco | Al número le restas 34 y se lo sumas a las 4 últimas casillas (13 a 16). 47: 26, 27, 28 y 29 |
+| Regla | Lo que falta se divide por 4 y va a todas las casillas; lo que sobra va a las 4 últimas. 87: 53 es 13 y sobra 1, partes en 14, cuentas de a uno y en la casilla 13 saltas de 25 a 27 |
+| Por qué | El recorrido pintado de a 4 números: cada línea toca los 4 colores una sola vez, así que subir un color sube todas las líneas lo mismo |
+| Recorrido | Lo único de memoria. Cada color se camina igual: caballo, diagonal, caballo; si la diagonal se sale, entra por el otro borde. 3 vueltas: guiada, con las partidas a la vista y sin ayuda |
+| Ensayo | Un número al azar con reloj, meta 45 s. Solo la primera entrega cuenta para el récord. Si algo no cuadra, marca las casillas sospechosas |
+| Con público | Dan el número, llenas la grilla en pantalla o en papel, y al final se encienden las líneas de a una. Cuenta cuántas combinaciones de 4 casillas suman el número: 86, 78, 74 o 68, según lo que sobre al repartir |
+
+**Motor:** `src/core/magico.ts`; pantallas `MagicStage.tsx` y `MagicPathStage.tsx`; grilla `src/ui/MagicGrid.tsx`. Registro con modo `show`; sin cambio de formato del progreso.
+
+**Listo cuando:** todos los cuadrados del 34 al 999 verificados con test · jugado en oscuro y claro · probado en el iPhone · hecho ante una persona.
+
+**Fuera:** números bajo 34 (pedirían negativos), cumpleaños en la primera fila y cuadrados de otro tamaño.
 
 ### Ficha del hito 7 · Juego de calibración
 

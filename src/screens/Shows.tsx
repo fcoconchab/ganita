@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import { factsOfTier, fmt } from "../core/facts";
 import { atLeast, rankOf } from "../core/mastery";
 import { unlockedPowerTiers } from "../core/session";
-import { DATE_SHOW, HIDDEN_SHOW, SHOWS, SHOW_GOAL_MS, showRecord, type RootShowId, type Show, type ShowId } from "../core/shows";
+import { DATE_SHOW, HIDDEN_SHOW, MAGIC_SHOW, SHOWS, SHOW_GOAL_MS, showRecord, type RootShowId, type Show, type ShowId } from "../core/shows";
 import type { Progress } from "../core/storage";
 import { LESSONS } from "../content/lessons";
 import { Radical } from "../ui/Drill";
+import { PATH_KEY } from "../core/magico";
 import { HiddenTiles } from "./HiddenStage";
+import { MagicArt } from "./MagicStage";
 import { IconChevron, IconLock } from "../ui/icons";
 import { LessonIcon } from "../ui/LessonIcon";
 
@@ -15,6 +17,8 @@ interface Props {
   onLesson: (id: string) => void;
   onStage: (id: ShowId) => void;
   onRehearse: (id: ShowId) => void;
+  /** el recorrido del cuadrado mágico, en 3 vueltas */
+  onPath: () => void;
   onPracticeTier: (tier: Show["tier"]) => void;
 }
 
@@ -101,18 +105,20 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
 }
 
 interface OtherProps extends Props {
-  show: typeof DATE_SHOW | typeof HIDDEN_SHOW;
+  show: typeof DATE_SHOW | typeof HIDDEN_SHOW | typeof MAGIC_SHOW;
   art: ReactNode;
   /** qué cuentan los aciertos del ensayo */
   counts: string;
   /** la lección que conviene hacer antes, y por qué */
-  base: { id: string; why: string };
+  base?: { id: string; why: string };
+  /** otra práctica previa (el recorrido del cuadrado mágico) */
+  prep?: ReactNode;
 }
 
-/** Shows sin potencias del Arsenal (fechas y dígito escondido): piden una lección antes de la suya. */
-function OtherShowCard({ show, art, counts, base, progress, onLesson, onStage, onRehearse }: OtherProps) {
+/** Shows sin potencias del Arsenal (fechas, dígito escondido y cuadrado mágico): piden algo antes de su lección. */
+function OtherShowCard({ show, art, counts, base, prep, progress, onLesson, onStage, onRehearse }: OtherProps) {
   const lesson = LESSONS.find((l) => l.id === show.lessonId)!;
-  const first = LESSONS.find((l) => l.id === base.id)!;
+  const first = base && LESSONS.find((l) => l.id === base.id);
   const done = !!progress.lessons[lesson.id];
   const rec = showRecord(progress.log, show.id);
   const goal = show.goalMs;
@@ -137,7 +143,8 @@ function OtherShowCard({ show, art, counts, base, progress, onLesson, onStage, o
         </div>
       </div>
 
-      {!progress.lessons[first.id] && (
+      {prep}
+      {base && first && !progress.lessons[first.id] && (
         <button className="show-prereq with-icon" onClick={() => onLesson(first.id)}>
           <LessonIcon icon={first.icon} size={36} />
           <span className="small"><b>Primero, {first.title.charAt(0).toLowerCase() + first.title.slice(1)}</b>: {base.why}</span>
@@ -156,6 +163,7 @@ function OtherShowCard({ show, art, counts, base, progress, onLesson, onStage, o
 }
 
 export function Shows(props: Props) {
+  const pathDone = props.progress.log.some((e) => e.key === PATH_KEY && e.ok);
   return (
     <div className="screen">
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -174,6 +182,17 @@ export function Shows(props: Props) {
         {...props} show={HIDDEN_SHOW} counts="dígitos acertados"
         art={<HiddenTiles digits="143598" hole={2} />}
         base={{ id: "nueve", why: "el show es esa prueba, al revés." }}
+      />
+      <OtherShowCard
+        {...props} show={MAGIC_SHOW} counts="cuadrados a la primera"
+        art={<MagicArt />}
+        prep={
+          <button className="show-prereq with-icon" onClick={props.onPath}>
+            <LessonIcon icon="1→16" size={36} />
+            <span className="small">{pathDone ? <><b>Repasar el recorrido</b>: una vuelta antes de salir a escena.</> : <><b>Primero, el recorrido</b>: el orden de las 16 casillas, en 3 vueltas.</>}</span>
+            <IconChevron />
+          </button>
+        }
       />
 
       <div className="path-head" style={{ marginTop: 6 }}>

@@ -6,6 +6,7 @@ import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
 import { IconCheck, IconClose } from "./icons";
 import { ChoicePad, Keypad } from "./Keypad";
+import { MagicBoardView, type BoardFill } from "./MagicGrid";
 import { sfx } from "./sound";
 import { speak, stopVoice, voiceSession, voiceSupported } from "./voz";
 
@@ -128,12 +129,13 @@ const typedText = (s: string) => {
   return dec === undefined ? head : `${head},${dec}`;
 };
 
-function Part({ p }: { p: PromptPart }) {
+function Part({ p, fill }: { p: PromptPart; fill?: BoardFill }) {
   if (typeof p === "string") return <span>{p}</span>;
   if ("op" in p) return <span className="op">{p.op}</span>;
   if ("w" in p) return <span className="w">{p.w}</span>;
   if ("br" in p) return <i className="br" />;
   if ("rad" in p) return <Radical n={p.n}>{p.rad}</Radical>;
+  if ("board" in p) return <MagicBoardView board={p.board} fill={fill} />;
   return <span className="frac"><span>{p.frac[0]}</span><i /><span>{p.frac[1]}</span></span>;
 }
 
@@ -156,8 +158,11 @@ const partsOf = (q: PromptQ): PromptPart[] =>
   q.display?.parts ??
   (q.op === "²" || q.op === "^" ? [fmt(q.a)] : q.op === "√" ? [{ rad: fmt(q.a), n: q.b }] : [fmt(q.a), { op: q.op ?? "×" }, fmt(q.b)]);
 
+/** La pregunta trae la grilla del cuadrado mágico: se responde adentro de la casilla marcada. */
+const hasBoard = (q: PromptQ) => !!q.display?.parts.some((p) => typeof p !== "string" && "board" in p);
+
 const partLen = (p: PromptPart) =>
-  typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : "br" in p ? 0 : "rad" in p ? p.rad.length + 1.3 : Math.max(p.frac[0].length, p.frac[1].length);
+  typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : "br" in p || "board" in p ? 0 : "rad" in p ? p.rad.length + 1.3 : Math.max(p.frac[0].length, p.frac[1].length);
 
 /** Ancho aproximado del enunciado, en cifras (de su línea más larga): sirve para achicar los largos (10.000 − 3.740). */
 export const promptLen = (q: PromptQ) => {
@@ -170,10 +175,13 @@ export const promptLen = (q: PromptQ) => {
 };
 
 /** El enunciado: a × b, a², a + b… o el `display` de la técnica. */
-export function Prompt({ q }: { q: PromptQ }) {
+export function Prompt({ q, fill }: { q: PromptQ; fill?: BoardFill }) {
+  const parts = partsOf(q);
+  // cuadrado mágico: el número que hay que sumar arriba y la grilla abajo
+  if (hasBoard(q)) return <><span className="mg-sumto">Todo suma <b>{String(parts[0])}</b></span><Part p={parts[parts.length - 1]} fill={fill} /></>;
   return (
     <>
-      {partsOf(q).map((p, k) => <Part key={k} p={p} />)}
+      {parts.map((p, k) => <Part key={k} p={p} />)}
       {q.op === "²" && !q.display && <sup className="pow">2</sup>}
       {q.op === "^" && !q.display && <sup className="pow">{q.b}</sup>}
     </>
@@ -472,6 +480,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   // De oído: mientras se pregunta, el enunciado no se ve (salvo Guarda de oído, después de hablar)
   const earMode = !!q.ear && voiceSupported() && !voiceFailed;
   const hideProblem = earMode && status === "ask" && !(q.ear?.showDisplay && !listening);
+  const board = hasBoard(q);
   const writingPart = !!pz && pz.level <= 2 && partIdx < pz.parts.length && status === "ask";
 
   return (
@@ -521,8 +530,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         {q.scaffold && status === "ask" && (q.scaffoldHidden && !hintOpen
           ? <button className="hint-btn" onPointerDown={(e) => { e.preventDefault(); setHintOpen(true); }}>Ver pista</button>
           : <div className="scaffold">{q.scaffold}</div>)}
-        <div key={`p${i}`} className={`problem num enter${q.display?.parts.some((p) => typeof p !== "string" && "br" in p) ? " lines" : ""}`} aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
-          <Prompt q={q} />
+        <div key={`p${i}`} className={`problem num enter${q.display?.parts.some((p) => typeof p !== "string" && "br" in p) ? " lines" : ""}${board ? " has-board" : ""}`} aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
+          <Prompt q={q} fill={board ? { text: input, status } : undefined} />
         </div>
         {q.display?.ask && <div className="ask">{q.display.ask}{q.tol && tolText(q.tol) && <span className="tol-chip">{tolText(q.tol)}</span>}</div>}
         </>}
@@ -565,12 +574,12 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           </div>
         ))}
         {!choosing && <>
-        <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${q.keys ? ` word${/^\d/.test(q.keys[0]) ? " fig" : ""}` : fmt(q.answer).length > 8 ? " long" : ""}`}>
+        {!board && <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${q.keys ? ` word${/^\d/.test(q.keys[0]) ? " fig" : ""}` : fmt(q.answer).length > 8 ? " long" : ""}`}>
           {status === "ok" ? (q.keys ? q.keys[q.answer] : q.tol ? typed : fmt(q.answer)) : status === "ask" && q.keys ? <span className="choice-q">?</span> : shown}
           {status === "ask" && !writingPart && !q.keys && <span className="caret" />}
           {unit && <span className={`unit${unit.length > 2 ? " word" : ""}`}>{unit}</span>}
           {fast && <span key={`g${i}`} className="glow" aria-hidden="true" />}
-        </div>
+        </div>}
         <div className="under">
           {status === "ok" && showTime && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
           {zeros && <span key={`z${i}`} className="zeros-chip">Dígitos bien, ceros mal</span>}

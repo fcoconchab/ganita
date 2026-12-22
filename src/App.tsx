@@ -28,6 +28,7 @@ import { TechniqueSheet } from "./screens/TechniqueSheet";
 import { GENERATORS, problemExtras, problemId } from "./core/generators";
 import { KEYED_LESSONS } from "./core/memoria";
 import { VERIFICAR_LESSONS } from "./core/verificar";
+import { MAGICO_LESSONS, PATH_KEY, PATH_MAX_MISS } from "./core/magico";
 import { REHEARSAL_COUNT, SHOW_BY_ID, showGoal, showKey, showMeta, showUnit, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
 import { CasePlayer } from "./screens/CasePlayer";
@@ -40,6 +41,8 @@ import { LessonPlayer } from "./screens/LessonPlayer";
 import { Settings } from "./screens/Settings";
 import { DateStage } from "./screens/DateStage";
 import { HiddenStage } from "./screens/HiddenStage";
+import { MagicStage } from "./screens/MagicStage";
+import { MagicPathStage } from "./screens/MagicPathStage";
 import { ShowStage } from "./screens/ShowStage";
 import { Shows } from "./screens/Shows";
 import { Summary } from "./screens/Summary";
@@ -66,6 +69,8 @@ type View =
   | { type: "lesson"; id: string; from: "tabs" | "technique"; back?: View }
   | { type: "technique"; id: string; back?: View }
   | { type: "stage"; id: ShowId }
+  /** cuadrado mágico: ensayo del cuadrado entero y las 3 vueltas del recorrido */
+  | { type: "magic"; run: "ensayo" | "recorrido" }
   | { type: "case"; id: string; from: Tab }
   | { type: "paper" }
   | { type: "ear" }
@@ -372,7 +377,7 @@ export default function App() {
   /** Hechos de los niveles abiertos del Arsenal y lecciones aprendidas: el material de los modos (4·1). */
   const modeMaterial = () => ({
     facts: unlockedTiers(progress.items).flatMap((t) => factsOfTier(t)),
-    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id) && !VERIFICAR_LESSONS.includes(l.id)).map((l) => l.id),
+    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id) && !VERIFICAR_LESSONS.includes(l.id) && !MAGICO_LESSONS.includes(l.id)).map((l) => l.id),
   });
   const lessonById = (id: string) => LESSONS.find((l) => l.id === id)!;
 
@@ -425,6 +430,7 @@ export default function App() {
 
   /** Ensayo de un show: 5 raíces con reloj, sin reintentos. Queda en el registro con modo "show". */
   const rehearse = (id: ShowId) => {
+    if (id === "magico") { setView({ type: "magic", run: "ensayo" }); return; }
     const show = showMeta(id);
     const gen = GENERATORS[show.techniqueId];
     const rand = rng(Date.now());
@@ -451,7 +457,24 @@ export default function App() {
           ? <DateStage onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
           : view.id === "escondido"
           ? <HiddenStage onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
+          : view.id === "magico"
+          ? <MagicStage mode="vivo" onPath={() => setView({ type: "magic", run: "recorrido" })} onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />
           : <ShowStage show={SHOW_BY_ID[view.id]} onExit={() => { setView({ type: "tabs" }); setTab("shows"); }} />}
+      </div>
+    );
+  }
+
+  if (view.type === "magic") {
+    const exit = () => { setView({ type: "tabs" }); setTab("shows"); };
+    const logShow = (key: string, a: number, b: number, ms: number, ok: boolean) => {
+      const at = Date.now();
+      setProgress((p) => ({ ...p, log: appendLog(p.log, { at, key, a, b, ms, ok, mode: "show" }) }));
+    };
+    return (
+      <div className="app">
+        {view.run === "recorrido"
+          ? <MagicPathStage onDone={(r) => logShow(PATH_KEY, 16, r.miss, r.ms, r.miss <= PATH_MAX_MISS)} onRehearse={() => rehearse("magico")} onExit={exit} />
+          : <MagicStage mode="ensayo" onResult={(r) => logShow(showKey("magico", String(r.n)), r.n, 16, r.ms, r.ok)} onPath={() => setView({ type: "magic", run: "recorrido" })} onExit={exit} />}
       </div>
     );
   }
@@ -742,6 +765,7 @@ export default function App() {
           onLesson={(id) => setView({ type: "lesson", id, from: "tabs" })}
           onStage={(id) => setView({ type: "stage", id })}
           onRehearse={rehearse}
+          onPath={() => setView({ type: "magic", run: "recorrido" })}
           onPracticeTier={practiceTier}
         />
       )}

@@ -293,6 +293,19 @@
    "note": "Curiosidad opcional: en adultos la evidencia de que el ábaco mental acelere el cálculo es débil (el mejor ensayo es en niños). No es el camino a la velocidad práctica. Los récords cambian: se buscan antes de citarlos."
   },
   {
+   "id": "mem.cuadrado-magico-4-x-4",
+   "branch": "MEM",
+   "level": 3,
+   "name": "Cuadrado mágico 4 × 4",
+   "summary": "Show: el público da un número y armas un cuadrado donde filas, columnas, diagonales y bloques suman ese número. Se memoriza un recorrido del 1 al 16 que suma 34 y lo que falta se reparte: la cuarta parte a todas las casillas y lo que sobra a las cuatro últimas.",
+   "example": "87 − 34 = 53, y 53 entre 4 da 13 y sobra 1. Se parte en 14 y en la casilla 13 se salta uno. Primera fila: 20 + 25 + 14 + 28 = 87",
+   "schools": [
+    "Común"
+   ],
+   "kind": "Memoria",
+   "show": true
+  },
+  {
    "id": "sum.izquierda-a-derecha",
    "branch": "SUM",
    "level": 1,
