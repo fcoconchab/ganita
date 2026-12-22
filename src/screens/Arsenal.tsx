@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { ALL_TIERS, FACT_BY_ID, factLabel, factStrategy, fmt, isPowerTier, sup, type TierId } from "../core/facts";
-import { RANK_LABEL, median, rankOf } from "../core/mastery";
+import { ALL_TIERS, isPowerTier, sup, type TierId } from "../core/facts";
+import { RANK_LABEL } from "../core/mastery";
 import { tierProgress, unlockedPowerTiers, unlockedTiers } from "../core/session";
 import type { Progress } from "../core/storage";
 import { LESSON_OF_TIER } from "../content/learn";
@@ -17,20 +16,14 @@ interface Props {
   onDiagnostic: (tier: TierId) => void;
   /** abre la ficha de la lección que enseña a calcular los hechos del nivel */
   onTechnique: (id: string) => void;
+  /** tocar una celda abre la ficha del hecho */
+  onFact: (id: string) => void;
 }
 
-const when = (due: number, now: number) => {
-  const d = Math.round((due - now) / 86_400_000);
-  if (d <= 0) return "hoy";
-  if (d === 1) return "mañana";
-  return `en ${d} días`;
-};
-
-export function Arsenal({ progress, now, onPracticeTier, onDiagnostic, onTechnique }: Props) {
+export function Arsenal({ progress, now, onPracticeTier, onDiagnostic, onTechnique, onFact }: Props) {
   const chain = unlockedTiers(progress.items);
   const unlocked = [...chain, ...unlockedPowerTiers(progress.items)];
   const [tier, setTier] = useKept<TierId>("arsenal.nivel", chain[chain.length - 1]);
-  const [pick, setPick] = useState<string | null>(null);
   const t = ALL_TIERS.find((x) => x.id === tier)!;
   const open = unlocked.includes(tier);
   const tp = tierProgress(progress.items, tier);
@@ -40,11 +33,6 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic, onTechniq
   const lesson = lessonId ? LESSONS.find((l) => l.id === lessonId) : undefined;
   /** etiqueta del nivel: A1… o n³ y n⁵ para las potencias */
   const label = (id: TierId) => (isPowerTier(id) ? `n${sup(Number(id.slice(1)))}` : id);
-
-  const f = pick ? FACT_BY_ID[pick] : null;
-  const st = pick ? progress.items[pick] : undefined;
-  const strat = f ? factStrategy(f) : null;
-  const okMs = st?.history.filter((h) => h.ok).slice(-3).map((h) => h.ms) ?? [];
 
   return (
     <div className="screen">
@@ -78,7 +66,8 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic, onTechniq
         {tp.provisional > 0 && (
           <p className="small muted">{tp.provisional} {tp.provisional === 1 ? "va" : "van"} en camino: se ven fluidos, pero falta repetirlos para confirmarlos.</p>
         )}
-        <FactGrid tier={tier} items={progress.items} now={now} onPick={setPick} />
+        <FactGrid tier={tier} items={progress.items} now={now} onPick={onFact} />
+        <p className="small muted">Toca un número para ver cómo se saca y practicarlo.</p>
         <div className="legend">
           {(["nuevo", "aprendiz", "fluido", "automatico", "maquina"] as const).map((r) => (
             <span key={r}><i style={{ background: `var(--r-${r})` }} />{RANK_LABEL[r]}</span>
@@ -95,31 +84,6 @@ export function Arsenal({ progress, now, onPracticeTier, onDiagnostic, onTechniq
           <p className="small muted">Se abre con el 80% de {power ? "los cubos" : prev?.id} consolidado.</p>
         )}
       </div>
-
-      {f && (
-        <>
-          <div className="sheet-bg" onClick={() => setPick(null)} />
-          <div className="sheet" role="dialog" aria-label={factLabel(f)}>
-            <span className="grab" />
-            <div className="row between">
-              <div className="num" style={{ fontSize: f.answer >= 10000 ? 38 : 44, fontWeight: 500 }}>{factLabel(f)} = {fmt(f.answer)}</div>
-              <span className="pill">{RANK_LABEL[rankOf(st)]}</span>
-            </div>
-            <div className="stats3">
-              <div className="stat"><b>{okMs.length ? (median(okMs) / 1000).toFixed(1).replace(".", ",") : "–"}</b><span>s, mediana</span></div>
-              <div className="stat"><b>{st?.lapses ?? 0}</b><span>errores</span></div>
-              <div className="stat"><b style={{ fontSize: 20 }}>{st?.history.length ? when(st.due, now) : "–"}</b><span>próximo repaso</span></div>
-            </div>
-            {strat && (
-              <div className="reveal" style={{ maxWidth: "none" }}>
-                <span className="eyebrow">Si no sale de memoria · {strat.name}</span>
-                <div className="steps">{strat.steps.map((s, k) => <div key={k}>{s}</div>)}</div>
-              </div>
-            )}
-            <button className="btn block ghost" onClick={() => setPick(null)}>Cerrar</button>
-          </div>
-        </>
-      )}
     </div>
   );
 }

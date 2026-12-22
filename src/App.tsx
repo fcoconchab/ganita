@@ -50,12 +50,12 @@ import { applyTheme, onSystemThemeChange } from "./ui/theme";
 
 type Tab = "hoy" | "arsenal" | "aprender" | "shows" | "mundo";
 type SummaryView = Extract<View, { type: "summary" }>;
-type FactView = { type: "fact"; id: string; was: { ok: boolean; ms: number }; from: SummaryView };
+type FactView = { type: "fact"; id: string; was?: { ok: boolean; ms: number }; practice?: FactPractice; from: SummaryView | { type: "tabs" } };
 type View =
   | { type: "tabs" }
   | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items }
   | { type: "summary"; title: string; results: DrillResult[]; fastMs: number; note?: string; before: Items; practiced?: Record<string, FactPractice>; focus?: string }
-  /** ficha de un hecho, abierta desde "Para repasar"; `from` es el resumen al que se vuelve */
+  /** ficha de un hecho: desde "Para repasar" (con `was`, cómo salió) o desde una celda del Arsenal; `from` es adonde se vuelve */
   | FactView
   | { type: "fact-drill"; questions: DrillQuestion[]; sheet: FactView }
   | { type: "lesson"; id: string; from: "tabs" | "technique"; back?: View }
@@ -546,7 +546,7 @@ export default function App() {
           title={view.title} results={view.results} fastMs={view.fastMs} note={view.note} before={view.before} after={progress.items}
           practiced={Object.keys(view.practiced ?? {})}
           focus={view.focus}
-          onFact={(id, was) => setView({ type: "fact", id, was, from: view })}
+          onFact={(id, was) => setView({ type: "fact", id, was, practice: view.practiced?.[id], from: view })}
           onDone={() => setView({ type: "tabs" })}
         />
       </div>
@@ -558,8 +558,8 @@ export default function App() {
       <div className="app">
         <FactSheet
           id={view.id} was={view.was} progress={progress} now={now}
-          practice={view.from.practiced?.[view.id]}
-          onBack={() => setView({ ...view.from, focus: view.id })}
+          practice={view.practice}
+          onBack={() => setView(view.from.type === "summary" ? { ...view.from, focus: view.id } : view.from)}
           onPractice={() => practiceFact(view)}
           onTechnique={(id) => setView({ type: "technique", id, back: view })}
         />
@@ -581,7 +581,8 @@ export default function App() {
             setProgress((p) => ({ ...p, stats: countSession(p, Date.now(), rs.length) }));
             const own = rs.filter((r) => r.key === factDrillKey(sheet.id) && r.ok && !r.retry).map((r) => r.ms);
             const practice = { ok: rs.filter((r) => r.ok && !r.retry).length, total: FACT_DRILL, ms: median(own) };
-            setView({ ...sheet, from: { ...sheet.from, practiced: { ...sheet.from.practiced, [sheet.id]: practice } } });
+            const from = sheet.from.type === "summary" ? { ...sheet.from, practiced: { ...sheet.from.practiced, [sheet.id]: practice } } : sheet.from;
+            setView({ ...sheet, practice, from });
           }}
         />
       </div>
@@ -678,7 +679,7 @@ export default function App() {
           onTalk={() => setView({ type: "talk" })}
         />
       )}
-      {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} onTechnique={(id) => setView({ type: "technique", id })} />}
+      {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} onTechnique={(id) => setView({ type: "technique", id })} onFact={(id) => setView({ type: "fact", id, from: { type: "tabs" } })} />}
       {tab === "aprender" && (
         <Learn
           progress={progress} now={now}
