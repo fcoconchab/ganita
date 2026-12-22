@@ -1,5 +1,6 @@
 // Anillo de la escalera: 5 segmentos (Aprendida, Fijada, Fluida, Automática, Máquina) alrededor del ícono de la técnica.
 import type { CSSProperties } from "react";
+import { iconFont } from "./text";
 
 /** Color de cada peldaño, de los tokens de rangos. */
 export const STEP_COLOR = ["var(--r-aprendiz)", "color-mix(in srgb, var(--r-fluido) 55%, var(--r-aprendiz))", "var(--r-fluido)", "var(--r-automatico)", "var(--r-maquina)"];
@@ -25,7 +26,7 @@ interface Props {
 
 export function Ring({ level, icon, size = 56, fading, locked, current }: Props) {
   const c = size / 2, r = c - 3, sw = size > 70 ? 5 : 4;
-  const fontSize = Math.min(size * 0.34, (size * 0.9) / Math.max(1.8, icon.length * 0.62));
+  const fontSize = iconFont(icon, size * 0.7, size * 0.34);
   return (
     <span className={`lring${fading ? " fade" : ""}${locked ? " locked" : ""}${current ? " current" : ""}`} style={{ width: size, height: size } as CSSProperties}>
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">

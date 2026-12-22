@@ -7,6 +7,7 @@ import { skillKey } from "../core/daily";
 import { FIX_DAYS, STAGES, STAGE_LABEL, STAGE_RULE, daysUntilDue, lessonLadder } from "../core/ladder";
 import type { Progress } from "../core/storage";
 import { IconBack } from "../ui/icons";
+import { keepTogether } from "../ui/text";
 import { Ring, STEP_COLOR } from "../ui/Ring";
 
 interface Props {
@@ -76,8 +77,8 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
                   <i className="rung-dot" style={state === "done" ? { background: STEP_COLOR[k], borderColor: STEP_COLOR[k] } : undefined} />
                   <span className="rung-text">
                     <b>{STAGE_LABEL[r]}</b>
-                    <span className="small muted">{STAGE_RULE[r]}</span>
-                    {state === "now" && s.next && <span className="rung-next small">{s.next}</span>}
+                    <span className="small muted">{keepTogether(STAGE_RULE[r])}</span>
+                    {state === "now" && s.next && <span className="rung-next small">{keepTogether(s.next)}</span>}
                     {state === "now" && r === "fijada" && (
                       <span className="rung-days" aria-label={`${s.okDays} de ${FIX_DAYS} días`}>
                         {Array.from({ length: FIX_DAYS }, (_, d) => <i key={d} className={d < s.okDays ? "on" : ""} />)}

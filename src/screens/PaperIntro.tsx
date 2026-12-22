@@ -16,7 +16,7 @@ export function PaperIntro({ progress, onStart, onExit }: Props) {
       <div className="drill-top">
         <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
         <span className="eyebrow" style={{ flex: 1, textAlign: "center" }}>Papel rápido</span>
-        <span className="drill-count num">{PAPER_ROUND}</span>
+        <span className="drill-count" />
       </div>
       <div className="lesson-body paper-intro">
         <h2 className="title-xl" style={{ fontSize: 30 }}>El papel también se entrena</h2>

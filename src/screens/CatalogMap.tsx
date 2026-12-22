@@ -11,6 +11,7 @@ import { tierProgress } from "../core/session";
 import { lessonLadder } from "../core/ladder";
 import type { Progress } from "../core/storage";
 import { IconChevron } from "../ui/icons";
+import { useKept } from "../ui/kept";
 import { Ring } from "../ui/Ring";
 
 const CATALOG = catalogJson as Catalog;
@@ -24,9 +25,9 @@ interface Props {
 }
 
 export function CatalogMap({ progress, now, onTechnique, onArsenal }: Props) {
-  const [query, setQuery] = useState("");
-  const [level, setLevel] = useState<number | null>(null);
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const [query, setQuery] = useKept("mapa.q", "");
+  const [level, setLevel] = useKept<number | null>("mapa.nivel", null);
+  const [open, setOpen] = useKept<Set<string>>("mapa.ramas", new Set());
   const [ref, setRef] = useState<CatalogTechnique | null>(null);
 
   const sections = useMemo(() => catalogSections(CATALOG, (id) => LESSON_OF.has(id), { query, level }), [query, level]);
@@ -38,13 +39,12 @@ export function CatalogMap({ progress, now, onTechnique, onArsenal }: Props) {
   const withLesson = LESSON_OF.size;
   const learned = LESSONS.filter((l) => progress.lessons[l.id]).length;
 
-  const toggle = (code: string) =>
-    setOpen((o) => {
-      const n = new Set(o);
-      if (n.has(code)) n.delete(code);
-      else n.add(code);
-      return n;
-    });
+  const toggle = (code: string) => {
+    const n = new Set(open);
+    if (n.has(code)) n.delete(code);
+    else n.add(code);
+    setOpen(n);
+  };
 
   const tap = (t: CatalogTechnique) => {
     const l = LESSON_OF.get(t.id);

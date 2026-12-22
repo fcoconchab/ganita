@@ -130,7 +130,9 @@ Las técnicas (lecciones) se miden con una escalera propia de 5 peldaños, calcu
 | Automática | Igual, con mediana bajo la meta |
 | Máquina | Automática con intervalo de 21 días o más, su ruta elegida bien las últimas 3 veces en Elige la ruta (3b·2) y, si la técnica sale en un mini caso, uno aprobado (3b·1) |
 
-En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea.
+En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea. Con menos de la mitad de las tablas del 2 al 9 consolidadas, Tablas del 11 al 19 no se sugiere primero (se apoya en ellas).
+
+**Orden de Hoy (pulido del 21-12):** sesión, técnica nueva o la que se está fijando, Más práctica (Guarda y calcula, De oído, Bajo presión, Conversación, Elige la ruta y Mini caso como mosaicos iguales), avance y aviso de respaldo. Hay un solo botón de color: la sesión, y cuando ya está hecha, la técnica nueva. Sin diagnóstico, Hoy muestra solo el diagnóstico y qué viene después. **Aprender:** los tramos se abren y se cierran; parte abierto solo el tramo donde sigues. Cada pestaña recuerda su posición y sus filtros mientras la app está abierta (`src/ui/kept.ts`).
 
 Aprender tiene tres vistas: **Ruta** (las lecciones por tramo), **Herramientas** (¿qué técnica uso?, por operación) y **Mapa** (el catálogo completo de `techniques.json` rama por rama y nivel por nivel, con búsqueda; `src/core/catalog.ts`). En el Mapa, una técnica con lección abre su ficha con el anillo; una que se entrena en el Arsenal lleva al Arsenal; el resto abre una ficha de referencia con su ejemplo. Los textos del catálogo se muestran tal cual, así que usan punto de miles (lo verifica `tests/catalog-map.test.ts`).
 
@@ -169,7 +171,7 @@ La tabla del 12 es una convención escolar sin base cognitiva. El Arsenal llega 
 4. Errores de la sesión                            reaparecen 3 preguntas después
 ```
 
-Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 25 o 40.
+Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 25 o 40. **El largo es un tope** (pulido del 21-12): las técnicas vencidas entran por orden de atraso hasta `skillSlots` (2, 3, 5 o 10 técnicas según el largo), siempre con hechos del Arsenal al medio; lo que no cabe queda para la próxima.
 
 **Técnicas en la sesión (hito D):** cada técnica vencida trae 3 problemas, intercalados para que nunca salgan dos seguidos de la misma, y sin etiqueta: la técnica no se nombra al preguntar. Con cada técnica vencida, su par confundible aprendido que no vence hoy entra con 1 pregunta (máximo 2 por sesión, marcadas `bonus`, no se califican). Al acertar se muestra la ruta más corta (y la distributiva si es más larga); al fallar, los pasos y el botón "Por qué funciona" con la animación de la lección. Pares y árboles viven en `src/content/learn.ts`.
 

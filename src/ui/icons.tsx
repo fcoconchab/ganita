@@ -63,3 +63,15 @@ export const IconPressure = () => (
 export const IconTalk = () => (
   <svg viewBox="0 0 24 24" {...P}><path d="M4 5.5h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 14 13.5H8.5L5.5 16v-2.5H4A1.5 1.5 0 0 1 2.5 12V7A1.5 1.5 0 0 1 4 5.5z" /><path d="M18 9.5h2A1.5 1.5 0 0 1 21.5 11v4.5A1.5 1.5 0 0 1 20 17h-1v2.5L16 17h-4a1.5 1.5 0 0 1-1.5-1.5" /></svg>
 );
+/** Guarda y calcula: una cifra escondida detrás de puntos. */
+export const IconHold = () => (
+  <svg viewBox="0 0 24 24" {...P}><rect x="3" y="6.5" width="18" height="11" rx="3.5" /><g fill="currentColor" stroke="none"><circle cx="8" cy="12" r="1.35" /><circle cx="12" cy="12" r="1.35" /><circle cx="16" cy="12" r="1.35" /></g></svg>
+);
+/** Elige la ruta: un camino que se abre en dos. */
+export const IconRoute = () => (
+  <svg viewBox="0 0 24 24" {...P}><path d="M12 20.5v-6c0-3.5-5.5-3-5.5-7.5V4M12 14.5c0-3.5 5.5-3 5.5-7.5V4" /><path d="M4 6.3L6.5 3.8 9 6.3M15 6.3l2.5-2.5L20 6.3" /></svg>
+);
+/** Mini caso: un maletín. */
+export const IconCase = () => (
+  <svg viewBox="0 0 24 24" {...P}><rect x="3.5" y="7.5" width="17" height="12" rx="2.2" /><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17M12 11.5v2" /></svg>
+);
