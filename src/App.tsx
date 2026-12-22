@@ -20,6 +20,7 @@ import { PAPER_ROUND, paperKey, paperRound } from "./core/papel";
 import { PaperIntro } from "./screens/PaperIntro";
 import { lessonLadder, pizarraLevel } from "./core/ladder";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_PEEK_MS, GUARDA_ROUNDS, guardaKey, guardaLevel, guardaRound, masked } from "./core/guarda";
+import { FACT_DRILL, factDrill, factDrillKey } from "./core/respaldo";
 import { TechniqueSheet } from "./screens/TechniqueSheet";
 import { GENERATORS, problemExtras, problemId } from "./core/generators";
 import { KEYED_LESSONS } from "./core/memoria";
@@ -30,6 +31,7 @@ import { CasePlayer } from "./screens/CasePlayer";
 import { CASE_BY_ID, bestCaseMs, caseKey } from "./core/casos";
 import { Mundo, ROUND_COUNT } from "./screens/Mundo";
 import { useRates } from "./ui/rates";
+import { FactSheet, type FactPractice } from "./screens/FactSheet";
 import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
 import { Settings } from "./screens/Settings";
@@ -47,12 +49,17 @@ import { setSound } from "./ui/sound";
 import { applyTheme, onSystemThemeChange } from "./ui/theme";
 
 type Tab = "hoy" | "arsenal" | "aprender" | "shows" | "mundo";
+type SummaryView = Extract<View, { type: "summary" }>;
+type FactView = { type: "fact"; id: string; was: { ok: boolean; ms: number }; from: SummaryView };
 type View =
   | { type: "tabs" }
   | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items }
-  | { type: "summary"; title: string; results: DrillResult[]; fastMs: number; note?: string; before: Items }
-  | { type: "lesson"; id: string; from: "tabs" | "technique" }
-  | { type: "technique"; id: string }
+  | { type: "summary"; title: string; results: DrillResult[]; fastMs: number; note?: string; before: Items; practiced?: Record<string, FactPractice>; focus?: string }
+  /** ficha de un hecho, abierta desde "Para repasar"; `from` es el resumen al que se vuelve */
+  | FactView
+  | { type: "fact-drill"; questions: DrillQuestion[]; sheet: FactView }
+  | { type: "lesson"; id: string; from: "tabs" | "technique"; back?: View }
+  | { type: "technique"; id: string; back?: View }
   | { type: "stage"; id: ShowId }
   | { type: "case"; id: string; from: Tab }
   | { type: "paper" }
@@ -97,6 +104,16 @@ function skillDrill(q: Question, lessonId: string, pzLevel: 1 | 2 | 3 | null = n
     ...(q.parts && pzLevel && !q.bonus ? { pizarra: { level: pzLevel, parts: q.parts } } : {}),
   };
 }
+
+/** Una ronda terminada: suma el día, la sesión y las respuestas. */
+const countSession = (p: Progress, at: number, answers: number): Progress["stats"] => {
+  const today = dayKey(at);
+  return {
+    days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400),
+    sessions: p.stats.sessions + 1,
+    answers: p.stats.answers + answers,
+  };
+};
 
 export default function App() {
   const [progress, setProgress] = useState<Progress>(() => load());
@@ -180,16 +197,7 @@ export default function App() {
         const lesson = LESSONS.find((l) => skillKey(l.id) === key);
         items[key] = review(items[key] ?? newItem(at), { ok: agg.ok, ms: agg.ms, at }, lesson?.targetMs ?? 4000);
       }
-      const today = dayKey(at);
-      return {
-        ...p,
-        items,
-        stats: {
-          days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400),
-          sessions: p.stats.sessions + 1,
-          answers: p.stats.answers + results.length,
-        },
-      };
+      return { ...p, items, stats: countSession(p, at, results.length) };
     });
     setView({ type: "summary", title, results, fastMs, note, before });
   }, []);
@@ -250,6 +258,18 @@ export default function App() {
       type: "drill", title: lesson.title, mode: "review", questions: qs, fastMs: lesson.targetMs / 2, before: progress.items,
       note: due ? "Contó como el repaso de hoy de esta técnica." : "Práctica extra: no cambia la fecha de su próximo repaso.",
     });
+  };
+
+  /**
+   * "Practicar un poco" desde la ficha de un hecho: el hecho 3 veces, entre otros del mismo respaldo.
+   * Acabas de ver la respuesta, así que es práctica: claves propias, sin mover el repaso ni el rango.
+   */
+  const practiceFact = (sheet: FactView) => {
+    const questions = factDrill(sheet.id, progress.items, rng(Date.now())).map(({ id, ...q }): DrillQuestion => {
+      const s = factStrategy(FACT_BY_ID[id]);
+      return { ...q, key: factDrillKey(id), steps: s.steps, stepsTitle: s.name, scaffold: <>{s.steps[0]}</>, scaffoldHidden: true };
+    });
+    setView({ type: "fact-drill", questions, sheet });
   };
 
   /**
@@ -522,7 +542,48 @@ export default function App() {
   if (view.type === "summary") {
     return (
       <div className="app">
-        <Summary title={view.title} results={view.results} fastMs={view.fastMs} note={view.note} before={view.before} after={progress.items} onDone={() => setView({ type: "tabs" })} />
+        <Summary
+          title={view.title} results={view.results} fastMs={view.fastMs} note={view.note} before={view.before} after={progress.items}
+          practiced={Object.keys(view.practiced ?? {})}
+          focus={view.focus}
+          onFact={(id, was) => setView({ type: "fact", id, was, from: view })}
+          onDone={() => setView({ type: "tabs" })}
+        />
+      </div>
+    );
+  }
+
+  if (view.type === "fact") {
+    return (
+      <div className="app">
+        <FactSheet
+          id={view.id} was={view.was} progress={progress} now={now}
+          practice={view.from.practiced?.[view.id]}
+          onBack={() => setView({ ...view.from, focus: view.id })}
+          onPractice={() => practiceFact(view)}
+          onTechnique={(id) => setView({ type: "technique", id, back: view })}
+        />
+      </div>
+    );
+  }
+
+  if (view.type === "fact-drill") {
+    const { sheet } = view;
+    return (
+      <div className="app">
+        <Drill
+          questions={view.questions}
+          mode="review"
+          fastMs={targetOf(sheet.id)}
+          onAnswer={onAnswer}
+          onExit={() => setView(sheet)}
+          onFinish={(rs) => {
+            setProgress((p) => ({ ...p, stats: countSession(p, Date.now(), rs.length) }));
+            const own = rs.filter((r) => r.key === factDrillKey(sheet.id) && r.ok && !r.retry).map((r) => r.ms);
+            const practice = { ok: rs.filter((r) => r.ok && !r.retry).length, total: FACT_DRILL, ms: median(own) };
+            setView({ ...sheet, from: { ...sheet.from, practiced: { ...sheet.from.practiced, [sheet.id]: practice } } });
+          }}
+        />
       </div>
     );
   }
@@ -535,10 +596,10 @@ export default function App() {
           lesson={LESSONS.find((l) => l.id === view.id)!}
           progress={progress}
           now={now}
-          onBack={() => setView({ type: "tabs" })}
-          onLesson={(id) => setView({ type: "lesson", id, from: "technique" })}
+          onBack={() => setView(view.back ?? { type: "tabs" })}
+          onLesson={(id) => setView({ type: "lesson", id, from: "technique", back: view.back })}
           onReview={reviewTechnique}
-          onOpen={(id) => setView({ type: "technique", id })}
+          onOpen={(id) => setView({ type: "technique", id, back: view.back })}
         />
       </div>
     );
@@ -546,7 +607,7 @@ export default function App() {
 
   if (view.type === "lesson") {
     const lesson = LESSONS.find((l) => l.id === view.id)!;
-    const back = () => (view.from === "technique" ? setView({ type: "technique", id: lesson.id }) : setView({ type: "tabs" }));
+    const back = () => (view.from === "technique" ? setView({ type: "technique", id: lesson.id, back: view.back }) : setView({ type: "tabs" }));
     return (
       <div className="app">
         <LessonPlayer
@@ -564,7 +625,7 @@ export default function App() {
                 items: prev ? p.items : { ...p.items, [skillKey(lesson.id)]: review(newItem(at), { ok: true, ms: Number.isFinite(med) ? med : lesson.targetMs, at }, lesson.targetMs) },
               };
             });
-            if (view.from === "technique") setView({ type: "technique", id: lesson.id });
+            if (view.from === "technique") setView({ type: "technique", id: lesson.id, back: view.back });
             else { setView({ type: "tabs" }); setTab("hoy"); }
           }}
         />

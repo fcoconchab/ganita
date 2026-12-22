@@ -1810,3 +1810,48 @@ button.hd-tile:disabled { opacity: .35; }
 .screen > .seg:not(.fill) { margin: 0 -20px; padding: 0 20px 2px; }
 .screen > .seg:not(.fill) button { padding: 8px 12px; }
 .screen > .seg:not(.fill) svg { width: 15px; height: 15px; }
+
+/* ---------- para repasar: filas que abren la ficha del hecho ---------- */
+.review-list { display: flex; flex-direction: column; margin: 4px -8px -8px; }
+/* al volver de una ficha el resumen ya se vio: no se vuelve a animar */
+.summary.still * { animation: none !important; }
+.review-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 10px 8px; text-align: left; color: inherit; }
+.review-row + .review-row { border-top: 1px solid var(--line); }
+.review-row:active { background: var(--surface-2); }
+.review-row .pill { align-self: center; flex: none; }
+.review-row .pill svg { width: 13px; height: 13px; }
+.review-row > svg { color: var(--ink-3); flex: none; }
+.review-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.review-text .num { font-size: 22px; }
+
+/* ---------- ficha de un hecho ---------- */
+.fact-sheet { gap: 16px; }
+.drill-top > .pill { align-self: center; }
+.fact-head { display: flex; flex-direction: column; gap: 4px; }
+.fact-head .num { font-family: var(--display); font-size: 46px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; }
+.fact-head h1 { color: var(--accent); }
+.fact-visual { min-height: 0; gap: 14px; padding: 22px 16px 46px; }
+.fact-visual svg { max-width: 100%; height: auto; }
+.fact-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 15px; font-weight: 650; color: var(--ink-2); }
+.fact-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.fact-legend i { width: 13px; height: 13px; border-radius: 4px; flex: none; }
+.area .cel.base { fill: var(--accent); fill-opacity: .75; }
+.area .cel.add { fill: var(--good); fill-opacity: .75; }
+.area .cel.less { fill: var(--bad-soft); fill-opacity: 1; stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.area .cel.ghost { fill: var(--ink-3); fill-opacity: .18; }
+.fact-legend .base { background: var(--accent); opacity: .8; }
+.fact-legend .add { background: var(--good); opacity: .8; }
+.fact-legend .less { background: var(--bad-soft); border: 1.5px dashed var(--bad); }
+.fact-legend .ghost { background: color-mix(in srgb, var(--ink-3) 30%, transparent); }
+.fact-steps { max-width: none; align-items: flex-start; text-align: left; }
+.fact-steps .steps { font-size: 24px; }
+.fact-steps p { font-size: 16px; }
+.fact-sib { display: flex; flex-direction: column; gap: 6px; }
+.fact-sib .num { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--display); font-size: 19px; color: var(--ink-2); }
+.fact-lesson { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.fact-lesson > span { display: flex; flex-direction: column; gap: 2px; }
+.fact-lesson svg { color: var(--ink-3); flex: none; }
+.fact-result { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: var(--radius); background: var(--good-soft); animation: rise .35s var(--ease) both; }
+.fact-result b { color: var(--good); font-size: 17px; }
+.fact-result span { color: var(--ink-2); font-size: 15px; }
+.fact-note { text-align: center; }

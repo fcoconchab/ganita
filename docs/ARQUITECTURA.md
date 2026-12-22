@@ -159,6 +159,7 @@ La tabla del 12 es una convención escolar sin base cognitiva. El Arsenal llega 
 - Un nivel se desbloquea cuando el 80% del anterior está en Fluido o mejor.
 - 7 × 8 y 8 × 7 son el mismo hecho; la app muestra los dos órdenes al azar.
 - Cada hecho tiene una **estrategia de respaldo** que se muestra al fallar: 7 × 9 → "7 × 10 − 7 = 63". La idea es que nunca te quedes en blanco.
+- **Ficha de un hecho** (`src/core/respaldo.ts`, `FactSheet`): se abre al tocar una fila de "Para repasar" en el resumen. Muestra el respaldo dibujado en casillas, los pasos, por qué funciona y una práctica de 6 preguntas (el hecho 3 veces, intercalado con otros del mismo respaldo). Es práctica extra: se registra con claves `pf:…` y no mueve el repaso, el rango ni la calibración.
 
 ---
 

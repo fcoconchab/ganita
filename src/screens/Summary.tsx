@@ -1,7 +1,9 @@
+import { useLayoutEffect, useRef } from "react";
 import { FACT_BY_ID, factLabel, factStrategy, fmt } from "../core/facts";
 import { RANK_LABEL, RANK_ORDER, median, rankOf, type Rank } from "../core/mastery";
 import type { Items } from "../core/session";
 import { Beads, markOf, type DrillResult } from "../ui/Drill";
+import { IconCheck, IconChevron } from "../ui/icons";
 import { useCountUp } from "../ui/useCountUp";
 
 interface Props {
@@ -12,12 +14,20 @@ interface Props {
   /** estado de los hechos antes y después de la sesión, para mostrar lo que subió de rango */
   before?: Items;
   after?: Items;
+  /** hechos de "Para repasar" que ya practicaste desde su ficha */
+  practiced?: string[];
+  /** al volver de una ficha, la fila de donde saliste queda a la vista */
+  focus?: string;
+  /** tocar una fila de "Para repasar" abre la ficha del hecho */
+  onFact: (id: string, was: { ok: boolean; ms: number }) => void;
   onDone: () => void;
 }
 
 const sec = (ms: number) => (Number.isFinite(ms) ? (ms / 1000).toFixed(1).replace(".", ",") : "–");
 
-export function Summary({ title, results, fastMs, note, before, after, onDone }: Props) {
+export function Summary({ title, results, fastMs, note, before, after, practiced = [], focus, onFact, onDone }: Props) {
+  const focusRow = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => { focusRow.current?.scrollIntoView({ block: "center" }); }, []);
   // primer intento por pregunta (los reintentos no cuentan para el puntaje)
   const first = new Map<string, DrillResult>();
   results.forEach((r) => {
@@ -29,7 +39,8 @@ export function Summary({ title, results, fastMs, note, before, after, onDone }:
   const acc = rs.length ? Math.round((ok.length / rs.length) * 100) : 0;
   const med = median(ok.map((r) => r.ms));
   const fast = ok.filter((r) => r.ms <= fastMs).length;
-  const shownAcc = useCountUp(acc);
+  const counted = useCountUp(acc);
+  const shownAcc = focus ? acc : counted;
   const worst = [...rs]
     .filter((r) => r.key.startsWith("f:"))
     .sort((a, b) => (a.ok === b.ok ? b.ms - a.ms : a.ok ? 1 : -1))
@@ -49,7 +60,7 @@ export function Summary({ title, results, fastMs, note, before, after, onDone }:
 
   return (
     <div className="drill">
-      <div className="lesson-body summary">
+      <div className={`lesson-body summary${focus ? " still" : ""}`}>
         <span className="eyebrow">{title}</span>
         <div className="row" style={{ alignItems: "baseline", gap: 10 }}>
           <span className="result-big num">{shownAcc}%</span>
@@ -111,18 +122,23 @@ export function Summary({ title, results, fastMs, note, before, after, onDone }:
         {worst.length > 0 && (
           <div className="card" style={{ gap: 4 }}>
             <span className="eyebrow">Para repasar</span>
-            <div className="list">
+            <span className="small muted">Toca una para ver cómo se saca y practicarla un poco.</span>
+            <div className="review-list">
               {worst.map((r) => {
                 const f = FACT_BY_ID[r.key];
                 const s = factStrategy(f);
+                const done = practiced.includes(r.key);
                 return (
-                  <div key={r.key}>
-                    <span style={{ display: "flex", flexDirection: "column" }}>
-                      <span className="num" style={{ fontSize: 22 }}>{factLabel(f)} = {fmt(f.answer)}</span>
+                  <button key={r.key} ref={r.key === focus ? focusRow : undefined} className="review-row" onClick={() => onFact(r.key, { ok: r.ok, ms: r.ms })}>
+                    <span className="review-text">
+                      <span className="num">{factLabel(f)} = {fmt(f.answer)}</span>
                       <span className="small muted">{s.name}: {s.steps[0]}</span>
                     </span>
-                    <span className={`pill ${r.ok ? "" : "bad"}`}>{r.ok ? `${sec(r.ms)} s` : "error"}</span>
-                  </div>
+                    {done
+                      ? <span className="pill good"><IconCheck />practicado</span>
+                      : <span className={`pill ${r.ok ? "" : "bad"}`}>{r.ok ? `${sec(r.ms)} s` : "error"}</span>}
+                    <IconChevron />
+                  </button>
                 );
               })}
             </div>

@@ -20,8 +20,8 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
-| P · Pulido general | Construido el 21-12 (Hoy, Aprender, Shows, contraste, lecciones en pantalla chica); falta el visto bueno en iPhone | Thread "Pulir la app completa" |
-| 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar construido (4 lecciones y el show El dígito escondido, PR abierto). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
+| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" construida (PR abierto). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
+| 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 
 ## Pendientes abiertos
 
@@ -168,6 +168,22 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Pulir la app completa" · Para repasar abre la técnica
+
+Francisco: "En el repasar podemos agregar un click te lleva a la técnica y uno la práctica un poco".
+
+**Hecho**
+- En el resumen de cualquier sesión, cada fila de "Para repasar" se toca y abre la ficha del hecho (`FactSheet`): el respaldo dibujado casilla por casilla, los pasos, por qué funciona, qué otros hechos salen con lo mismo y, si existe, la lección completa (Tablas del 11 al 19, Cuadrados de 2 cifras).
+- **Practicar un poco:** 6 preguntas. El hecho sale 3 veces, nunca seguidas, y entre medio otros del mismo respaldo, los más flojos primero. Trae "Ver pista". Al terminar, la ficha dice cuántas salieron y tu tiempo contra el de la sesión.
+- Al volver, el resumen queda en la misma fila, marcada "practicado".
+- `src/core/respaldo.ts`: dibujo en bloques, porqués y armado de la práctica, para los 180 hechos.
+
+**Decisión:** es práctica extra. Acabas de ver la respuesta, así que no mueve el repaso ni el rango (claves `pf:…` en el registro, fuera de la calibración). Suma al día y a las respuestas.
+
+**Verificado:** tests y build sin errores. Jugado en Chromium en claro, oscuro y pantalla chica (375 × 667): diagnóstico, ficha, práctica con un error y vuelta; los repasos guardados quedan idénticos.
+
+**Pendiente:** probar en el iPhone.
+
 ### 2026-12-21 · Thread "Pulir la app completa" · pulido general
 
 **Hecho**
