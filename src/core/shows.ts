@@ -73,7 +73,7 @@ export const MAGIC_SHOW = {
   lessonId: "magico",
   techniqueId: "mem.cuadrado-magico-4-x-4",
   title: "Cuadrado mágico",
-  pitch: "Alguien te dice un número. Tú llenas una grilla de 4 × 4 y todo suma ese número: filas, columnas, diagonales y esquinas.",
+  pitch: "Alguien te dice un número. Tú llenas una grilla de 4\u00a0×\u00a04 y todo suma ese número: filas, columnas, diagonales y esquinas.",
   /** 16 casillas y una sola cuenta */
   goalMs: 45000,
 };
