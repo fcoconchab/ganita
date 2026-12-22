@@ -648,6 +648,9 @@ export const BRANCH_ICON: Record<string, string> = {
 /** Lección que enseña a calcular los hechos de un nivel del Arsenal (botón "Ver la técnica" de su tarjeta). */
 export const LESSON_OF_TIER: Partial<Record<TierId, string>> = { A2: "a2" };
 
+/** Respaldos del Arsenal que tienen lección completa (enlace en la ficha del hecho). */
+export const LESSON_OF_BACKUP: Record<string, string> = { "Decena + unidades": "a2", "Desde 20": "a2", "Arriba-abajo": "sq2" };
+
 /** Técnicas del catálogo que se entrenan como hechos en el Arsenal (nivel que las cubre). */
 export const ARSENAL_OF: Record<string, TierId> = {
   "fun.tablas-del-1-al-9": "A1",
