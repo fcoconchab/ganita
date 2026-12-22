@@ -1829,6 +1829,7 @@ button.hd-tile:disabled { opacity: .35; }
 .drill-top > .pill { align-self: center; }
 .fact-head { display: flex; flex-direction: column; gap: 4px; }
 .fact-head .num { font-family: var(--display); font-size: 46px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; }
+.stat b.fact-when { font-size: 20px; line-height: 28.6px; }
 .fact-head h1 { color: var(--accent); }
 .fact-visual { min-height: 0; gap: 14px; padding: 22px 16px 46px; }
 .fact-visual svg { max-width: 100%; height: auto; }

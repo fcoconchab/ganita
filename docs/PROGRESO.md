@@ -20,7 +20,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
-| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" construida (PR abierto). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
+| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30); desde las celdas del Arsenal, PR abierto. Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 
 ## Pendientes abiertos
@@ -168,6 +168,17 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Pulir la app completa" · la ficha también desde el Arsenal
+
+**Hecho**
+- Tocar una celda del Arsenal abre la misma ficha que "Para repasar". Reemplaza la hoja que subía desde abajo y conserva lo que mostraba: rango, mediana, errores y próximo repaso.
+- La práctica corta compara tu tiempo con tu mediana. Sirve también en niveles cerrados: no los abre ni los adelanta.
+- Al volver, el Arsenal queda en el mismo nivel y a la misma altura.
+
+**Verificado:** 393 tests y build sin errores. Jugado en Chromium en claro, oscuro y pantalla baja (430 × 667): celda, ficha, práctica y vuelta; los repasos guardados quedan idénticos.
+
+**Pendiente:** probar en el iPhone.
+
 ### 2026-12-21 · Thread "Pulir la app completa" · Para repasar abre la técnica
 
 Francisco: "En el repasar podemos agregar un click te lleva a la técnica y uno la práctica un poco".
