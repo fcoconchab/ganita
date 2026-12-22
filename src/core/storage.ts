@@ -9,6 +9,8 @@ export const LEGACY_KEYS = ["ganita:v1"];
 export const UNDO_KEY = "ganita:antes-de-importar";
 /** Dónde quedó la sesión de hoy si se dejó a medias (ver core/sesion.ts). No es parte del progreso. */
 export const OPEN_KEY = "ganita:sesion-a-medias";
+/** La ronda de Conversación que se dejó a medias (ver core/conversa.ts). Tampoco es parte del progreso. */
+export const TALK_OPEN_KEY = "ganita:conversacion-a-medias";
 
 export const VERSION = 2;
 

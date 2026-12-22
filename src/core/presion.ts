@@ -95,10 +95,25 @@ export function pickPressure(deps: PressureDeps, rand: () => number, recent: str
   };
 }
 
-/** Récord de un conjunto (mejor puntaje), o null si nunca se jugó. */
+/** Una pregunta que se vio y quedó en pausa: vuelve después de `wait` preguntas más. */
+export interface Held {
+  item: PressureItem;
+  wait: number;
+}
+/** Con 2 entremedio, la pausa no regala tiempo para pensarla ni sirve para esquivarla. */
+export const HOLD_FOR = 2;
+
+/** La pregunta siguiente: una que quedó en pausa, si ya le toca, o una nueva. No muta. */
+export function nextPressure(deps: PressureDeps, rand: () => number, recent: string[], held: Held[]): { item: PressureItem; held: Held[] } {
+  const k = held.findIndex((h) => h.wait <= 0);
+  if (k >= 0) return { item: held[k].item, held: held.filter((_, j) => j !== k) };
+  return { item: pickPressure(deps, rand, recent), held: held.map((h) => ({ ...h, wait: h.wait - 1 })) };
+}
+
+/** Récord de un conjunto (mejor puntaje), o null si nunca se acertó nada. */
 export function pressureBest(log: LogEntry[], set: PressureSet): number | null {
   const rounds = log.filter((e) => e.mode === "presion" && e.key === pressureKey(set));
-  return rounds.length ? Math.max(...rounds.map((e) => e.a)) : null;
+  return Math.max(0, ...rounds.map((e) => e.a)) || null;
 }
 
 /** El último puntaje de un conjunto. */

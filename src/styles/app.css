@@ -2131,3 +2131,28 @@ button.hd-tile:disabled { opacity: .35; }
 @keyframes saved-in { from { opacity: 0; transform: translateY(18px) scale(.96); } }
 @keyframes saved-out { to { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .saved { animation: none; } }
+
+/* ---------- pausa y ronda a medias (Bajo presión y Conversación) ---------- */
+.mode-foot { display: flex; flex-direction: column; gap: 10px; }
+.pause-glyph { display: inline-block; width: 9px; height: 11px; flex: none; border: solid currentColor; border-width: 0 3px; }
+.pill > .pause-glyph { margin-right: 7px; height: 10px; width: 8px; vertical-align: -1px; }
+.pr-pause { gap: 14px; }
+.pr-pause > .pill, .talk-pause > .pill { align-self: center; }
+.pr-pause .pr-lives.big { flex: none; margin: 8px 0 4px; }
+.pr-pause .pr-lives.big i.still { animation: none; }
+.pr-pause p { max-width: 300px; text-align: center; font-size: 15px; line-height: 1.45; text-wrap: balance; }
+.pr-pause-of { font-size: 17px; font-weight: 750; color: var(--ink-2); }
+.talk-pause {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  padding: 20px 20px calc(18px + var(--safe-b)); background: var(--surface); border-top: 1px solid var(--line);
+  border-radius: 24px 24px 0 0; animation: pause-up .32s var(--ease) both;
+}
+.talk-pause > b { font-size: 20px; font-weight: 800; margin-top: 4px; }
+.talk-pause p { max-width: 310px; font-size: 15px; line-height: 1.45; text-wrap: balance; }
+.talk-pause .btn { margin-top: 10px; }
+@keyframes pause-up { from { opacity: 0; transform: translateY(22px); } }
+.talk-half { gap: 14px; }
+.talk-half .bead { max-width: none; }
+.talk-half small span { white-space: nowrap; }
+.talk-half-who { display: flex; align-items: center; gap: 16px; padding: 2px 0 2px 4px; }
+@media (prefers-reduced-motion: reduce) { .talk-pause { animation: none; } }

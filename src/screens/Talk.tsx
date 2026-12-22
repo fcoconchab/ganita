@@ -1,25 +1,21 @@
 // Conversación (hito 4·2): una persona habla y hace 3 preguntas encadenadas; se responde con el teclado.
 // La pregunta queda escrita solo después de responder, como la transcripción de la reunión.
+// Cada respuesta deja guardado el puntaje y dónde vas: si sales, se sigue en la misma pregunta. Cambiar de app la pausa.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  CLOSE, SCENES, TALK_ON_TIME_MS, TALK_SCENES, TALK_TURNS, judge, median, reaction, scenesFor, spoken, talkKey, talkLast, talkRound, verdictOk,
-  type PlayedScene, type Verdict,
+  CLOSE, SCENES, TALK_ON_TIME_MS, TALK_SCENES, TALK_TURNS, judge, median, playedScenes, reaction, scenesFor, spoken, talkAt, talkKey, talkLast, talkRound,
+  talkScore, transcript, verdictOk,
+  type Msg, type OpenTalk, type PlayedScene, type TalkAnswer, type Verdict,
 } from "../core/conversa";
 import { typedNumber } from "../core/generators";
 import type { Progress } from "../core/storage";
-import type { DrillResult } from "../ui/Drill";
+import { Beads, type DrillResult, type Mark } from "../ui/Drill";
 import { haptic } from "../ui/haptics";
 import { IconCheck, IconClose, IconTalk } from "../ui/icons";
 import { Keypad } from "../ui/Keypad";
 import { sfx } from "../ui/sound";
+import { useVisibility } from "../ui/useVisibility";
 import { isIOS, speak, stopVoice, unlockVoice, voiceSession, voiceSupported } from "../ui/voz";
-
-export interface TalkRoundResult {
-  ok: number;
-  onTime: number;
-  total: number;
-  ms: number;
-}
 
 interface Props {
   progress: Progress;
@@ -27,23 +23,16 @@ interface Props {
   /** escenas de la ronda anterior (para no repetirlas) */
   lastIds: string[];
   onAnswer: (r: DrillResult) => void;
-  onRound: (r: TalkRoundResult) => void;
-  onExit: () => void;
+  /** la ronda de hoy que quedó a medias */
+  open: OpenTalk | null;
+  /** la ronda al día, con cada respuesta; `prev` es lo que devolvió la vez anterior (null la primera) */
+  onRound: (r: Pick<OpenTalk, "ms" | "scenes" | "results">, prev: number | null, done: boolean) => number;
+  /** al salir a mitad de ronda, cuántas van de cuántas */
+  onExit: (half?: { done: number; total: number }) => void;
 }
 
 type Phase = "intro" | "run" | "over";
 type Status = "listen" | "ask" | "react" | "end";
-
-interface Msg {
-  from: "them" | "me";
-  text: string;
-  /** pregunta todavía sin responder: no se ve escrita */
-  hidden?: boolean;
-  verdict?: Verdict;
-  ms?: number;
-}
-
-interface TurnResult { scene: string; k: number; verdict: Verdict; ms: number }
 
 const sec = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
 const typedText = (s: string) => {
@@ -63,9 +52,9 @@ function Speaker({ name, talking, size = 56 }: { name: string; talking: boolean;
   );
 }
 
-const VERDICT_MARK: Record<Verdict, string> = { exact: "fast", close: "ok", zeros: "bad", bad: "bad", skip: "skip" };
+const VERDICT_MARK: Record<Verdict, Mark> = { exact: "fast", close: "ok", zeros: "bad", bad: "bad", skip: "skip" };
 
-export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: Props) {
+export function Talk({ progress, learned, lastIds, open, onAnswer, onRound, onExit }: Props) {
   const [phase, setPhase] = useState<Phase>("intro");
   const [round, setRound] = useState<PlayedScene[]>([]);
   const [si, setSi] = useState(0);
@@ -75,14 +64,25 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
   const statusRef = useRef<Status>("listen");
   const [input, setInput] = useState("");
   const inputRef = useRef("");
-  const [results, setResults] = useState<TurnResult[]>([]);
+  const [results, setResults] = useState<TalkAnswer[]>([]);
   const [voiceFailed, setVoiceFailed] = useState(false);
   const voiceFailedRef = useRef(false);
   const [elapsed, setElapsed] = useState(0);
   const t0 = useRef(0);
   const started = useRef(false);
-  const roundT0 = useRef(0);
+  // tiempo jugado: lo acumulado antes de la última pausa y desde cuándo corre ahora
+  const played = useRef(0);
+  const runT0 = useRef(0);
+  const savedAt = useRef<number | null>(null);
+  const [paused, setPaused] = useState(false);
+  /** lo que ya corría del reloj de la pregunta al pausar */
+  const carry = useRef(0);
   const token = useRef(0);
+  // el paso que viene después de un respiro: la pausa lo guarda, salir lo corta
+  const nextStep = useRef<{ id: ReturnType<typeof setTimeout>; fn: () => void } | null>(null);
+  const later = (fn: () => void, ms: number) => {
+    nextStep.current = { fn, id: setTimeout(() => { nextStep.current = null; fn(); }, ms) };
+  };
   const scroller = useRef<HTMLDivElement>(null);
 
   const available = scenesFor(learned);
@@ -90,20 +90,20 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
   const setSt = (s: Status) => { statusRef.current = s; setStatus(s); };
 
   // al salir, el audio vuelve a obedecer el interruptor de silencio
-  useEffect(() => () => { token.current++; stopVoice(); voiceSession(false); }, []);
+  useEffect(() => () => { if (nextStep.current) clearTimeout(nextStep.current.id); token.current++; stopVoice(); voiceSession(false); }, []);
 
   // la transcripción siempre muestra lo último
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [msgs, status]);
+  }, [msgs, status, paused]);
 
   // reloj de la pregunta en curso (parte cuando termina de hablar)
   useEffect(() => {
-    if (status !== "ask") return;
+    if (status !== "ask" || paused) return;
     const id = setInterval(() => setElapsed(performance.now() - t0.current), 100);
     return () => clearInterval(id);
-  }, [status]);
+  }, [status, paused]);
 
   /** Dice `text`; al terminar pasa a `after`. Si la voz no suena, se muestra escrito y se avisa. */
   const say = useCallback((text: string, after: Status) => {
@@ -111,7 +111,7 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
     const done = () => {
       if (tk !== token.current) return;
       if (after === "ask") {
-        if (!started.current) { started.current = true; t0.current = performance.now(); setElapsed(0); }
+        if (!started.current) { started.current = true; t0.current = performance.now() - carry.current; setElapsed(carry.current); }
       }
       setSt(after);
     };
@@ -134,6 +134,7 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
   const askTurn = useCallback((scene: PlayedScene, k: number, prefix: string) => {
     const q = scene.turns[k].text;
     started.current = false;
+    carry.current = 0;
     inputRef.current = "";
     setInput("");
     setTi(k);
@@ -142,24 +143,60 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
     say(prefix ? `${prefix} ${q}` : q, "ask");
   }, [say]);
 
-  const beginScene = useCallback((r: PlayedScene[], s: number) => {
+  /** Entra a la escena `s` en la pregunta `k`, con lo ya conversado a la vista. */
+  const enterScene = useCallback((r: PlayedScene[], s: number, k = 0, said: TalkAnswer[] = []) => {
     setSi(s);
-    setMsgs([]);
+    setTi(k);
+    setMsgs(transcript(r[s], said, s));
+    inputRef.current = "";
+    setInput("");
     // un respiro para que se vea quién habla antes de que hable
     setSt("listen");
-    setTimeout(() => askTurn(r[s], 0, ""), 450);
+    later(() => askTurn(r[s], k, ""), 450);
   }, [askTurn]);
 
-  const start = () => {
-    unlockVoice("Hola.");
-    const r = talkRound(available, Math.random, lastIds);
+  /** Empieza una ronda nueva o, con `half`, sigue la que quedó a medias. */
+  const start = (half?: OpenTalk) => {
+    unlockVoice(half ? "Sigamos." : "Hola.");
+    const r = half ? playedScenes(half) : talkRound(available, Math.random, lastIds);
+    const said = half?.results ?? [];
     setRound(r);
-    setResults([]);
+    setResults(said);
     voiceFailedRef.current = false;
     setVoiceFailed(false);
-    roundT0.current = performance.now();
+    savedAt.current = half?.at ?? null;
+    played.current = half?.ms ?? 0;
+    runT0.current = performance.now();
     setPhase("run");
-    beginScene(r, 0);
+    const at = talkAt(said.length);
+    enterScene(r, at.si, at.ti, at.ti ? said.slice(-at.ti) : []);
+  };
+
+  // cambiar de app o bloquear el teléfono: calla la voz y detiene el reloj
+  const inPlay = phase === "run" && status !== "end";
+  useVisibility(() => {
+    if (phase !== "run" || paused) return;
+    played.current += performance.now() - runT0.current;
+    if (!inPlay) return;
+    if (started.current) { carry.current = performance.now() - t0.current; started.current = false; setElapsed(carry.current); }
+    token.current++;
+    stopVoice();
+    // el cierre de la escena no espera nada: al volver ya está el botón para seguir
+    if (statusRef.current === "react" && !nextStep.current) { setSt("end"); return; }
+    if (nextStep.current) clearTimeout(nextStep.current.id);
+    setPaused(true);
+  }, () => { if (phase === "run" && !paused) runT0.current = performance.now(); });
+
+  const unpause = () => {
+    setPaused(false);
+    runT0.current = performance.now();
+    unlockVoice("Sigamos.");
+    const step = nextStep.current;
+    nextStep.current = null;
+    if (step) { step.fn(); return; }
+    // la pregunta se dice de nuevo y el reloj sigue desde donde iba
+    setSt("listen");
+    say(turn.text, "ask");
   };
 
   const scene = round[si];
@@ -174,24 +211,27 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
       key: talkKey(scene.scene.id, ti), a: 0, b: 0, answer: turn.answer, ok, ms, skipped: v === "skip", retry: false, mode: "conversa",
       ...(typed !== null && Number.isFinite(typed) ? { typed } : {}),
     });
-    setResults((rs) => [...rs, { scene: scene.scene.id, k: ti, verdict: v, ms }]);
+    const said = typed === null ? "No sé" : `${typedText(inputRef.current)}${turn.unit === "%" ? "%" : turn.unit ? ` ${turn.unit}` : ""}`;
+    const rs = [...results, { scene: scene.scene.id, k: ti, verdict: v, ms, said }];
+    setResults(rs);
+    started.current = false;
+    savedAt.current = onRound(
+      { ms: Math.round(played.current + performance.now() - runT0.current), scenes: round.map((p) => ({ id: p.scene.id, turns: p.turns })), results: rs },
+      savedAt.current, rs.length === round.length * TALK_TURNS,
+    );
     if (ok) sfx.ok(1); else { sfx.bad(); haptic("bad"); }
     const reply = reaction(v, turn, si + ti);
     const lastTurn = ti === scene.turns.length - 1;
     const closing = lastTurn ? CLOSE[si % CLOSE.length] : "";
-    setMsgs((m) => [
-      ...m.map((x) => (x.hidden ? { ...x, hidden: false } : x)),
-      { from: "me", text: typed === null ? "No sé" : `${typedText(inputRef.current)}${turn.unit === "%" ? "%" : turn.unit ? ` ${turn.unit}` : ""}`, verdict: v, ms },
-      { from: "them", text: lastTurn ? `${reply} ${closing}` : reply },
-    ]);
+    setMsgs(transcript(scene, rs.slice(-(ti + 1)), si));
     setSt("react");
     if (lastTurn) {
       say(`${reply} ${closing}`, "end");
     } else {
       // la reacción y la pregunta siguiente van en la misma frase, como en una conversación
-      setTimeout(() => askTurn(scene, ti + 1, reply), 350);
+      later(() => askTurn(scene, ti + 1, reply), 350);
     }
-  }, [scene, turn, ti, si, onAnswer, askTurn, say]);
+  }, [scene, turn, ti, si, round, results, onAnswer, onRound, askTurn, say]);
 
   const again = () => {
     if (!turn || statusRef.current !== "ask") return;
@@ -202,9 +242,7 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
   };
 
   const nextScene = () => {
-    if (si + 1 < round.length) { beginScene(round, si + 1); return; }
-    const all = results;
-    onRound({ ok: all.filter((r) => verdictOk(r.verdict)).length, onTime: all.filter((r) => verdictOk(r.verdict) && r.ms <= TALK_ON_TIME_MS).length, total: all.length, ms: Math.round(performance.now() - roundT0.current) });
+    if (si + 1 < round.length) { enterScene(round, si + 1); return; }
     sfx.done();
     setPhase("over");
   };
@@ -232,14 +270,34 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
 
   // ------------------------------------------------------------ intro
   if (phase === "intro") {
+    const at = open ? talkAt(open.results.length) : null;
+    const host = open && at ? playedScenes(open)[at.si].scene : null;
+    const rest = open ? open.scenes.length * TALK_TURNS - open.results.length : 0;
     return (
       <div className="drill">
         <div className="drill-top">
-          <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
+          <button className="close" onClick={() => onExit()} aria-label="Salir"><IconClose /></button>
           <span className="eyebrow" style={{ flex: 1, textAlign: "center" }}>Modos</span>
           <span className="drill-count" />
         </div>
         <div className="lesson-body mode-intro">
+          {open && at && host && (
+            <section className="card hero talk-half" aria-label="Ronda a medias">
+              <div className="row between">
+                <span className="pill accent">A medias</span>
+                <span className="small muted">{rest === 1 ? "Queda 1 pregunta" : `Quedan ${rest} preguntas`}</span>
+              </div>
+              <div className="talk-half-who">
+                <Speaker name={host.who} talking size={52} />
+                <span className="talk-who">
+                  <b>{host.who} te espera</b>
+                  <small>{host.place}, <span>escena {at.si + 1} de {open.scenes.length}</span></small>
+                </span>
+              </div>
+              <Beads marks={Array.from({ length: open.scenes.length * TALK_TURNS }, (_, n) => (open.results[n] ? VERDICT_MARK[open.results[n].verdict] : null))} current={open.results.length} />
+              <p className="small muted">{at.ti > 0 ? "Sigues en la misma conversación, con sus cifras. La pregunta que quedó se dice de nuevo." : "La escena anterior quedó cerrada. Sigues con la próxima persona."}</p>
+            </section>
+          )}
           <div className="mode-hero">
             <div className="talk-hero-art" aria-hidden="true">
               <span className="talk-bubble a">¿Cuánto facturamos?</span>
@@ -280,9 +338,10 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
           )}
           <p className="small muted">Es práctica: no cambia la fecha de tus repasos.</p>
         </div>
-        <div className="lesson-foot" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {last && <span className="small muted" style={{ textAlign: "center" }}>Última ronda: {last.ok} de {last.total} bien · {last.onTime} a tiempo</span>}
-          <button className="btn block" onClick={start}>Empezar · {TALK_SCENES} escenas</button>
+        <div className="lesson-foot mode-foot">
+          {last && !open && <span className="small muted" style={{ textAlign: "center" }}>Última ronda: {last.ok} de {last.total} bien · {last.onTime} a tiempo</span>}
+          {open && <button className="btn block" onClick={() => start(open)}>Seguir</button>}
+          <button className={`btn block${open ? " ghost" : ""}`} onClick={() => start()}>{open ? "Empezar otra ronda" : `Empezar · ${TALK_SCENES} escenas`}</button>
         </div>
       </div>
     );
@@ -290,21 +349,20 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
 
   // ------------------------------------------------------------ final
   if (phase === "over") {
-    const ok = results.filter((r) => verdictOk(r.verdict));
-    const onTime = ok.filter((r) => r.ms <= TALK_ON_TIME_MS);
+    const score = talkScore(results);
     const med = median(results.filter((r) => r.verdict !== "skip").map((r) => r.ms));
     return (
       <div className="drill">
         <div className="drill-top">
-          <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
+          <button className="close" onClick={() => onExit()} aria-label="Salir"><IconClose /></button>
           <span className="eyebrow" style={{ flex: 1, textAlign: "center" }}>Conversación</span>
           <span className="drill-count" />
         </div>
         <div className="lesson-body mode-intro pr-over">
           <span className="eyebrow" style={{ textAlign: "center" }}>Bien respondidas</span>
-          <div className="pr-score num">{ok.length}<small className="talk-of"> de {results.length}</small></div>
+          <div className="pr-score num">{score.ok}<small className="talk-of"> de {results.length}</small></div>
           <div className="stats3">
-            <div className="stat"><b>{onTime.length}</b><span>a tiempo (bajo 10 s)</span></div>
+            <div className="stat"><b>{score.onTime}</b><span>a tiempo (bajo 10 s)</span></div>
             <div className="stat"><b>{med ? sec(med) : "–"}</b><span>segundos, la mediana</span></div>
             <div className="stat"><b>{results.filter((r) => r.verdict === "exact").length}</b><span>exactas</span></div>
           </div>
@@ -325,8 +383,8 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
           {results.some((r) => r.verdict === "zeros") && <span className="small muted">Hubo un error de ceros: di la cifra en voz alta con su unidad ("catorce coma siete millones") antes de escribirla.</span>}
         </div>
         <div className="lesson-foot" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <button className="btn block" onClick={start}>Otra ronda</button>
-          <button className="btn block ghost" onClick={onExit}>Listo</button>
+          <button className="btn block" onClick={() => start()}>Otra ronda</button>
+          <button className="btn block ghost" onClick={() => onExit()}>Listo</button>
         </div>
       </div>
     );
@@ -334,12 +392,14 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
 
   // ------------------------------------------------------------ escena
   if (!scene || !turn) return null;
-  const talking = status === "listen" || status === "react";
+  const talking = !paused && (status === "listen" || status === "react");
   const over = status === "ask" && elapsed > TALK_ON_TIME_MS;
+  // cada pregunta respondida son 3 mensajes: si sobra uno, es la que está en el aire
+  const pending = msgs.length % 3 === 1;
   return (
     <div className="drill talk">
       <div className="drill-top">
-        <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
+        <button className="close" onClick={() => onExit(results.length > 0 && results.length < round.length * TALK_TURNS ? { done: results.length, total: round.length * TALK_TURNS } : undefined)} aria-label="Salir"><IconClose /></button>
         <span className="eyebrow" style={{ flex: 1, textAlign: "center" }}>Escena {si + 1} de {round.length}</span>
         <span className="drill-count num">{Math.min(ti + 1, TALK_TURNS)}/{TALK_TURNS}</span>
       </div>
@@ -354,8 +414,8 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
       <div className="talk-log" ref={scroller}>
         {msgs.map((m, k) => (
           m.from === "them" ? (
-            <div key={k} className={`talk-msg them${m.hidden ? " hidden" : ""}`}>
-              {m.hidden ? (
+            <div key={k} className={`talk-msg them${m.hidden || (paused && pending && k === msgs.length - 1) ? " hidden" : ""}`}>
+              {paused && pending && k === msgs.length - 1 ? <span className="talk-listen"><i className="pause-glyph" aria-hidden="true" />Pregunta en pausa</span> : m.hidden ? (
                 <span className="talk-listen">
                   <span className="talk-dots" aria-hidden="true"><i /><i /><i /></span>
                   {status === "listen" ? "Escucha…" : "Haz la cuenta"}
@@ -372,6 +432,18 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
         ))}
         {voiceFailed && <span className="pr-time wrap talk-warn">No se oyó la voz: sube el volumen o saca el modo silencio. Mientras, la pregunta va escrita.</span>}
       </div>
+      {paused ? (
+        <div className="talk-pause" role="status">
+          <span className="pill accent"><i className="pause-glyph" aria-hidden="true" />En pausa</span>
+          <b>{scene.scene.who} te espera</b>
+          <p className="muted">
+            {!pending ? "Al seguir viene la próxima pregunta."
+              : carry.current > 0 ? <>Al seguir repite la pregunta. Tu reloj continúa desde los <span className="num">{sec(carry.current)}</span> s.</>
+              : "Al seguir dice la pregunta de nuevo, desde el comienzo."}
+          </p>
+          <button className="btn block" onClick={unpause}>Seguir</button>
+        </div>
+      ) : (<>
       <div className="talk-answer">
         {status === "end" ? (
           <button className="btn block" onClick={nextScene}>{si + 1 < round.length ? "Siguiente escena" : "Ver cómo te fue"}</button>
@@ -393,6 +465,7 @@ export function Talk({ progress, learned, lastIds, onAnswer, onRound, onExit }: 
       {status !== "end" && (
         <Keypad onDigit={onDigit} onDelete={onDelete} comma disabled={status !== "ask"} onEnter={onEnter} ready={status === "ask" && input !== "" && !input.endsWith(",")} />
       )}
+      </>)}
     </div>
   );
 }

@@ -1,10 +1,11 @@
 // Bajo presión (hito 4·1): intro, cuenta regresiva, la ronda con barra y 3 vidas, y el final con récord.
+// La X o cambiar de app la pausan: el reloj se detiene y el enunciado se esconde. El puntaje se guarda con cada respuesta.
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "../core/facts";
 import { answerText, typedNumber, withinTol } from "../core/generators";
 import {
-  PRESSURE_LIVES, PRESSURE_SETS, START_FACTOR, factorText, limitMs, pickPressure, pressureBest, pressureLast, pressureStart, pressureStep,
-  type PressureDeps, type PressureItem, type PressureSet, type PressureState,
+  HOLD_FOR, PRESSURE_LIVES, PRESSURE_SETS, START_FACTOR, factorText, limitMs, nextPressure, pressureBest, pressureLast, pressureStart, pressureStep,
+  type Held, type PressureDeps, type PressureItem, type PressureSet, type PressureState,
 } from "../core/presion";
 import type { Progress } from "../core/storage";
 import { Prompt, promptLen, type DrillResult } from "../ui/Drill";
@@ -12,17 +13,19 @@ import { haptic } from "../ui/haptics";
 import { IconClose } from "../ui/icons";
 import { Keypad } from "../ui/Keypad";
 import { sfx } from "../ui/sound";
+import { useVisibility } from "../ui/useVisibility";
 
 interface Props {
   progress: Progress;
   /** dependencias por conjunto (null = no se puede jugar todavía) */
   depsOf: (set: PressureSet) => PressureDeps | null;
   onAnswer: (r: DrillResult) => void;
-  onRound: (set: PressureSet, s: PressureState, ms: number) => void;
+  /** el puntaje al día, con cada respuesta; `prev` es lo que devolvió la vez anterior en esta ronda (null la primera) */
+  onRound: (set: PressureSet, s: PressureState, ms: number, prev: number | null, done: boolean) => number;
   onExit: () => void;
 }
 
-type Phase = "intro" | "count" | "run" | "over";
+type Phase = "intro" | "count" | "run" | "pause" | "over";
 
 const sec = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
 const typedText = (s: string) => {
@@ -47,7 +50,15 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
   const [record, setRecord] = useState<number | null>(null);
   const recent = useRef<string[]>([]);
   const t0 = useRef(0);
-  const roundT0 = useRef(0);
+  // tiempo jugado: lo acumulado antes de la última pausa y desde cuándo corre ahora
+  const played = useRef(0);
+  const runT0 = useRef(0);
+  const savedAt = useRef<number | null>(null);
+  // preguntas que se vieron y quedaron en pausa; `left`: la pausa de ahora dejó una
+  const held = useRef<Held[]>([]);
+  const [left, setLeft] = useState(false);
+  // lo que viene después de mostrar una respuesta (se corta al pausar o salir)
+  const after = useRef<ReturnType<typeof setTimeout> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rand = useRef(Math.random);
   const deps = useRef<PressureDeps | null>(null);
@@ -57,7 +68,8 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
 
   const ask = useCallback(() => {
     if (!deps.current) return;
-    const it = pickPressure(deps.current, rand.current, recent.current);
+    const { item: it, held: rest } = nextPressure(deps.current, rand.current, recent.current, held.current);
+    held.current = rest;
     recent.current.push(it.key);
     inputRef.current = "";
     setInput("");
@@ -68,12 +80,10 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
   }, []);
 
   const finishRound = useCallback(() => {
-    const s = stRef.current;
-    setRecord(pressureBest(progress.log, set));
-    onRound(set, s, Math.round(performance.now() - roundT0.current));
     sfx.done();
     setPhase("over");
-  }, [onRound, progress.log, set]);
+  }, []);
+  useEffect(() => () => { if (after.current) clearTimeout(after.current); }, []);
 
   const settle = useCallback((ok: boolean, how: "ok" | "bad" | "time") => {
     if (!item || statusRef.current !== "ask") return;
@@ -88,21 +98,44 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
     stRef.current = next;
     setSt(next);
     setStatusBoth(how);
+    savedAt.current = onRound(set, next, Math.round(played.current + performance.now() - runT0.current), savedAt.current, next.lives <= 0);
     if (ok) {
       if (ms <= item.goalMs) sfx.fast(next.streak); else sfx.ok(next.streak);
-      setTimeout(ask, 260);
+      after.current = setTimeout(ask, 260);
       return;
     }
     setMisses((m) => [...m, item]);
     sfx.bad();
     haptic("bad");
-    setTimeout(() => (next.lives <= 0 ? finishRound() : ask()), 1150);
-  }, [item, ask, finishRound, onAnswer]);
+    after.current = setTimeout(() => (next.lives <= 0 ? finishRound() : ask()), 1150);
+  }, [item, set, ask, finishRound, onAnswer, onRound]);
+
+  const begun = st.score > 0 || st.lives < PRESSURE_LIVES;
+  /** Detiene todo. La pregunta que se estaba viendo se esconde y vuelve más adelante. */
+  const pause = () => {
+    if (phase === "count") { setPhase(begun ? "pause" : "intro"); return; }
+    if (phase !== "run" || stRef.current.lives <= 0) return;
+    if (after.current) clearTimeout(after.current);
+    played.current += performance.now() - runT0.current;
+    const seen = statusRef.current === "ask" && !!item;
+    if (seen) held.current = [...held.current, { item, wait: HOLD_FOR }];
+    setLeft(seen);
+    setPhase("pause");
+  };
+  useVisibility(pause);
+  const resume = () => { setCount(3); setPhase("count"); };
+  /** Cerrar la ronda desde la pausa: vale lo que se alcanzó a jugar. */
+  const close = () => {
+    if (!begun) { onExit(); return; }
+    onRound(set, stRef.current, Math.round(played.current), savedAt.current, true);
+    finishRound();
+  };
 
   // la barra: cuando se acaba, es una vida menos
   useEffect(() => {
     if (phase !== "run" || !item || status !== "ask") return;
-    timer.current = setTimeout(() => settle(false, "time"), limit);
+    // lo que queda, no la barra entera: si la app se vuelve a dibujar a mitad de pregunta, no se regala tiempo
+    timer.current = setTimeout(() => settle(false, "time"), Math.max(0, t0.current + limit - performance.now()));
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [phase, item, n, status, limit, settle]);
 
@@ -111,7 +144,7 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
     if (phase !== "count") return;
     if (count === 0) {
       setPhase("run");
-      roundT0.current = performance.now();
+      runT0.current = performance.now();
       ask();
       return;
     }
@@ -128,7 +161,11 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
     stRef.current = pressureStart();
     setSt(stRef.current);
     setMisses([]);
+    setRecord(pressureBest(progress.log, s));
     recent.current = [];
+    held.current = [];
+    played.current = 0;
+    savedAt.current = null;
     setCount(3);
     setPhase("count");
   };
@@ -212,10 +249,34 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
   if (phase === "count") {
     return (
       <div className="drill">
-        <div className="drill-top"><button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button></div>
+        <div className="drill-top"><button className="close" onClick={() => (begun ? setPhase("pause") : onExit())} aria-label={begun ? "Pausar" : "Salir"}><IconClose /></button></div>
         <div className="stage">
-          <span className="eyebrow">{set === "tablas" ? "Tablas" : "Todo lo aprendido"} · 3 vidas</span>
+          <span className="eyebrow">{begun ? `Sigues con ${st.lives === 1 ? "1 vida" : `${st.lives} vidas`}` : `${set === "tablas" ? "Tablas" : "Todo lo aprendido"} · 3 vidas`}</span>
           <div key={count} className="pr-count num">{count || "¡Ya!"}</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "pause") {
+    const toRecord = record === null ? 0 : record - st.score + 1;
+    return (
+      <div className="drill">
+        <div className="drill-top">
+          <span className="eyebrow" style={{ flex: 1, textAlign: "center" }}>Bajo presión · {set === "tablas" ? "Tablas" : "Todo"}</span>
+        </div>
+        <div className="stage pr-pause">
+          <span className="pill accent"><i className="pause-glyph" aria-hidden="true" />En pausa</span>
+          <div className="pr-score num">{st.score}</div>
+          <span className="pr-pause-of">{st.score === 1 ? "acierto" : "aciertos"}{toRecord > 0 ? `, ${toRecord} más y es récord` : st.score > 0 ? ", ya es tu récord" : ""}</span>
+          <span className="pr-lives big" aria-label={`${st.lives} vidas`}>
+            {Array.from({ length: PRESSURE_LIVES }, (_, k) => <i key={k} className={k < st.lives ? "on" : "lost still"} />)}
+          </span>
+          <p className="muted">{left ? "El reloj está detenido. Al seguir sale otra pregunta, y la que dejaste vuelve un poco después." : "El reloj está detenido. Al seguir tienes 3, 2, 1 para volver a entrar en ritmo."}</p>
+        </div>
+        <div className="lesson-foot mode-foot">
+          <button className="btn block" onClick={resume}>Seguir</button>
+          <button className="btn block ghost" onClick={close}>{begun ? "Terminar y guardar" : "Salir"}</button>
         </div>
       </div>
     );
@@ -264,7 +325,7 @@ export function Pressure({ progress, depsOf, onAnswer, onRound, onExit }: Props)
   return (
     <div className="drill pressure">
       <div className="drill-top">
-        <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
+        <button className="close" onClick={() => (begun ? pause() : onExit())} aria-label={begun ? "Pausar" : "Salir"}><IconClose /></button>
         <span className="pr-lives big" aria-label={`${st.lives} vidas`}>
           {Array.from({ length: PRESSURE_LIVES }, (_, k) => <i key={k} className={k < st.lives ? "on" : "lost"} />)}
         </span>
