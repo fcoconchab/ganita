@@ -148,6 +148,7 @@ function partWords(p: PromptPart, millions: boolean): string {
   if ("op" in p) return OP_WORD[p.op] ?? spokenText(p.op);
   if ("w" in p) return p.w === "→" ? "," : p.w === "US$" ? "en dólares," : spokenText(p.w, millions);
   if ("br" in p) return ",";
+  if ("board" in p) return ""; // la grilla no se dice: la lección no entra a De oído
   if ("rad" in p) return `${ROOT_WORD[p.n] ?? `raíz de índice ${intWords(p.n)} de`} ${numberWords(p.rad)}`;
   return fractionWords(p.frac[0], p.frac[1]);
 }

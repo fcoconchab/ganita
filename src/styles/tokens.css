@@ -18,6 +18,9 @@
   --good-soft: rgba(111, 207, 151, 0.14);
   --bad: #ef7a6b;          /* error */
   --bad-soft: rgba(239, 122, 107, 0.14);
+  /* los 4 colores del cuadrado mágico (con el azafrán y el salvia) */
+  --sky: #86b6f2;
+  --rose: #e39ac4;
 
   /* rangos de dominio */
   --r-nuevo: #233047;
@@ -42,7 +45,7 @@
     --bg: #f3f4f7; --bg-2: #e9ecf1; --surface: #ffffff; --surface-2: #e4e8ef; --line: #dde1e8;
     --ink: #172033; --ink-2: #4e5a6e; --ink-3: #667083;
     --accent: #b35f00; --accent-ink: #ffffff; --accent-soft: rgba(190, 104, 8, 0.13);
-    --good: #2a8052; --good-soft: rgba(47, 143, 91, 0.12); --bad: #c8503f; --bad-soft: rgba(200, 80, 63, 0.12);
+    --good: #2a8052; --good-soft: rgba(47, 143, 91, 0.12); --bad: #c8503f; --bad-soft: rgba(200, 80, 63, 0.12); --sky: #2b66ad; --rose: #a2417d;
     --r-nuevo: #e4e7ed; --r-aprendiz: #e9c48a; --r-fluido: #9fd1b4; --r-automatico: #4fa679; --r-maquina: #c9781a; --r-ink-soft: rgba(23, 32, 51, 0.78);
     --shadow: 0 10px 30px rgba(40, 30, 10, 0.12);
     color-scheme: light;
@@ -52,7 +55,7 @@
   --bg: #f3f4f7; --bg-2: #e9ecf1; --surface: #ffffff; --surface-2: #e4e8ef; --line: #dde1e8;
   --ink: #172033; --ink-2: #4e5a6e; --ink-3: #667083;
   --accent: #b35f00; --accent-ink: #ffffff; --accent-soft: rgba(190, 104, 8, 0.13);
-  --good: #2a8052; --good-soft: rgba(47, 143, 91, 0.12); --bad: #c8503f; --bad-soft: rgba(200, 80, 63, 0.12);
+  --good: #2a8052; --good-soft: rgba(47, 143, 91, 0.12); --bad: #c8503f; --bad-soft: rgba(200, 80, 63, 0.12); --sky: #2b66ad; --rose: #a2417d;
   --r-nuevo: #e4e7ed; --r-aprendiz: #e9c48a; --r-fluido: #9fd1b4; --r-automatico: #4fa679; --r-maquina: #c9781a; --r-ink-soft: rgba(23, 32, 51, 0.78);
   --shadow: 0 10px 30px rgba(40, 30, 10, 0.12);
   color-scheme: light;

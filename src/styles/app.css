@@ -1766,6 +1766,134 @@ button.hd-tile:disabled { opacity: .35; }
 .show-art .hd-tiles { --w: 38px; }
 .keypad.choice .key.word.fig, .answer.word.fig { font-family: var(--display); font-weight: 550; }
 .keypad.choice .key.word.fig { font-size: 24px; }
+/* El cuadrado mágico: la grilla, el recorrido y sus colores (uno por grupo) */
+.mg-grid { --mg: 56px; --gap: 7px; position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(4, var(--mg)); gap: var(--gap); justify-content: center; margin: 0 auto; }
+.mg-grid .g1, .mg-path .g1, .mg-dots .g1 { --g: var(--accent); }
+.mg-grid .g2, .mg-path .g2, .mg-dots .g2 { --g: var(--good); }
+.mg-grid .g3, .mg-path .g3, .mg-dots .g3 { --g: var(--sky); }
+.mg-grid .g4, .mg-path .g4, .mg-dots .g4 { --g: var(--rose); }
+.mg-split .g4, .visual b.g4 { color: var(--rose); }
+.mg-cell { position: relative; display: grid; place-items: center; width: var(--mg); height: var(--mg); padding: 0; border: 0; border-radius: calc(var(--mg) * .24); font-family: var(--display); font-size: calc(var(--mg) * .46); line-height: 1; font-weight: 550; letter-spacing: -0.01em; color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: background .25s, color .25s, box-shadow .25s, opacity .3s, transform .3s var(--ease); touch-action: manipulation; }
+.visual .mg-cell { background: var(--bg-2); }
+.visual .mg-grid { --mg: min(52px, calc((100dvh - 500px) / 4)); }
+.mg-cell small { position: absolute; left: calc(var(--mg) * .13); top: calc(var(--mg) * .1); font-family: var(--body); font-size: max(10px, calc(var(--mg) * .2)); font-weight: 800; letter-spacing: 0; line-height: 1; color: var(--g); }
+.mg-grid.mg-is-tint .mg-cell { background: color-mix(in srgb, var(--g) 13%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 34%, transparent); }
+.mg-cell.mg-is-own { background: color-mix(in srgb, var(--g) 20%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 40%, transparent); }
+.mg-grid.mg-is-solid .mg-cell { background: color-mix(in srgb, var(--g) 24%, var(--surface)); }
+.mg-v, .mg-cell small { z-index: 2; }
+.mg-v { position: relative; animation: mg-in .28s var(--ease); }
+@keyframes mg-in { from { opacity: 0; transform: scale(.6); } }
+.mg-cell.mg-is-just { transform: scale(1.06); z-index: 1; box-shadow: inset 0 0 0 2px var(--accent); }
+.mg-grid.mg-is-tint .mg-cell.mg-is-just { box-shadow: inset 0 0 0 2px var(--g); }
+.mg-cell.mg-is-up { color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.mg-grid .mg-cell.mg-is-dim { opacity: .32; }
+.mg-grid .mg-cell.mg-is-lit { transform: scale(1.05); background: color-mix(in srgb, var(--g) 42%, var(--surface)); box-shadow: inset 0 0 0 2px var(--g); }
+.mg-grid .mg-cell.mg-is-win { transform: scale(1.06); color: var(--accent-ink); background: var(--accent); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 32%, transparent); }
+
+/* el camino pintado sobre la grilla */
+.mg-path { position: absolute; z-index: 1; pointer-events: none; inset: calc(var(--gap) / -2); width: calc(100% + var(--gap)); height: calc(100% + var(--gap)); }
+.mg-path path { fill: none; stroke: var(--g); stroke-width: .07; stroke-linecap: round; opacity: .42; }
+.mg-path.draw path { stroke-dasharray: 1; animation: mg-draw .3s var(--ease) both; }
+@keyframes mg-draw { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: .42; } }
+
+/* en la pregunta: la casilla marcada; el recorrido entero aparece al fallar */
+.mg-grid.mg-is-ask { --mg: min(58px, calc((100dvh - 494px) / 4)); --gap: 6px; }
+.mg-grid.mg-is-ask .mg-cell.mg-is-hid small { opacity: 0; transition: opacity .3s; }
+.stage.bad .mg-grid.mg-is-ask .mg-cell.mg-is-hid small { opacity: 1; }
+.mg-grid.mg-is-ask .mg-cell.mg-is-hole { background: var(--accent-soft); box-shadow: inset 0 0 0 2.5px var(--accent); }
+.mg-grid.mg-is-ask .mg-is-hole .mg-v { color: var(--accent); }
+.mg-grid.mg-is-ask .mg-is-hole.mg-is-ok { background: var(--good-soft); box-shadow: inset 0 0 0 2.5px var(--good); }
+.mg-grid.mg-is-ask .mg-is-hole.mg-is-ok .mg-v { color: var(--good); }
+.mg-grid.mg-is-ask .mg-is-hole.mg-is-no { background: var(--bad-soft); box-shadow: inset 0 0 0 2.5px var(--bad); animation: shake .35s; }
+.mg-grid.mg-is-ask .mg-is-hole.mg-is-no .mg-v { color: var(--bad); }
+.problem.has-board { flex-direction: column; align-items: center; gap: 12px; font-size: 16px; letter-spacing: 0; }
+.mg-sumto { display: flex; align-items: baseline; gap: 10px; font-family: var(--body); font-size: 16px; font-weight: 700; color: var(--ink-2); }
+.mg-sumto b { font-family: var(--display); font-size: 54px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.stage.bad .problem.has-board { font-size: 16px; gap: 8px; }
+.stage.bad .mg-sumto b, .stage:has(.reveal.route) .mg-sumto b { font-size: 34px; }
+.mg-grid.mg-is-ask .mg-cell.mg-is-fixed { color: var(--ink-2); font-weight: 450; }
+.mg-grid.mg-is-ask .mg-cell.mg-is-fixed small { display: none; }
+.stage.bad .mg-grid.mg-is-ask, .stage:has(.reveal.route) .mg-grid.mg-is-ask { --mg: min(44px, calc((100dvh - 544px) / 4)); }
+
+.mg-dots { display: flex; align-items: center; gap: 7px; font-size: 15px; }
+.mg-dots i { width: 14px; height: 14px; border-radius: 50%; background: var(--g); }
+.mg-dots b { margin-left: 5px; min-width: 9.5em; text-align: left; }
+.mg-split { display: flex; align-items: flex-end; gap: 14px; }
+.mg-split span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mg-split b { font-size: 32px; line-height: 1; font-weight: 600; }
+.mg-split i { font-style: normal; font-size: 20px; color: var(--ink-3); padding-bottom: 3px; }
+.mg-split small { font-family: var(--body); font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+
+/* tarjeta y pantallas del show */
+.mg-grid.mg-is-art { --mg: 42px; --gap: 6px; }
+.mg-grid.mg-is-mid { --mg: min(60px, calc((100dvh - 470px) / 4)); }
+.mg-stage .stage-body.tight.mg-build { gap: 12px; }
+.mg-build .mg-grid { --mg: min(76px, calc((min(100vw, 460px) - 62px) / 4), calc((100dvh - 480px) / 4)); }
+.mg-build .mg-cell.mg-is-full { background: var(--surface-2); }
+.mg-build .mg-cell.mg-is-sel { box-shadow: inset 0 0 0 2.5px var(--accent); background: var(--accent-soft); }
+.mg-build .mg-cell.mg-is-wrong { color: var(--bad); background: var(--bad-soft); box-shadow: inset 0 0 0 2px var(--bad); }
+.mg-goal { width: 100%; max-width: 340px; display: flex; align-items: flex-end; justify-content: space-between; }
+.mg-goal > span:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.mg-goal small { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.mg-goal b { font-size: 60px; line-height: .95; font-weight: 500; color: var(--accent); letter-spacing: -0.02em; }
+.mg-clock { font-size: 18px; color: var(--ink-3); padding-bottom: 5px; }
+.mg-msg { min-height: 1.35em; font-size: 14.5px; font-weight: 700; color: var(--ink-3); }
+.mg-msg.bad { color: var(--bad); }
+.mg-ready .key.fn[aria-label="Listo"] { background: var(--accent); color: var(--accent-ink); font-weight: 800; animation: mg-in .3s var(--ease); }
+.mg-links { display: flex; justify-content: center; gap: 18px; }
+.mg-links .link:disabled { opacity: .4; }
+
+.stage-body.mg-reveal { gap: 12px; justify-content: flex-start; padding-top: 6px; overflow-y: auto; }
+.mg-head { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: auto; }
+.mg-total { position: relative; font-size: 76px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: var(--accent); animation: reveal-pop .7s var(--ease) both; }
+.mg-tapgrid { padding: 6px; border: 0; background: none; color: inherit; }
+.mg-grid.mg-is-big { --mg: min(74px, calc((min(100vw, 460px) - 62px) / 4), calc((100dvh - 480px) / 4)); }
+.mg-sum { min-height: 48px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 21px; white-space: nowrap; }
+.mg-sum small { font-family: var(--body); font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.mg-sum b { color: var(--accent); font-weight: 650; }
+.mg-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.mg-chip { padding: 9px 13px; border-radius: 99px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: background .2s, color .2s; }
+.mg-chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.mg-foot { flex-direction: row; }
+.mg-foot .btn { flex: 1; }
+
+.mg-walk { gap: 22px; }
+.mg-walk .mg-grid { --mg: min(76px, calc((min(100vw, 460px) - 62px) / 4), calc((100dvh - 330px) / 4)); }
+.mg-walk .mg-cell small { font-size: calc(var(--mg) * .27); }
+.mg-grid .mg-cell.mg-is-next { box-shadow: inset 0 0 0 2.5px var(--g); }
+.mg-grid .mg-cell.mg-is-shake { animation: shake .35s; background: var(--bad-soft); box-shadow: inset 0 0 0 2px var(--bad); }
+.mg-next { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mg-next small { font-size: 14px; font-weight: 700; color: var(--ink-3); }
+.mg-next b { font-size: 84px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; animation: mg-in .25s var(--ease); }
+.mg-move { min-height: 2.7em; max-width: 19em; font-size: 16.5px; font-weight: 650; color: var(--ink-2); }
+.mg-laps { width: 36px; display: flex; justify-content: flex-end; gap: 5px; }
+.mg-laps i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.mg-laps i.on { background: var(--good); }
+.mg-laps i.now { background: var(--accent); }
+/* pantallas bajas (iPhone SE): el número más chico, para que la grilla respire */
+@media (max-height: 700px) {
+  .mg-goal b { font-size: 44px; }
+  .mg-total { font-size: 54px; }
+  .mg-stage .stage-body.tight.mg-build, .stage-body.mg-reveal { gap: 8px; }
+  .mg-sumto b { font-size: 36px; }
+  .problem.has-board { gap: 8px; }
+  .mg-grid.mg-is-ask { --mg: 38px; }
+  .mg-is-hole.mg-is-no small, .visual .mg-cell small { display: none; }
+  .stage:has(.reveal.route):has(.has-board) :is(.ask, .mg-sumto, .time-chip, .reveal .eyebrow) { display: none; }
+  .stage.bad .has-board .mg-sumto, .stage.bad:has(.has-board) .ask, .stage.bad:has(.has-board) .reveal .eyebrow { display: none; }
+}
+
+/* pantallas muy bajas (iPhone SE de 2016, zoom de pantalla): la pregunta manda y la grilla cede */
+@media (max-height: 600px) {
+  .mg-grid.mg-is-ask { --mg: 33px; }
+  .stage.bad .problem.has-board, .stage:has(.reveal.route) .problem.has-board { display: none; }
+  .mg-build .mg-grid { --mg: 32px; }
+  .mg-goal small, .stage:has(.has-board) .ask { display: none; }
+  .mg-grid.mg-is-big { --mg: 28px; }
+  .mg-stage .stage-body:has(.stage-pick) .stage-title { display: none; }
+  .mg-stage .stage-body .btn { flex: none; }
+}
+
 /* los shows: con botón abajo, el contenido va al medio del espacio libre */
 .stage-body > :first-child:has(~ .stage-foot) { margin-top: auto; }
 .stage-body > .pill { align-self: center; }

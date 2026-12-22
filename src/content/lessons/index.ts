@@ -53,12 +53,13 @@ import { filtroLesson } from "./filtro";
 import { nueveLesson } from "./nueve";
 import { onceLesson } from "./once";
 import { escondidoLesson } from "./escondido";
+import { magicoLesson } from "./magico";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
   compLesson, complementLesson, distLesson, soltarLesson,
   divLesson, fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
-  cubicaLesson, quintaLesson,
+  cubicaLesson, quintaLesson, magicoLesson,
   nikLesson, dsqLesson, sq2Lesson,
   dosLesson, ajusteLesson, casiLesson, cotasLesson,
   filtroLesson, nueveLesson, onceLesson, escondidoLesson,

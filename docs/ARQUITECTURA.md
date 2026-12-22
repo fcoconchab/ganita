@@ -198,6 +198,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Verificar (hito 6·2):** 4 lecciones del tramo 5 con generadores en `src/core/verificar.ts` (solo importa tipos de `generators.ts`) y visuales en `visualsVerificar.tsx`; operación nueva `ver`. Descartar alternativas y "¿Pasa la prueba?" se responden con botones (`keys`). El dígito escondido es la prueba del 9 al revés (`missing`) y tiene show propio (`HIDDEN_SHOW`, modo con público en `HiddenStage`). Las 4 quedan fuera de Elige la ruta, De oído y Bajo presión (`VERIFICAR_LESSONS`).
 
+**Cuadrado mágico (show S):** lección del grupo Shows con generador en `src/core/magico.ts` (base, recorrido, reparto y revisión de líneas) y visuales en `visualsMagico.tsx`. Un enunciado con `{ board }` muestra la grilla (`MagicGrid`) y la respuesta se escribe dentro de la casilla marcada. El show (`MAGIC_SHOW`) tiene su pantalla (`MagicStage`: ensayo y con público) y el recorrido la suya (`MagicPathStage`). Queda fuera de Elige la ruta, De oído y Bajo presión (`MAGICO_LESSONS`).
+
 **Guarda y calcula (hito M):** tarjeta propia en Hoy, fuera de la sesión. 10 rondas: un número aparece 2 s, se esconde (•.•••) y se opera con él. El nivel (3 a 7 cifras) sale del registro (`src/core/guarda.ts`, modo `guarda`, clave `g:<cifras>`): sube cuando las últimas 10 rondas del nivel tienen 7 o más bien.
 
 ---
@@ -269,6 +271,7 @@ ganita/
 │   │   ├── estimar.ts        Estimar: dos cifras, corregir el redondeo, dividir por casi redondo y cotas
 │   │   ├── calibra.ts        Calibración: escala de ceros, rangos y veredictos
 │   │   ├── verificar.ts      Verificar: alternativas, pruebas del 9 y del 11 y el dígito escondido
+│   │   ├── magico.ts         Cuadrado mágico de 4 × 4: recorrido, reparto y revisión de líneas
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
@@ -369,6 +372,8 @@ intro (al que hace el show)  →  pick (al espectador)  →  power (a todos)    
                                                           la potencia cifra por cifra; potencia y tu tiempo;
                                                           el reloj parte al terminar   "Cómo lo hice" opcional
 ```
+
+El cuadrado mágico cambia el medio: intro, número del público, llenar la grilla (en pantalla o en papel) y revelación con las líneas que se encienden.
 
 La pantalla queda encendida durante el show (Wake Lock, si el navegador lo permite). Los shows en vivo no se guardan; los ensayos sí (modo `show`).
 

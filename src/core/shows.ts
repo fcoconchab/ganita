@@ -6,7 +6,7 @@ import type { LogEntry } from "./storage";
 
 /** Shows de raíces (con potencias del Arsenal). */
 export type RootShowId = "cubica" | "quinta";
-export type ShowId = RootShowId | "fecha" | "escondido";
+export type ShowId = RootShowId | "fecha" | "escondido" | "magico";
 
 export interface Show {
   id: RootShowId;
@@ -67,17 +67,29 @@ export const HIDDEN_SHOW = {
   goalMs: 10000,
 };
 
+/** El cuadrado mágico: el público da un número y todas las líneas suman ese número. Se ensaya el cuadrado entero. */
+export const MAGIC_SHOW = {
+  id: "magico" as const,
+  lessonId: "magico",
+  techniqueId: "mem.cuadrado-magico-4-x-4",
+  title: "Cuadrado mágico",
+  pitch: "Alguien te dice un número. Tú llenas una grilla de 4\u00a0×\u00a04 y todo suma ese número: filas, columnas, diagonales y esquinas.",
+  /** 16 casillas y una sola cuenta */
+  goalMs: 45000,
+};
+
 /** Shows sin potencias del Arsenal, con su propio modo con público. */
-const OTHER = { fecha: DATE_SHOW, escondido: HIDDEN_SHOW };
+const OTHER = { fecha: DATE_SHOW, escondido: HIDDEN_SHOW, magico: MAGIC_SHOW };
+const isOther = (id: ShowId): id is keyof typeof OTHER => id in OTHER;
 
 /** Meta de cada show. */
-export const showGoal = (id: ShowId) => (id === "fecha" || id === "escondido" ? OTHER[id].goalMs : SHOW_GOAL_MS);
+export const showGoal = (id: ShowId) => (isOther(id) ? OTHER[id].goalMs : SHOW_GOAL_MS);
 
 /** Título y técnica de un show. */
-export const showMeta = (id: ShowId) => (id === "fecha" || id === "escondido" ? OTHER[id] : SHOW_BY_ID[id]);
+export const showMeta = (id: ShowId) => (isOther(id) ? OTHER[id] : SHOW_BY_ID[id]);
 
 /** Cómo se nombra cada respuesta de un show: "bajo 10 segundos por fecha". */
-export const showUnit = (id: ShowId) => (id === "fecha" ? "fecha" : id === "escondido" ? "dígito" : "raíz");
+export const showUnit = (id: ShowId) => (id === "fecha" ? "fecha" : id === "escondido" ? "dígito" : id === "magico" ? "cuadrado" : "raíz");
 /** Preguntas de un ensayo. */
 export const REHEARSAL_COUNT = 5;
 

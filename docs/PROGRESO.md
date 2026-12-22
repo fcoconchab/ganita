@@ -20,9 +20,10 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
-| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR abierto). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
+| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
+| S · Show del cuadrado mágico | PR 35 abierto (22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
 
@@ -41,6 +42,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Hacer la lección desde la tarjeta A2 del Arsenal y revisar las rejillas del "por qué" y de la regla.
 - [ ] Calibrar: meta del repaso 3 s (la del A2); si el jefe sale muy fácil, subirle el reloj o el puntaje.
 - [ ] Usar 3 días sin bloqueos.
+
+**Para cerrar el show del cuadrado mágico (Francisco, en el iPhone real)**
+- [ ] Hacer el recorrido (3 vueltas) hasta terminar la tercera sin ayuda, y después la lección.
+- [ ] Ensayar 5 cuadrados y calibrar la meta de 45 s (la puso Claude, sin tiempos reales).
+- [ ] Hacerlo ante una persona, una vez en pantalla y una en papel.
 
 **Para cerrar el hito 1a (Francisco, en el iPhone real)**
 - [ ] Hacer las 3 lecciones nuevas (×5/×25/×125, ×9/×99, cuadrados en 5) y pasar correcciones con capturas.
@@ -179,6 +185,24 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-22 · Thread "Construir show del cuadrado mágico" · show 4 × 4
+
+**Hecho**
+- Show nuevo: del 34 al 999, todo suma el número que te dan. Ficha en `docs/ROADMAP.md`.
+- Recorrido en 3 vueltas, lección de 6 pasos, ensayo con récord y modo con público (en pantalla o en papel) con la revelación línea por línea.
+- Técnica `mem.cuadrado-magico-4-x-4` en el catálogo (142) y una fila en el árbol de Memoria y fechas.
+- Colores nuevos `--sky` y `--rose` en `tokens.css`, para los 4 grupos del recorrido.
+
+**Decisiones:** se enseña primero el truco (todo a las 4 últimas) y después el reparto entre 4, que lo disimula. La lección no entra a Elige la ruta, De oído ni Bajo presión. En público, las casillas se llenan solas con el número que sigue si solo tocas las vacías: el que mira ve una grilla que se arma rápido y tú pones el recorrido. En el ensayo, solo la primera entrega cuenta. El juego de calibración no se tocó. Sin cambio de formato (`ganita:v2`).
+
+**Verificado:** 450 tests (+11 en `tests/magico.test.ts`) y build sin errores; los 966 cuadrados posibles revisados en un test. Jugado en Chromium en 390 × 844, 375 × 667, 430 × 932 y 320 × 568, en oscuro y claro y con movimiento reducido, y revisadas las 5 pestañas.
+
+**Confianza:** alta en la matemática. La grilla y el templo se confirmaron en Wikipedia; la fecha del cuadrado no aparece, así que la app no la dice. Media en la meta de 45 s.
+
+**Visto de paso:** en 320 px de ancho la tarjeta del dólar en Mundo se corta a la derecha (es anterior a este cambio; no se corrigió).
+
+**Pendiente:** probar en el iPhone y hacerlo ante una persona.
+
 ### 2026-12-22 · Thread "Guardar avance en Presión y Conversación" · los dos modos con pausa
 
 Pendiente que dejó el PR 32.

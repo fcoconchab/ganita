@@ -8,6 +8,7 @@ import { GRANDES_GENERATORS } from "./grandes";
 import { MEMORIA_GENERATORS } from "./memoria";
 import { ESTIMAR_GENERATORS } from "./estimar";
 import { VERIFICAR_GENERATORS } from "./verificar";
+import { MAGICO_GENERATORS, type MagicBoard } from "./magico";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -19,8 +20,8 @@ export type HintPart = string | { hl: string };
  */
 export type Op = "×" | "²" | "^" | "√" | "+" | "−" | "÷" | "/" | "%" | "→";
 
-/** Pieza del enunciado: número (string), operador, palabra, fracción apilada, salto de línea o raíz (índice y número). */
-export type PromptPart = string | { op: string } | { w: string } | { frac: [string, string] } | { br: true } | { rad: string; n: number };
+/** Pieza del enunciado: número (string), operador, palabra, fracción apilada, salto de línea, raíz (índice y número) o la grilla del cuadrado mágico. */
+export type PromptPart = string | { op: string } | { w: string } | { frac: [string, string] } | { br: true } | { rad: string; n: number } | { board: MagicBoard };
 
 export interface Display {
   parts: PromptPart[];
@@ -1004,4 +1005,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...MEMORIA_GENERATORS,
   ...ESTIMAR_GENERATORS,
   ...VERIFICAR_GENERATORS,
+  ...MAGICO_GENERATORS,
 };
