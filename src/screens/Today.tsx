@@ -49,7 +49,7 @@ const saludo = (t: number) => {
 function todayMarks(p: Progress, now: number): Mark[] {
   const today = dayKey(now);
   return p.log
-    .filter((e) => e.mode !== "previo" && dayKey(e.at) === today)
+    .filter((e) => e.mode !== "previo" && e.mode !== "calibra" && dayKey(e.at) === today)
     .slice(-40)
     .map((e) => {
       const f = FACT_BY_ID[e.key];

@@ -7,6 +7,8 @@ import { CHILE_LESSON_IDS, LESSONS } from "../content/lessons";
 import { lessonPacing } from "../core/ladder";
 import { IconLock, IconRefresh } from "../ui/icons";
 import type { RatesState } from "../ui/rates";
+import { CAL_ROUND, calSummary, historyText } from "../core/calibra";
+import { CalMark } from "./Calibra";
 import { Node } from "./Learn";
 
 interface Props {
@@ -17,6 +19,7 @@ interface Props {
   onRefresh: () => void;
   onTechnique: (id: string) => void;
   onRound: () => void;
+  onCalibra: () => void;
 }
 
 /** Preguntas de la Ronda Chile. */
@@ -59,13 +62,14 @@ function Spark({ serie }: { serie: Quote[] }) {
   );
 }
 
-export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique, onRound }: Props) {
+export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique, onRound, onCalibra }: Props) {
   const lessons = CHILE_LESSON_IDS.map((id) => LESSONS.find((l) => l.id === id)!);
   const learned = lessons.filter((l) => progress.lessons[l.id]);
   const status = ratesStatus(rates, now, ratesState === "fallo");
   const ua = ufAnchor(rates.uf.value);
   const da = dolarAnchor(rates.dolar.value);
   const next = lessonPacing(progress, LESSONS, now).next;
+  const cal = calSummary(progress.log);
   const firstNew = lessons.find((l) => !progress.lessons[l.id]);
 
   return (
@@ -129,6 +133,22 @@ export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique
         {learned.length
           ? <button className="btn block" onClick={onRound}>Jugar la ronda</button>
           : <div className="m-locked"><IconLock /><span>Se abre con tu primera lección de abajo</span></div>}
+      </div>
+
+      <div className="card cb-mundo">
+        <div className="row">
+          <CalMark size={68} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span className="eyebrow">Calibración</span>
+            <h3 className="card-title" style={{ fontSize: 21 }}>¿Aciertas tanto como crees?</h3>
+          </div>
+        </div>
+        <p className="small muted">
+          {cal.n
+            ? `Prometes 90% y aciertas ${Math.round((cal.hits / cal.n) * 100)}%. ${historyText(cal)}`
+            : "Das un piso y un techo para un dato que no sabes. Sirve para entrevistas y reuniones, cuando te piden una cifra y hay que decir qué tan segura es."}
+        </p>
+        <button className="btn ghost block" onClick={onCalibra}>Jugar {CAL_ROUND} datos</button>
       </div>
 
       {GROUPS.map((g) => (

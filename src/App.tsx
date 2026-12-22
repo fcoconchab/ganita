@@ -6,6 +6,8 @@ import { pressureKey, pressureReady, type PressureDeps, type PressureSet } from 
 import { EarIntro } from "./screens/EarIntro";
 import { Pressure } from "./screens/Pressure";
 import { Talk } from "./screens/Talk";
+import { Calibra } from "./screens/Calibra";
+import { calEntry } from "./core/calibra";
 import { TALK_ROUND_KEY, talkLastIds } from "./core/conversa";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, unlockedTiers, type Items, type Question } from "./core/session";
@@ -66,6 +68,8 @@ type View =
   | { type: "ear" }
   | { type: "pressure" }
   | { type: "talk" }
+  /** juego de calibración; al salir se vuelve a la pestaña o ficha desde donde se abrió */
+  | { type: "calibra"; back?: View }
   | { type: "settings" }
   | { type: "times" };
 
@@ -492,6 +496,23 @@ export default function App() {
     );
   }
 
+  if (view.type === "calibra") {
+    return (
+      <div className="app">
+        <Calibra
+          progress={progress}
+          onBet={(b) => { const at = Date.now(); setProgress((p) => ({ ...p, log: appendLog(p.log, calEntry(b, p.log, at)) })); }}
+          onRound={() => setProgress((p) => {
+            const today = dayKey(Date.now());
+            return { ...p, stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 } };
+          })}
+          onCotas={() => setView({ type: "technique", id: "cotas", back: view })}
+          onExit={() => setView(view.back ?? { type: "tabs" })}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "paper") {
     return (
       <div className="app">
@@ -601,6 +622,7 @@ export default function App() {
           onLesson={(id) => setView({ type: "lesson", id, from: "technique", back: view.back })}
           onReview={reviewTechnique}
           onOpen={(id) => setView({ type: "technique", id, back: view.back })}
+          onCalibra={() => setView({ type: "calibra", back: view })}
         />
       </div>
     );
@@ -690,6 +712,7 @@ export default function App() {
           onMundo={() => setTab("mundo")}
           onCase={(id) => setView({ type: "case", id, from: "aprender" })}
           onPaper={() => setView({ type: "paper" })}
+          onCalibra={() => setView({ type: "calibra" })}
         />
       )}
       {tab === "shows" && (
@@ -707,6 +730,7 @@ export default function App() {
           onRefresh={() => void refreshRates()}
           onTechnique={(id) => setView({ type: "technique", id })}
           onRound={startRound}
+          onCalibra={() => setView({ type: "calibra" })}
         />
       )}
       <nav className="tabbar five">
