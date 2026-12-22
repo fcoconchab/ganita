@@ -5,7 +5,7 @@ import { FACT_BY_ID } from "./facts";
 import { routeKey } from "./route";
 import type { Items } from "./session";
 import { newItem, relearn, review } from "./srs";
-import { OPEN_KEY, appendLog, dayKey, store, type KV, type LogMode, type Progress } from "./storage";
+import { OPEN_KEY, appendLog, dayKey, store, type KV, type LogEntry, type LogMode, type Progress } from "./storage";
 
 /** Una respuesta, como la entrega el Drill. */
 export interface AnswerLike {
@@ -57,6 +57,20 @@ export function recordAnswer(p: Progress, r: AnswerLike, at: number, targetMs: n
     items = { ...p.items, [r.key]: review(round.before[r.key] ?? newItem(at), { ok: agg.ok, ms: agg.ms, at }, targetMs) };
   }
   return { ...p, log, stats, items };
+}
+
+/**
+ * El puntaje de una ronda con entrada propia en el registro (Bajo presión, Conversación), al día con cada respuesta.
+ * `prev` es el momento en que se guardó la vez anterior: esa entrada se reemplaza, así la ronda queda una sola vez
+ * con lo que se alcanzó a jugar. El día cuenta desde la primera respuesta; la sesión, solo al terminar (`done`). No muta.
+ */
+export function putRound(p: Progress, e: LogEntry, prev: number | null, done: boolean): Progress {
+  const log = prev === null ? p.log : p.log.filter((x) => !(x.at === prev && x.key === e.key));
+  return {
+    ...p,
+    log: appendLog(log, e),
+    stats: { ...p.stats, days: withDay(p.stats.days, dayKey(e.at)), sessions: p.stats.sessions + (done ? 1 : 0) },
+  };
 }
 
 // ---------------------------------------------------------------- sesión a medias

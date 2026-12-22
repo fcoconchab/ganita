@@ -8,13 +8,13 @@ import { Pressure } from "./screens/Pressure";
 import { Talk } from "./screens/Talk";
 import { Calibra } from "./screens/Calibra";
 import { calEntry } from "./core/calibra";
-import { TALK_ROUND_KEY, talkLastIds } from "./core/conversa";
+import { TALK_ROUND_KEY, loadTalk, openTalkToday, saveTalk, talkLastIds, talkScore } from "./core/conversa";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, unlockedTiers, type Items, type Question } from "./core/session";
-import { loadOpen, nextOpen, openToday, recordAnswer, saveOpen, withDay, type SessionMark } from "./core/sesion";
+import { loadOpen, nextOpen, openToday, putRound, recordAnswer, saveOpen, withDay, type SessionMark } from "./core/sesion";
 import { newItem, review } from "./core/srs";
 import { mergeProgress } from "./core/backup";
-import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type Progress, type Settings as SettingsT } from "./core/storage";
+import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type LogEntry, type Progress, type Settings as SettingsT } from "./core/storage";
 import { CHILE_LESSON_IDS, LESSONS } from "./content/lessons";
 import { VISUALS } from "./content/lessons/visuals";
 import { CONFUSES, META, TREES, longRouteOf } from "./content/learn";
@@ -137,6 +137,10 @@ export default function App() {
   const [openRaw, setOpen] = useState(() => loadOpen());
   const open = openToday(openRaw, now);
   useEffect(() => saveOpen(openRaw), [openRaw]);
+  // la ronda de Conversación a medias, con sus cifras, para seguirla hoy en la misma pregunta
+  const [talkRaw, setTalk] = useState(() => loadTalk());
+  const talkOpen = openTalkToday(talkRaw, now);
+  useEffect(() => saveTalk(talkRaw), [talkRaw]);
   const [saved, setSaved] = useState<{ title: string; sub: string } | null>(null);
   useEffect(() => {
     if (!saved) return;
@@ -192,6 +196,19 @@ export default function App() {
     const at = Date.now();
     setProgress((p) => ({ ...p, stats: countSession(p, at) }));
     setOpen((o) => (!daily && o?.marks.length ? o : null));
+  };
+
+  /**
+   * Bajo presión y Conversación: el puntaje de la ronda, al día con cada respuesta. Devuelve el momento en que quedó
+   * guardado, que la pantalla entrega la vez siguiente (`prev`) para reemplazarlo.
+   */
+  const keepRound = (e: Omit<LogEntry, "at">, prev: number | null, done: boolean): number => {
+    const at = Date.now();
+    const today = dayKey(at);
+    const dayDone = progress.stats.days.includes(today);
+    setProgress((p) => putRound(p, { at, ...e }, prev, done));
+    setOpen((o) => (done ? (o?.marks.length ? o : null) : nextOpen(o, today, dayDone)));
+    return at;
   };
 
   const changeSettings = (s: Partial<SettingsT>) => setProgress((p) => ({ ...p, settings: { ...p.settings, ...s } }));
@@ -477,15 +494,7 @@ export default function App() {
           progress={progress}
           depsOf={pressureDeps}
           onAnswer={onAnswer}
-          onRound={(set, s, ms) => setProgress((p) => {
-            const at = Date.now();
-            const today = dayKey(at);
-            return {
-              ...p,
-              log: appendLog(p.log, { at, key: pressureKey(set), a: s.score, b: s.bestStreak, ms, ok: s.score > 0, mode: "presion" }),
-              stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
-            };
-          })}
+          onRound={(set, s, ms, prev, done) => keepRound({ key: pressureKey(set), a: s.score, b: s.bestStreak, ms, ok: s.score > 0, mode: "presion" }, prev, done)}
           onExit={() => { setView({ type: "tabs" }); setTab("hoy"); }}
         />
       </div>
@@ -500,16 +509,17 @@ export default function App() {
           learned={(id) => !!progress.lessons[id]}
           lastIds={talkLastIds(progress.log)}
           onAnswer={onAnswer}
-          onRound={(r) => setProgress((p) => {
-            const at = Date.now();
-            const today = dayKey(at);
-            return {
-              ...p,
-              log: appendLog(p.log, { at, key: TALK_ROUND_KEY, a: r.ok, b: r.onTime, answer: r.total, ms: r.ms, ok: r.ok > 0, mode: "conversa" }),
-              stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
-            };
-          })}
-          onExit={() => { setView({ type: "tabs" }); setTab("hoy"); }}
+          open={talkOpen}
+          onRound={(r, prev, done) => {
+            const s = talkScore(r.results);
+            const at = keepRound({ key: TALK_ROUND_KEY, a: s.ok, b: s.onTime, answer: s.total, ms: r.ms, ok: s.ok > 0, mode: "conversa" }, prev, done);
+            setTalk(done ? null : { day: dayKey(at), at, ...r });
+            return at;
+          }}
+          onExit={(half) => {
+            if (half) setSaved({ title: `Vas ${half.done} de ${half.total}`, sub: "Hoy puedes seguir donde quedaste" });
+            setView({ type: "tabs" }); setTab("hoy");
+          }}
         />
       </div>
     );
@@ -707,7 +717,7 @@ export default function App() {
     <div className="app">
       {tab === "hoy" && (
         <Today
-          progress={progress} now={now} open={open}
+          progress={progress} now={now} open={open} talkOpen={talkOpen}
           onDiagnostic={() => startDiagnostic("A1")}
           onSession={startDaily}
           onLesson={(id) => setView({ type: "lesson", id, from: "tabs" })}
