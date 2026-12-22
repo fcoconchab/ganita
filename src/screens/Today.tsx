@@ -12,7 +12,7 @@ import { LessonIcon } from "../ui/LessonIcon";
 import { guardaRecent } from "../core/guarda";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
-import { talkLast } from "../core/conversa";
+import { TALK_TURNS, talkLast, type OpenTalk } from "../core/conversa";
 import { IconCase, IconChevron, IconEar, IconHold, IconPressure, IconRoute, IconSettings, IconTalk } from "../ui/icons";
 import { earRecent } from "../core/oido";
 import { pressureBest } from "../core/presion";
@@ -24,6 +24,8 @@ interface Props {
   now: number;
   /** hoy practicaste, pero la sesión quedó a medias */
   open: OpenSession | null;
+  /** ronda de Conversación de hoy que quedó a medias */
+  talkOpen: OpenTalk | null;
   onDiagnostic: () => void;
   onSession: () => void;
   onLesson: (id: string) => void;
@@ -61,7 +63,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, open, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure, onTalk }: Props) {
+export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure, onTalk }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -196,7 +198,7 @@ export function Today({ progress, now, open, onDiagnostic, onSession, onLesson, 
           { id: "guarda", icon: <IconHold />, title: "Guarda y calcula", line: g.played ? `${g.digits} cifras · ${g.ok} de ${g.played}` : `Retén ${g.digits} cifras`, go: onGuarda },
           { id: "oido", icon: <IconEar />, title: "De oído", line: ear.played ? `${ear.ok} de ${ear.played} bien` : "La app te lo dicta", go: onEar },
           { id: "presion", icon: <IconPressure />, title: "Bajo presión", line: best !== null ? `Récord ${best}` : "3 vidas y reloj", go: onPressure },
-          { id: "conversa", icon: <IconTalk />, title: "Conversación", line: talk ? `Última: ${talk.ok} de ${talk.total}` : "Una reunión hablada", go: onTalk },
+          { id: "conversa", icon: <IconTalk />, title: "Conversación", line: talkOpen ? `A medias, ${talkOpen.results.length} de ${talkOpen.scenes.length * TALK_TURNS}` : talk ? `Última: ${talk.ok} de ${talk.total}` : "Una reunión hablada", go: onTalk },
           ...(routeReady(learned) ? [{ id: "ruta", icon: <IconRoute />, title: "Elige la ruta", line: sc.total > 0 ? `${sc.ok} de ${sc.total} bien` : "¿Qué técnica uso?", go: onRoute }] : []),
           ...(caso ? [{ id: "caso", icon: <IconCase />, title: "Mini caso del día", line: casoOk.length ? `Hecho en ${clock(Math.min(...casoOk))}` : caso.title, go: () => onCase(caso.id) }] : []),
         ];

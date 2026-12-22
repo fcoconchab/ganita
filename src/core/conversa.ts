@@ -7,7 +7,7 @@ import { fmt } from "./facts";
 import { tirExact } from "./finanzas";
 import { withinTol, zerosOff, type Tol } from "./generators";
 import { spokenText } from "./palabras";
-import type { LogEntry } from "./storage";
+import { TALK_OPEN_KEY, dayKey, store, type KV, type LogEntry } from "./storage";
 
 /** Escenas por ronda. */
 export const TALK_SCENES = 3;
@@ -290,6 +290,106 @@ export function reaction(v: Verdict, t: Turn, k = 0): string {
 
 /** Cierre de la escena, después de la última reacción. */
 export const CLOSE = ["Gracias, con eso cerramos.", "Listo, muy claro.", "Bien, sigamos con lo demás."];
+
+// ---------------------------------------------------------------- ronda en curso
+
+/** Una pregunta respondida: cómo salió, cuánto tardó y lo que se dijo ("14,7 millones"). */
+export interface TalkAnswer {
+  scene: string;
+  /** pregunta de la escena, desde 0 */
+  k: number;
+  verdict: Verdict;
+  ms: number;
+  said: string;
+}
+
+export interface Msg {
+  from: "them" | "me";
+  text: string;
+  /** pregunta todavía sin responder: no se ve escrita */
+  hidden?: boolean;
+  verdict?: Verdict;
+  ms?: number;
+}
+
+/** Lo ya conversado en la escena `si`: pregunta, respuesta y reacción de cada una. */
+export function transcript(p: PlayedScene, answers: TalkAnswer[], si: number): Msg[] {
+  return answers.flatMap((r) => {
+    const t = p.turns[r.k];
+    const reply = reaction(r.verdict, t, si + r.k);
+    const last = r.k === p.turns.length - 1;
+    return [
+      { from: "them", text: t.text },
+      { from: "me", text: r.said, verdict: r.verdict, ms: r.ms },
+      { from: "them", text: last ? `${reply} ${CLOSE[si % CLOSE.length]}` : reply },
+    ] satisfies Msg[];
+  });
+}
+
+/** Puntaje de lo respondido hasta ahora. */
+export function talkScore(answers: TalkAnswer[]): { ok: number; onTime: number; total: number } {
+  const ok = answers.filter((r) => verdictOk(r.verdict));
+  return { ok: ok.length, onTime: ok.filter((r) => r.ms <= TALK_ON_TIME_MS).length, total: answers.length };
+}
+
+/** Escena y pregunta que siguen después de `n` respuestas. */
+export const talkAt = (n: number) => ({ si: Math.floor(n / TALK_TURNS), ti: n % TALK_TURNS });
+
+/**
+ * Una ronda dejada a medias, con sus cifras: se sigue en la misma pregunta, desde lo ya conversado.
+ * Vive en su propia clave, fuera del progreso: el puntaje de lo respondido ya está en el registro.
+ */
+export interface OpenTalk {
+  day: string;
+  /** momento de la entrada de la ronda en el registro (al seguir, se reemplaza) */
+  at: number;
+  /** tiempo jugado, sin las pausas */
+  ms: number;
+  scenes: { id: string; turns: Turn[] }[];
+  results: TalkAnswer[];
+}
+
+export const openTalkToday = (o: OpenTalk | null, now: number) => (o && o.day === dayKey(now) ? o : null);
+
+export const playedScenes = (o: OpenTalk): PlayedScene[] => o.scenes.map((s) => ({ scene: SCENE_BY_ID[s.id], turns: s.turns }));
+
+const VERDICTS: Verdict[] = ["exact", "close", "zeros", "bad", "skip"];
+const isNum = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+const isTurn = (x: Partial<Turn> | null) =>
+  !!x && typeof x.text === "string" && isNum(x.answer) && !!x.tol && typeof x.tol === "object" && Array.isArray(x.steps)
+  && (x.unit === undefined || typeof x.unit === "string") && (x.scale === undefined || isNum(x.scale));
+
+/** Null si no se puede seguir: dañada, sin nada respondido o ya completa. */
+export function cleanTalk(x: unknown): OpenTalk | null {
+  if (!x || typeof x !== "object") return null;
+  const { day, at, ms, scenes, results } = x as Partial<OpenTalk>;
+  if (typeof day !== "string" || !isNum(at) || !isNum(ms) || !Array.isArray(scenes) || !Array.isArray(results)) return null;
+  if (!scenes.length || !scenes.every((s) => !!s && !!SCENE_BY_ID[s.id] && Array.isArray(s.turns) && s.turns.length === TALK_TURNS && s.turns.every(isTurn))) return null;
+  if (!results.length || results.length >= scenes.length * TALK_TURNS) return null;
+  const inOrder = results.every((r, n) => {
+    const { si, ti } = talkAt(n);
+    return !!r && r.scene === scenes[si].id && r.k === ti && VERDICTS.includes(r.verdict) && isNum(r.ms) && typeof r.said === "string";
+  });
+  return inOrder ? { day, at, ms, scenes, results } : null;
+}
+
+export function loadTalk(kv: KV | null = store()): OpenTalk | null {
+  try {
+    const txt = kv?.getItem(TALK_OPEN_KEY);
+    return txt ? cleanTalk(JSON.parse(txt)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveTalk(o: OpenTalk | null, kv: KV | null = store()) {
+  try {
+    if (o) kv?.setItem(TALK_OPEN_KEY, JSON.stringify(o));
+    else kv?.removeItem?.(TALK_OPEN_KEY);
+  } catch {
+    /* sin almacenamiento: no se podrá seguir, pero el puntaje ya está en el registro */
+  }
+}
 
 /** Lo que dice la voz: la reacción a la respuesta anterior (si hay) y la pregunta, en palabras. */
 export const spoken = (text: string) => spokenText(text);
