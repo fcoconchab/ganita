@@ -42,9 +42,36 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | 4 | **Modos** | Oído (la app dicta) · presión · conversación | Partido en 2 (21-12): **4·1 De oído y Bajo presión publicado** (voz con modo silencio arreglada, PR 22 y 23) · **4·2 Conversación publicado** (PR 24) · falta iPhone y 3 días de uso · ficha abajo |
 | 5 | **Avanzado** | Cuadrados 3-4 dígitos · 3×3 · código fonético · calendario | Partido en 2 (21-12): **5·1 Cuadrados grandes y 3 × 3 publicado** (4 lecciones, PR 25) · **5·2 Código fonético y calendario publicado** (3 lecciones y el show El día de cualquier fecha, PR 26) · falta iPhone y 3 días de uso · fichas abajo |
 | 6 | **Estimar y verificar** | Dos cifras significativas · control del error · dividir por casi redondo · cotas · descartar por tamaño y última cifra · pruebas del 9 y del 11 · show del dígito escondido | Partido en 2 (21-12): **6·1 Estimar publicado** (4 lecciones, PR 27) · **6·2 Verificar publicado** (4 lecciones y el show El dígito escondido, PR 28) · falta iPhone y 3 días de uso · fichas abajo |
-| P | **Pulido general** (21-12) | Hoy con un solo paso a la vez · Aprender con tramos plegables · contraste en claro · lecciones completas en pantalla chica · largo real de la sesión · "Para repasar" y las celdas del Arsenal abren la técnica y su práctica corta · salir a medias no pierde nada (22-12) | Publicado (PR 29 a 31); salir a medias, en PR abierto; falta el visto bueno en iPhone |
+| 7 | **Juego de calibración** (22-12) | Un dato que no sabes, un piso y un techo con 90% de seguridad · mide si aciertas tanto como prometes · 88 datos reales con fuente | Publicado (PR 33) · falta iPhone y 3 días de uso · ficha abajo |
+| P | **Pulido general** (21-12) | Hoy con un solo paso a la vez · Aprender con tramos plegables · contraste en claro · lecciones completas en pantalla chica · largo real de la sesión · "Para repasar" y las celdas del Arsenal abren la técnica y su práctica corta · salir a medias no pierde nada (22-12) | Publicado (PR 29 a 32); falta el visto bueno en iPhone |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito 7 · Juego de calibración
+
+Elegido por Francisco el 22-12-2026 (tarjeta). Sale de la investigación del 16-12 y usa la lección "Entre dos cotas".
+
+**Qué:** aprender a dar una cifra con su rango, como en una entrevista o una reunión, y saber si tus rangos son honestos. La gente sin entrenar promete 90% y acierta entre 23% y 44% (Teigen y Jørgensen, 2005).
+
+| Pieza | Qué es |
+|---|---|
+| Apuesta | Escala de ceros (1.000, 10.000, 100.000…) que parte absurda de ancha. Se baja el techo y se sube el piso arrastrando, con flechas o con − y +. Valores redondos, sin reloj |
+| Prueba de la ruleta | ¿Tu rango o una ruleta que gana 9 de 10? Si prefieres la ruleta, ábrelo; si prefieres tu rango, apriétalo |
+| Revelación | El dato cae en la escala: adentro o a cuánto quedó de tu punta, con año, fuente enlazada y una comparación para acordarse |
+| Resultado | 10 rangos contra el dato en una misma regla, aciertos contra 9, y por cuánto habría que multiplicar el techo y dividir el piso para acertar 9 |
+| Historial | Aciertos contra 90% en los últimos 50 rangos. Un dato repetido no cuenta |
+
+**Cuándo opina:** solo cuando el azar lo explicaría menos de 1 de cada 10 veces. Con 90% real, 7 o menos de 10 sale 7% de las veces; 8 sale con facilidad. Para decir "te sobra ancho" hacen falta 22 de 22.
+
+**Dónde vive:** tarjeta en Mundo, fila en el tramo 5 de Aprender y enlace desde la ficha de Entre dos cotas. Hoy no cambia.
+
+**Banco:** `src/content/datos.ts`. Chile, empresas, mundo y ciencia. Dato sin fuente leída no entra; lo que cambia lleva su año; dos datos que se delatan (población y hogares) nunca salen en la misma ronda.
+
+**Motor:** `src/core/calibra.ts` y `src/screens/Calibra.tsx`. Registro con modo `calibra` y clave `cal:<dato>`; sin cambio de formato del progreso ni de los repasos.
+
+**Listo cuando:** cada comparación del banco verificada con test · jugado en oscuro y claro · probado en el iPhone · 3 rondas de Francisco.
+
+**Fuera del 7:** rangos con otra confianza (50% u 80%) y datos propios.
 
 ### Ficha del hito 6·2 · Verificar
 

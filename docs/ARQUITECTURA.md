@@ -200,6 +200,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 ---
 
+**Calibración (hito 7):** juego fuera de la sesión diaria. Banco en `src/content/datos.ts` (valor, año, fuente y enlace), lógica en `src/core/calibra.ts` (escala, elección de datos, binomial) y pantalla en `Calibra.tsx`. Registra con modo `calibra` y clave `cal:<dato>` (a = piso, b = techo, answer = dato); no toca el repaso.
+
 ## 9. Fases
 
 | Fase | Contenido | Estado |
@@ -263,6 +265,7 @@ ganita/
 │   │   ├── grandes.ts        Grandes ligas: cuadrados de 2, 3 y 4 cifras (arriba-abajo) y multiplicación cruzada
 │   │   ├── memoria.ts        Código fonético (100 palabras) y día de la semana de cualquier fecha (Doomsday)
 │   │   ├── estimar.ts        Estimar: dos cifras, corregir el redondeo, dividir por casi redondo y cotas
+│   │   ├── calibra.ts        Calibración: escala de ceros, rangos y veredictos
 │   │   ├── verificar.ts      Verificar: alternativas, pruebas del 9 y del 11 y el dígito escondido
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos

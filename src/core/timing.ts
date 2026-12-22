@@ -101,7 +101,7 @@ const localStamp = (t: number) => {
 };
 
 const MODE_LABEL: Record<LogEntry["mode"], string> = {
-  review: "sesion", diagnostic: "diagnostico", guided: "guiada", practice: "practica", boss: "jefe", show: "ensayo", guarda: "guarda", caso: "caso", ruta: "ruta", papel: "papel", oido: "oido", presion: "presion", conversa: "conversacion", previo: "previo",
+  review: "sesion", diagnostic: "diagnostico", guided: "guiada", practice: "practica", boss: "jefe", show: "ensayo", guarda: "guarda", caso: "caso", ruta: "ruta", papel: "papel", oido: "oido", presion: "presion", conversa: "conversacion", calibra: "calibracion", previo: "previo",
 };
 
 /**
@@ -113,7 +113,7 @@ export function logToCSV(log: LogEntry[]): string {
   const rows = log.map((e) => {
     const f = FACT_BY_ID[e.key];
     return [
-      localStamp(e.at), e.key, f?.tier ?? "", e.a, e.b, String(e.answer ?? (f?.pow ? f.a ** f.b : e.a * e.b)).replace(".", ","), e.ok ? 1 : 0, Math.round(e.ms),
+      localStamp(e.at), e.key, f?.tier ?? "", String(e.a).replace(".", ","), String(e.b).replace(".", ","), String(e.answer ?? (f?.pow ? f.a ** f.b : e.a * e.b)).replace(".", ","), e.ok ? 1 : 0, Math.round(e.ms),
       MODE_LABEL[e.mode], e.retry ? 1 : 0, e.skip ? 1 : 0,
     ].join(";");
   });

@@ -11,6 +11,7 @@ import { IconCheck, IconChevron } from "../ui/icons";
 import { useKept } from "../ui/kept";
 import { Ring, STEP_COLOR } from "../ui/Ring";
 import { CatalogMap } from "./CatalogMap";
+import { CAL_CONF, calSummary } from "../core/calibra";
 import { CASES, bestCaseMs, casePassed, clock } from "../core/casos";
 
 interface Props {
@@ -23,6 +24,7 @@ interface Props {
   onMundo: () => void;
   onCase: (id: string) => void;
   onPaper: () => void;
+  onCalibra: () => void;
 }
 
 type Lens = "ruta" | "herramientas" | "mapa";
@@ -75,7 +77,7 @@ function Fold({ open, onToggle, mark, markClass = "", title, subtitle, done, tot
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra }: Props) {
   const [lens, setLens] = useKept<Lens>("aprender.lente", "ruta");
   const [goal, setGoal] = useKept<Goal | "todo">("aprender.meta", "todo");
   const [op, setOp] = useKept<OpId>("aprender.op", "mult")
@@ -83,6 +85,7 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
   const [folds, setFolds] = useKept<Record<number, boolean>>("aprender.tramos", {});
   const pace = lessonPacing(progress, LESSONS, now);
   const next = pace.next;
+  const cal = calSummary(progress.log);
   const fits = (l: Lesson) => goal === "todo" || META[l.id].goals.includes(goal);
   const learned = LESSONS.filter((l) => progress.lessons[l.id]).length;
   // con un filtro de meta la lista ya es corta: todo abierto
@@ -175,6 +178,19 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
                     </div>
                   ))}
                 </div>
+                {t.n === 5 && (goal === "todo" || goal === "entrevista") && (
+                  <div className="case-list">
+                    <span className="eyebrow">Juego · responder con un rango</span>
+                    <button className="case-row" onClick={onCalibra}>
+                      <span className="case-icon num" aria-hidden="true">{Math.round(CAL_CONF * 100)}%</span>
+                      <span className="node-text">
+                        <b>Calibración</b>
+                        <span className="small muted">{cal.n ? `Prometes 90% y aciertas ${Math.round((cal.hits / cal.n) * 100)}%` : "Un piso y un techo para datos que no sabes"}</span>
+                      </span>
+                      <IconChevron />
+                    </button>
+                  </div>
+                )}
                 {t.n === 6 && (goal === "todo" || goal === "entrevista" || goal === "finanzas") && (
                   <div className="case-list">
                     <span className="eyebrow">Mini casos · una cuenta de entrevista de punta a punta</span>

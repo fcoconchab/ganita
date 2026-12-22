@@ -20,8 +20,9 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
-| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo, PR abierto. Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
+| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
+| 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
 
 ## Pendientes abiertos
 
@@ -120,6 +121,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [x] Botón Salir en medio de la sesión: corregido el 22-12, lo respondido cuenta siempre.
 - [ ] Salir a medias: dejar una sesión con la X y otra cerrando la app; Hoy tiene que decir "A medias" y Seguir traer solo lo que falta.
 
+**Para cerrar el hito 7 (Francisco, en el iPhone real)**
+- [ ] Jugar 3 rondas (Mundo, tarjeta Calibración): que arrastrar el techo y el piso se sienta bien con el dedo y que no se mueva la pantalla.
+- [ ] Avisar si algún dato suena raro o si una pregunta se entiende mal.
+- [ ] Una vez al año (enero): refrescar los datos con año en `src/content/datos.ts`.
+
 **Para cerrar el hito 6·2 (Francisco, en el iPhone real)**
 - [ ] Hacer las 4 lecciones en orden; la del 9 antes que el show.
 - [ ] Shows → El dígito escondido → Con público ante una persona: que tapar la cifra y devolver el teléfono se entienda sin explicar.
@@ -171,6 +177,22 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-22 · Thread "Construir juego de calibración" · hito 7
+
+**Hecho**
+- Juego de 10 datos: piso y techo con 90% de seguridad sobre una escala de ceros, revelación con fuente, resultado con los 10 rangos en una misma regla e historial. Ficha en `docs/ROADMAP.md`.
+- Banco de 88 datos reales (36 de Chile), cada uno leído en su fuente el 21 o 22-12. Quedaron fuera los que no se pudieron confirmar: visitas al Louvre, largo de la Ruta 5, pan por persona, capacidad de estadios, entre otros.
+- Entradas en Mundo, en el tramo 5 de Aprender y en la ficha de Entre dos cotas. Hoy no cambia.
+- La planilla de tiempos ahora escribe a y b con coma decimal.
+
+**Decisiones:** errar un rango no es una respuesta mala, así que no aparece en la fila de cuentas de Hoy ni mueve repasos. Cada rango se guarda al fijarlo; salir a mitad de ronda no lo pierde. Sin cambio de formato (`ganita:v2`).
+
+**Verificado:** 426 tests (+19 en `tests/calibra.test.ts`) y build sin errores; cada comparación del banco recalculada en un test. Jugado en Chromium en 390 × 844, 375 × 667, 320 × 568 y 430 × 932, en oscuro y claro, y revisadas las 5 pestañas.
+
+**Confianza:** alta en la lógica. Media-alta en los datos: se leyeron con una herramienta que resume la página, y 12 vienen de prensa, no del organismo.
+
+**Pendiente:** probar el arrastre en el iPhone.
+
 ### 2026-12-22 · Thread "Guardar avance al salir de una sesión" · salir a medias no pierde nada
 
 Pendiente anotado en el pulido general.
