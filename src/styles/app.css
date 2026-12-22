@@ -1374,7 +1374,7 @@ a.btn { text-decoration: none; display: grid; place-items: center; }
 .voice-help b { color: var(--bad); }
 .pr-time.wrap { white-space: normal; text-align: center; max-width: 300px; }
 .voice-tip { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--bg-2); color: var(--ink-2); line-height: 1.4; }
-.voice-tip svg { flex: none; margin-top: 1px; color: var(--accent); }
+.voice-tip svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--accent); }
 .voice-tip b { color: var(--ink); }
 
 /* Conversación (4·2) */
