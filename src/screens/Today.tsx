@@ -3,6 +3,7 @@ import { FACTS, FACT_BY_ID, TIERS, tierOf } from "../core/facts";
 import { atLeast, rankOf } from "../core/mastery";
 import { tierProgress, unlockedTiers } from "../core/session";
 import { isDue } from "../core/srs";
+import type { OpenSession } from "../core/sesion";
 import { dayKey, streak, type Progress } from "../core/storage";
 import { LESSONS } from "../content/lessons";
 import { FIX_DAYS, lessonLadder, lessonPacing } from "../core/ladder";
@@ -21,6 +22,8 @@ import { routeReady, routeScore } from "../core/route";
 interface Props {
   progress: Progress;
   now: number;
+  /** hoy practicaste, pero la sesión quedó a medias */
+  open: OpenSession | null;
   onDiagnostic: () => void;
   onSession: () => void;
   onLesson: (id: string) => void;
@@ -58,7 +61,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure, onTalk }: Props) {
+export function Today({ progress, now, open, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure, onTalk }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -72,9 +75,12 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
   const fixing = pace.fixing[0];
   const fixState = fixing ? lessonLadder(progress, fixing, now) : null;
   const days = streak(progress.stats.days, now);
-  const doneToday = progress.stats.days.includes(dayKey(now));
-  const marks = todayMarks(progress, now);
-  const planned = progress.settings.sessionLength;
+  const doneToday = !open && progress.stats.days.includes(dayKey(now));
+  // a medias: la fila de cuentas muestra lo respondido y los huecos que faltan
+  const half = !!open?.marks.length;
+  const marks = half ? open!.marks : todayMarks(progress, now);
+  const fastN = marks.filter((m) => m === "fast").length;
+  const planned = half ? open!.total - open!.marks.length : progress.settings.sessionLength;
   // Recordatorio suave de respaldo: con algo de progreso y sin respaldo en 14 días.
   const lastBackup = progress.meta.lastBackupAt;
   const backupNudge = progress.stats.answers >= 100 && (lastBackup === null || now - lastBackup > BACKUP_NUDGE_DAYS * 86_400_000);
@@ -119,14 +125,16 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
       ) : (
         <div className={`card${newIsMain ? "" : " hero"}`}>
           <div className="row between">
-            <span className={`pill${sessionDone ? " good" : " accent"}`}>{sessionDone ? "Hecha" : doneToday ? "Sesión extra" : "Sesión de hoy"}</span>
-            <span className="small muted">{planned} preguntas, unos {Math.round(planned / 5)} min</span>
+            <span className={`pill${sessionDone ? " good" : " accent"}`}>{half ? "A medias" : sessionDone ? "Hecha" : doneToday ? "Sesión extra" : "Sesión de hoy"}</span>
+            <span className="small muted">{half ? (planned === 1 ? "Queda 1 pregunta" : `Quedan ${planned} preguntas`) : `${planned} preguntas`}, {planned < 8 ? "1 min" : `unos ${Math.round(planned / 5)} min`}</span>
           </div>
           <h2 className="hero-title">
-            {due === 1 ? "1 repaso te espera" : due > 0 ? `${due} repasos te esperan` : doneToday ? "Hoy ya cumpliste" : "Estás al día"}
+            {due === 1 ? "1 repaso te espera" : due > 0 ? `${due} repasos te esperan` : half ? "Ya vas en camino" : doneToday ? "Hoy ya cumpliste" : "Estás al día"}
           </h2>
           <p className="muted">
-            {due > planned
+            {half
+              ? "Lo que respondiste ya quedó guardado. Sigue cuando quieras con lo que falta."
+              : due > planned
               ? "Van primero los más atrasados. Lo que no alcance queda para la próxima."
               : due > 0
               ? "Repasos vencidos, algunos hechos nuevos y lo más lento, mezclados."
@@ -134,13 +142,13 @@ export function Today({ progress, now, onDiagnostic, onSession, onLesson, onTech
           </p>
           {marks.length > 0 ? (
             <div className="today-beads">
-              <Beads marks={marks} />
-              <span className="small muted">Hoy: {marks.filter((m) => m === "fast" || m === "ok").length} de {marks.length} bien, {marks.filter((m) => m === "fast").length} rápidas</span>
+              <Beads marks={half ? [...marks, ...Array.from({ length: planned }, () => null)] : marks} />
+              <span className="small muted">{half ? "Vas" : "Hoy"}: {marks.filter((m) => m === "fast" || m === "ok").length} de {marks.length} bien, {fastN} {fastN === 1 ? "rápida" : "rápidas"}</span>
             </div>
           ) : (
             <Beads marks={Array.from({ length: planned }, () => null)} />
           )}
-          <button className={`btn block${newIsMain ? " ghost" : ""}`} onClick={onSession}>{due > 0 ? "Empezar" : "Practicar"}</button>
+          <button className={`btn block${newIsMain ? " ghost" : ""}`} onClick={onSession}>{half ? "Seguir" : due > 0 ? "Empezar" : "Practicar"}</button>
         </div>
       )}
 

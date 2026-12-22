@@ -20,7 +20,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
-| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30); desde las celdas del Arsenal, PR abierto. Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
+| P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo, PR abierto. Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 
 ## Pendientes abiertos
@@ -117,7 +117,8 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Hoy: que se entienda qué hacer primero y que los 6 mosaicos de Más práctica se lean bien.
 - [ ] Aprender: abrir y cerrar tramos, entrar a una ficha y volver al mismo lugar.
 - [ ] Tema claro: que el azafrán más oscuro guste (antes el texto blanco del botón no llegaba al contraste mínimo).
-- [ ] Botón Salir en medio de la sesión: las técnicas ya respondidas no se califican (los hechos sí). Evaluar si molesta.
+- [x] Botón Salir en medio de la sesión: corregido el 22-12, lo respondido cuenta siempre.
+- [ ] Salir a medias: dejar una sesión con la X y otra cerrando la app; Hoy tiene que decir "A medias" y Seguir traer solo lo que falta.
 
 **Para cerrar el hito 6·2 (Francisco, en el iPhone real)**
 - [ ] Hacer las 4 lecciones en orden; la del 9 antes que el show.
@@ -156,6 +157,8 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] "Días 0/14" en Tus tiempos cuenta días desde la primera respuesta: el primer día muestra 0. Evaluar si se entiende.
 
 **Para después (fuera del hito 0.5)**
+- [ ] Salir a medias de Bajo presión y de Conversación guarda cada respuesta, pero no el puntaje de la ronda, y su reloj sigue corriendo si cambias de app.
+- [ ] Aprobar una lección no suma el día a la racha: solo suman las sesiones y los modos.
 - [ ] Revisar los umbrales de 1,5 s y 3 s con 14 días y 300 respuestas (Ajustes, Tus tiempos, exportar la planilla).
 - [ ] Investigación: SM-2 actual o FSRS; puede reordenar los hitos 1c en adelante.
 - [x] Hito 1a, Victorias rápidas: construido y publicado (ver entrada del 20-10).
@@ -168,6 +171,24 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-22 · Thread "Guardar avance al salir de una sesión" · salir a medias no pierde nada
+
+Pendiente anotado en el pulido general.
+
+**Lo que se perdía (reproducido):** con 9 de 15 respondidas, al salir con la X o cerrar la app los hechos quedaban guardados, pero ninguna técnica se calificaba (volvían a salir como vencidas), el día no contaba para la racha y las 9 respuestas no sumaban al total. Además, aprobar un jefe y cerrar la app antes de tocar Terminar perdía la lección entera.
+
+**Hecho**
+- `src/core/sesion.ts`: cada respuesta guarda registro, repaso, día y contador en el momento. La técnica se recalifica desde su estado al empezar la ronda, así que nunca se cuenta dos veces.
+- El jefe aprobado se guarda al terminar la última pregunta.
+- Al cambiar de app o bloquear el teléfono, el reloj de la pregunta se detiene: antes, una pausa calificaba como respuesta lenta.
+- Hoy: etiqueta "A medias", la fila de cuentas con lo respondido y los huecos que faltan, y **Seguir**, que trae solo esas preguntas. Al salir, un aviso breve dice cuántas respuestas quedaron guardadas.
+
+**Decisiones:** si alcanzaste a responder 1 o 2 de los 3 problemas de una técnica, se califica con esos. Sin cambio de formato del progreso (`ganita:v2`); dónde quedó la sesión vive en su propia clave, fuera del progreso y del respaldo.
+
+**Verificado:** 407 tests (+14 en `tests/sesion.test.ts`) y build sin errores. Jugado en Chromium: salir con la X, cerrar la app, recargar, seguir y terminar, vuelta extra, práctica de nivel a medias, 5 s con la app escondida y jefe aprobado sin tocar Terminar. Una sesión completa deja las técnicas con la misma calificación que antes del cambio.
+
+**Pendiente:** probar en el iPhone.
+
 ### 2026-12-21 · Thread "Pulir la app completa" · la ficha también desde el Arsenal
 
 **Hecho**

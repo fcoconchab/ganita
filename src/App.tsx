@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SKILL_PROBLEMS, aggregateSkills, buildDaily, skillKey } from "./core/daily";
+import { SKILL_PROBLEMS, buildDaily, skillKey } from "./core/daily";
 import { FACT_BY_ID, factStrategy, factsOfTier, fmt, tierOf, type Fact, type TierId } from "./core/facts";
 import { EAR_ROUND, earRound, guardaPhrase } from "./core/oido";
 import { pressureKey, pressureReady, type PressureDeps, type PressureSet } from "./core/presion";
@@ -9,13 +9,14 @@ import { Talk } from "./screens/Talk";
 import { TALK_ROUND_KEY, talkLastIds } from "./core/conversa";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, unlockedTiers, type Items, type Question } from "./core/session";
-import { newItem, relearn, review } from "./core/srs";
+import { loadOpen, nextOpen, openToday, recordAnswer, saveOpen, withDay, type SessionMark } from "./core/sesion";
+import { newItem, review } from "./core/srs";
 import { mergeProgress } from "./core/backup";
 import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type Progress, type Settings as SettingsT } from "./core/storage";
 import { CHILE_LESSON_IDS, LESSONS } from "./content/lessons";
 import { VISUALS } from "./content/lessons/visuals";
 import { CONFUSES, META, TREES, longRouteOf } from "./content/learn";
-import { routeKey, routeRound, type RouteDeps } from "./core/route";
+import { routeRound, type RouteDeps } from "./core/route";
 import { PAPER_ROUND, paperKey, paperRound } from "./core/papel";
 import { PaperIntro } from "./screens/PaperIntro";
 import { lessonLadder, pizarraLevel } from "./core/ladder";
@@ -42,8 +43,8 @@ import { Shows } from "./screens/Shows";
 import { Summary } from "./screens/Summary";
 import { Times } from "./screens/Times";
 import { Today } from "./screens/Today";
-import { Drill, type DrillMode, type DrillQuestion, type DrillResult } from "./ui/Drill";
-import { IconCoin, IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
+import { Drill, markOf, type DrillMode, type DrillQuestion, type DrillResult } from "./ui/Drill";
+import { IconCheck, IconCoin, IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
 import { setHaptics } from "./ui/haptics";
 import { setSound } from "./ui/sound";
 import { applyTheme, onSystemThemeChange } from "./ui/theme";
@@ -51,9 +52,11 @@ import { applyTheme, onSystemThemeChange } from "./ui/theme";
 type Tab = "hoy" | "arsenal" | "aprender" | "shows" | "mundo";
 type SummaryView = Extract<View, { type: "summary" }>;
 type FactView = { type: "fact"; id: string; was?: { ok: boolean; ms: number }; practice?: FactPractice; from: SummaryView | { type: "tabs" } };
+/** La sesión del día: lo que ya venía respondido (si se sigue una a medias) y el total de preguntas. */
+type Daily = { prev: SessionMark[]; total: number };
 type View =
   | { type: "tabs" }
-  | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items }
+  | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items; daily?: Daily }
   | { type: "summary"; title: string; results: DrillResult[]; fastMs: number; note?: string; before: Items; practiced?: Record<string, FactPractice>; focus?: string }
   /** ficha de un hecho: desde "Para repasar" (con `was`, cómo salió) o desde una celda del Arsenal; `from` es adonde se vuelve */
   | FactView
@@ -72,7 +75,9 @@ type View =
 /** Pasos de respaldo de un hecho (tabla o potencia). */
 const factSteps = (f: Fact) => (f.pow ? factStrategy(f) : factStrategy({ a: f.a, b: f.b })).steps;
 
-const targetOf = (factId: string) => (FACT_BY_ID[factId] ? tierOf(FACT_BY_ID[factId].tier).targetMs : 1500);
+const targetOf = (key: string) =>
+  key.startsWith("s:") ? LESSONS.find((l) => skillKey(l.id) === key)?.targetMs ?? 4000
+  : FACT_BY_ID[key] ? tierOf(FACT_BY_ID[key].tier).targetMs : 1500;
 
 /** Nivel de pizarra de cada técnica según su peldaño (solo las que tienen parciales). */
 type PzLevels = Record<string, 1 | 2 | 3 | null>;
@@ -105,14 +110,16 @@ function skillDrill(q: Question, lessonId: string, pzLevel: 1 | 2 | 3 | null = n
   };
 }
 
-/** Una ronda terminada: suma el día, la sesión y las respuestas. */
-const countSession = (p: Progress, at: number, answers: number): Progress["stats"] => {
-  const today = dayKey(at);
-  return {
-    days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400),
-    sessions: p.stats.sessions + 1,
-    answers: p.stats.answers + answers,
-  };
+/** Una ronda terminada: suma la sesión (el día y las respuestas ya se contaron de a una). */
+const countSession = (p: Progress, at: number): Progress["stats"] => ({
+  ...p.stats, days: withDay(p.stats.days, dayKey(at)), sessions: p.stats.sessions + 1,
+});
+
+/** Lo que dice el aviso al salir de una ronda a medias. */
+const savedText = (rs: DrillResult[]) => {
+  const skills = new Set(rs.filter((r) => r.key.startsWith("s:") && !r.retry && !r.bonus).map((r) => r.key)).size;
+  const answers = rs.length === 1 ? "1 respuesta guardada" : `${rs.length} respuestas guardadas`;
+  return { title: answers, sub: skills === 0 ? "Ya cuentan en tu avance" : skills === 1 ? "1 técnica repasada" : `${skills} técnicas repasadas` };
 };
 
 export default function App() {
@@ -122,6 +129,16 @@ export default function App() {
   const [undo, setUndo] = useState(() => loadUndo());
   const { rates, state: ratesState, refresh: refreshRates } = useRates();
   const now = Date.now();
+  // la sesión de hoy a medias (solo para que Hoy diga dónde quedaste) y el aviso al salir de una ronda
+  const [openRaw, setOpen] = useState(() => loadOpen());
+  const open = openToday(openRaw, now);
+  useEffect(() => saveOpen(openRaw), [openRaw]);
+  const [saved, setSaved] = useState<{ title: string; sub: string } | null>(null);
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(() => setSaved(null), 3400);
+    return () => clearTimeout(id);
+  }, [saved]);
 
   // cada pestaña recuerda hasta dónde bajaste: al volver de una ficha o un juego se sigue en el mismo lugar
   const scrolls = useRef<Partial<Record<Tab, number>>>({});
@@ -150,27 +167,28 @@ export default function App() {
     return onSystemThemeChange(() => applyTheme(theme));
   }, [progress.settings.theme]);
 
-  /**
-   * Cada respuesta queda en el registro de tiempos, y si es un hecho actualiza
-   * su repaso al instante (si cierras la app, no se pierde).
-   */
+  /** Cada respuesta queda guardada al instante: registro de tiempos y, si es un hecho, su repaso. */
   const onAnswer = useCallback((r: DrillResult) => {
-    setProgress((p) => {
-      const at = Date.now();
-      let log = appendLog(p.log, {
-        at, key: r.key, a: r.a, b: r.b, ms: r.ms, ok: r.ok, mode: r.mode,
-        ...(r.key.startsWith("f:") && !FACT_BY_ID[r.key]?.pow ? {} : { answer: r.answer }),
-        ...(r.retry ? { retry: true } : {}), ...(r.skipped ? { skip: true } : {}),
-      });
-      // Elige la ruta: la elección va aparte, por la lección de la ruta correcta (cuenta para Máquina)
-      if (r.route) log = appendLog(log, { at, key: routeKey(r.route.lesson), a: 0, b: 0, ms: r.route.ms, ok: r.route.ok, mode: "ruta" });
-      if (!r.key.startsWith("f:")) return { ...p, log };
-      const prev = p.items[r.key] ?? newItem(at);
-      const attempt = { ok: r.ok, ms: r.ms, at };
-      const next = r.retry ? relearn(prev, attempt) : review(prev, attempt, targetOf(r.key));
-      return { ...p, log, items: { ...p.items, [r.key]: next } };
-    });
+    const at = Date.now();
+    setProgress((p) => recordAnswer(p, r, at, targetOf(r.key)));
   }, []);
+
+  /** Respuesta de una ronda: además califica la técnica con lo que va y suma el día y la respuesta. Salir no pierde nada. */
+  const onRoundAnswer = (before: Items, daily?: Daily) => (r: DrillResult, results: DrillResult[]) => {
+    const at = Date.now();
+    const today = dayKey(at);
+    const dayDone = progress.stats.days.includes(today);
+    setProgress((p) => recordAnswer(p, r, at, targetOf(r.key), { before, results }));
+    const marks = daily && [...daily.prev, ...results.filter((x) => !x.retry).map((x) => markOf(x, 1500))];
+    setOpen((o) => nextOpen(o, today, dayDone, daily && marks ? { marks, total: daily.total } : undefined));
+  };
+
+  /** Una ronda terminada. Si no era la del día, la sesión de hoy a medias (si hay) sigue esperando. */
+  const closeRound = (daily: boolean) => {
+    const at = Date.now();
+    setProgress((p) => ({ ...p, stats: countSession(p, at) }));
+    setOpen((o) => (!daily && o?.marks.length ? o : null));
+  };
 
   const changeSettings = (s: Partial<SettingsT>) => setProgress((p) => ({ ...p, settings: { ...p.settings, ...s } }));
 
@@ -189,24 +207,25 @@ export default function App() {
     clearUndo();
   };
 
-  const finish = useCallback((title: string, fastMs: number, note: string | undefined, before: Items) => (results: DrillResult[]) => {
-    const at = Date.now();
-    setProgress((p) => {
-      const items = { ...p.items };
-      for (const [key, agg] of Object.entries(aggregateSkills(results))) {
-        const lesson = LESSONS.find((l) => skillKey(l.id) === key);
-        items[key] = review(items[key] ?? newItem(at), { ok: agg.ok, ms: agg.ms, at }, lesson?.targetMs ?? 4000);
-      }
-      return { ...p, items, stats: countSession(p, at, results.length) };
-    });
-    setView({ type: "summary", title, results, fastMs, note, before });
-  }, []);
+  const finish = (v: Extract<View, { type: "drill" }>) => (results: DrillResult[]) => {
+    closeRound(!!v.daily);
+    setView({ type: "summary", title: v.title, results, fastMs: v.fastMs, note: v.note, before: v.before });
+  };
 
+  /** Sesión del día. Si quedó a medias, sigue con las preguntas que faltaban, armadas de nuevo con lo que toca ahora. */
   const startDaily = () => {
     const t = Date.now();
     const pz = pzLevels(progress, t);
-    const qs = buildDaily(progress, LESSONS, t, t, CONFUSES).map((q) => toDrill(q, pz));
-    setView({ type: "drill", title: "Sesión de hoy", mode: "review", questions: qs, fastMs: 1500, before: progress.items });
+    const half = openToday(openRaw, t);
+    const prev = half?.marks ?? [];
+    const p = prev.length ? { ...progress, settings: { ...progress.settings, sessionLength: half!.total - prev.length } } : progress;
+    const qs = buildDaily(p, LESSONS, t, t, CONFUSES).map((q) => toDrill(q, pz));
+    // con la sesión de hoy ya hecha, una vuelta extra no se anota como pendiente si se deja
+    const extra = !half && progress.stats.days.includes(dayKey(t));
+    setView({
+      type: "drill", title: "Sesión de hoy", mode: "review", questions: qs, fastMs: 1500, before: progress.items,
+      ...(extra ? {} : { daily: { prev, total: prev.length + qs.length } }),
+    });
   };
 
   const startDiagnostic = (tier: TierId = "A1") => {
@@ -531,9 +550,9 @@ export default function App() {
           questions={view.questions}
           mode={view.mode}
           fastMs={view.fastMs}
-          onAnswer={onAnswer}
-          onFinish={finish(view.title, view.fastMs, view.note, view.before)}
-          onExit={() => setView({ type: "tabs" })}
+          onAnswer={onRoundAnswer(view.before, view.daily)}
+          onFinish={finish(view)}
+          onExit={(rs) => { if (rs.length) setSaved(savedText(rs)); setView({ type: "tabs" }); }}
         />
       </div>
     );
@@ -575,10 +594,10 @@ export default function App() {
           questions={view.questions}
           mode="review"
           fastMs={targetOf(sheet.id)}
-          onAnswer={onAnswer}
+          onAnswer={onRoundAnswer(progress.items)}
           onExit={() => setView(sheet)}
           onFinish={(rs) => {
-            setProgress((p) => ({ ...p, stats: countSession(p, Date.now(), rs.length) }));
+            closeRound(false);
             const own = rs.filter((r) => r.key === factDrillKey(sheet.id) && r.ok && !r.retry).map((r) => r.ms);
             const practice = { ok: rs.filter((r) => r.ok && !r.retry).length, total: FACT_DRILL, ms: median(own) };
             const from = sheet.from.type === "summary" ? { ...sheet.from, practiced: { ...sheet.from.practiced, [sheet.id]: practice } } : sheet.from;
@@ -616,7 +635,7 @@ export default function App() {
           learned={!!progress.lessons[lesson.id]}
           onExit={back}
           onAnswer={onAnswer}
-          onComplete={(correct, med) => {
+          onPassed={(correct, med) => {
             const at = Date.now();
             setProgress((p) => {
               const prev = p.lessons[lesson.id];
@@ -626,6 +645,8 @@ export default function App() {
                 items: prev ? p.items : { ...p.items, [skillKey(lesson.id)]: review(newItem(at), { ok: true, ms: Number.isFinite(med) ? med : lesson.targetMs, at }, lesson.targetMs) },
               };
             });
+          }}
+          onDone={() => {
             if (view.from === "technique") setView({ type: "technique", id: lesson.id, back: view.back });
             else { setView({ type: "tabs" }); setTab("hoy"); }
           }}
@@ -664,7 +685,7 @@ export default function App() {
     <div className="app">
       {tab === "hoy" && (
         <Today
-          progress={progress} now={now}
+          progress={progress} now={now} open={open}
           onDiagnostic={() => startDiagnostic("A1")}
           onSession={startDaily}
           onLesson={(id) => setView({ type: "lesson", id, from: "tabs" })}
@@ -708,6 +729,12 @@ export default function App() {
           onTechnique={(id) => setView({ type: "technique", id })}
           onRound={startRound}
         />
+      )}
+      {saved && (
+        <div className="saved" role="status">
+          <span className="saved-ico"><IconCheck /></span>
+          <span><b>{saved.title}</b><small>{saved.sub}</small></span>
+        </div>
       )}
       <nav className="tabbar five">
         <button className="tab" aria-current={tab === "hoy" ? "page" : undefined} onClick={() => goTab("hoy")}><IconToday />Hoy</button>
