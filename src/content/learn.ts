@@ -9,13 +9,14 @@ import { evSteps, paybackSteps, pvSteps } from "../core/valorar";
 import { crossSteps, sq2Steps, sq3Steps, sq4Steps } from "../core/grandes";
 import { anyYearSteps, dateSteps, pegLine, weekday } from "../core/memoria";
 import { ajuste2Steps, casiSteps, cotasSteps, dosSteps } from "../core/estimar";
+import { escondidoSteps, filtroSteps, nueveSteps, onceSteps } from "../core/verificar";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
 export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
-export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin" | "dec" | "memo" | "est";
+export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin" | "dec" | "memo" | "est" | "ver";
 
 export const GOALS: { id: Goal | "todo"; label: string }[] = [
   { id: "todo", label: "Todo" },
@@ -36,7 +37,8 @@ export const OPS: { id: OpId; icon: string; label: string }[] = [
   { id: "fin", icon: "72", label: "Crecer y valorar" },
   { id: "dec", icon: "Σ%", label: "Márgenes y decisiones" },
   { id: "memo", icon: "31", label: "Memoria y fechas" },
-  { id: "est", icon: "≈", label: "Estimar y verificar" },
+  { id: "est", icon: "≈", label: "Estimar" },
+  { id: "ver", icon: "✓", label: "Verificar" },
 ];
 
 /** Tramo de las lecciones de Mundo real · Chile (hito 3): van aparte de la ruta, como los shows. */
@@ -81,6 +83,10 @@ export const META: Record<string, LessonMeta> = {
   ajuste: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Clásico: el error medido contra el número redondo", confuses: ["dos", "casi"] },
   casi: { tramo: 5, op: "est", goals: ["entrevista", "finanzas", "diario"], origin: "Clásico: si el divisor baja, el resultado sube", confuses: ["ajuste", "div"] },
   cotas: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Física de servilleta: Weinstein y Mahajan, la media geométrica de dos cotas", confuses: [] },
+  filtro: { tramo: 5, op: "ver", goals: ["entrevista", "diario", "finanzas"], origin: "Clásico de las pruebas con alternativas: magnitud y último dígito", confuses: [] },
+  nueve: { tramo: 5, op: "ver", goals: ["finanzas", "diario", "entrevista"], origin: "India y mundo árabe, siglo X: sacar los nueves", confuses: ["once", "escondido"] },
+  once: { tramo: 5, op: "ver", goals: ["finanzas", "diario"], origin: "Nugmanov: suma alternada desde la derecha", confuses: ["nueve"] },
+  escondido: { tramo: 5, op: "ver", goals: ["shows"], origin: "Show clásico con la prueba del 9", confuses: ["nueve"] },
   r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente"] },
   cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic"] },
   moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr", "evpat"] },
@@ -123,7 +129,7 @@ export const TRAMOS: Tramo[] = [
   { n: 2, title: "Métodos generales", subtitle: "Sirven para cualquier número", soon: [] },
   { n: 3, title: "Porcentajes y magnitudes", subtitle: "La base de los casos", soon: [] },
   { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }, { icon: "+10", title: "Mismas decenas, unidades suman 10" }] },
-  { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [{ icon: "✓", title: "Descartar por tamaño y última cifra" }, { icon: "9", title: "Prueba del 9" }, { icon: "11", title: "Prueba del 11" }] },
+  { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [] },
   { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [] },
   { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [] },
 ];
@@ -215,6 +221,12 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Un factor es casi redondo y quieres quedar a 1%?", lesson: "ajuste", ex: "48 × 73 = 3.504" },
     { q: "¿Basta con el tamaño?", lesson: "dos", ex: "160 × 370 = 59.200" },
   ],
+  ver: [
+    { q: "¿Hay alternativas para elegir?", lesson: "filtro", ex: "387 × 42 = 16.254" },
+    { q: "¿Te esconden una cifra del resultado?", lesson: "escondido", ex: "47 × 83 = 3.901" },
+    { q: "¿Pudiste cambiar dos cifras de lugar al copiar?", lesson: "once", ex: "42 × 38 = 1.596" },
+    { q: "¿Quieres revisar una multiplicación o una división?", lesson: "nueve", ex: "263 × 546 = 143.598" },
+  ],
 };
 
 // ---------------------------------------------------------------- Compara rutas
@@ -242,6 +254,8 @@ export interface Compare {
   stack?: boolean;
   /** respuesta con botones (un día, una palabra): así se dice; `answer` es su posición */
   answerWord?: string;
+  /** ejemplo de la ficha, si el problema y su respuesta no se leen como una cuenta */
+  example?: string;
 }
 
 const LONG = "Distributiva";
@@ -575,10 +589,39 @@ Object.assign(COMPARE, {
   },
 } satisfies Record<string, Compare>);
 
+// Verificar (hito 6·2): la ruta larga siempre es rehacer la cuenta.
+Object.assign(COMPARE, {
+  filtro: {
+    prompt: "387 × 42", answer: 16254, stack: true,
+    fast: { title: "Tamaño y última cifra", steps: filtroSteps(387, 42, [16258, 1624, 16254, 162544]) },
+    slow: { title: LONG, steps: ["387 × 40 = 15.480", "387 × 2 = 774", "15.480 + 774", "= 16.254"] },
+    verdict: "Dos tablas en vez de dos multiplicaciones y una suma. Solo sirve cuando hay alternativas: descarta, no calcula.",
+  },
+  nueve: {
+    prompt: "263 × 546 = 148.598", answer: 1, answerWord: "no pasa", stack: true, example: "263 × 546: 148.598 no pasa",
+    fast: { title: "Prueba del 9", steps: nueveSteps(263, 546, 148598) },
+    slow: { title: "Rehacer la cuenta", steps: ["263 × 500 = 131.500", "263 × 46 = 12.098", "131.500 + 12.098 = 143.598", "= no pasa"] },
+    verdict: "Sumar cifras no cansa y es otra ruta: si rehaces la misma cuenta, puedes repetir el mismo error.",
+  },
+  once: {
+    prompt: "263 × 546 = 143.958", answer: 1, answerWord: "no pasa", stack: true, example: "42 × 38: 1.569 no pasa",
+    fast: { title: "Prueba del 11", steps: onceSteps(263, 546, 143958) },
+    slow: { title: "Rehacer la cuenta", steps: ["263 × 500 = 131.500", "263 × 46 = 12.098", "131.500 + 12.098 = 143.598", "= no pasa"] },
+    verdict: "El 5 y el 9 están cambiados. La prueba del 9 lo deja pasar; la del 11 lo ve.",
+  },
+  escondido: {
+    prompt: "263 × 546 = 14?.598", answer: 3, stack: true, example: "263 × 546 = 14?.598: es un 3",
+    fast: { title: "Con la prueba del 9", steps: escondidoSteps(263, 546, 2) },
+    slow: { title: "Hacer la cuenta", steps: ["263 × 500 = 131.500", "263 × 46 = 12.098", "131.500 + 12.098 = 143.598", "= 3"] },
+    verdict: "Nadie espera que multipliques eso en la cabeza, y no lo haces: solo sumas cifras.",
+  },
+} satisfies Record<string, Compare>);
+
 /** Ejemplo corto de la ficha: el problema de Compara rutas con su resultado. */
 export const exampleOf = (id: string) => {
   const c = COMPARE[id];
   if (!c) return "";
+  if (c.example) return c.example;
   if (c.answerWord) return `${c.prompt} = ${c.answerWord}`;
   if (c.approx !== undefined) return `${c.prompt} ≈ ${fmt(c.approx)}`;
   return `${c.prompt.replace(", en %", "").replace(" en %", "")} = ${fmt(c.answer)}${c.unit ?? ""}`;

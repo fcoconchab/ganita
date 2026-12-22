@@ -117,7 +117,7 @@ export function ChoicePad({ keys, onPick, onSkip, disabled, skipLabel = "No sé"
   return (
     <div className={`keypad choice${week ? " week" : ""}`} aria-label="Opciones">
       {keys.map((k, i) => (
-        <Key key={k} label={k} className={`key word${week && i >= 5 ? " weekend" : ""}`} onPress={() => onPick(i)} disabled={disabled}>{k}</Key>
+        <Key key={k} label={k} className={`key word${/^\d/.test(k) ? " fig" : ""}${week && i >= 5 ? " weekend" : ""}`} onPress={() => onPick(i)} disabled={disabled}>{k}</Key>
       ))}
       {onSkip && <Key label={skipLabel} className={`key fn${week ? " wide" : ""}`} onPress={onSkip} disabled={disabled}>{skipLabel}</Key>}
     </div>

@@ -7,6 +7,7 @@ import { VALORAR_GENERATORS } from "./valorar";
 import { GRANDES_GENERATORS } from "./grandes";
 import { MEMORIA_GENERATORS } from "./memoria";
 import { ESTIMAR_GENERATORS } from "./estimar";
+import { VERIFICAR_GENERATORS } from "./verificar";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -1002,4 +1003,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...GRANDES_GENERATORS,
   ...MEMORIA_GENERATORS,
   ...ESTIMAR_GENERATORS,
+  ...VERIFICAR_GENERATORS,
 };

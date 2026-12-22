@@ -6,7 +6,7 @@ import type { LogEntry } from "./storage";
 
 /** Shows de raíces (con potencias del Arsenal). */
 export type RootShowId = "cubica" | "quinta";
-export type ShowId = RootShowId | "fecha";
+export type ShowId = RootShowId | "fecha" | "escondido";
 
 export interface Show {
   id: RootShowId;
@@ -56,11 +56,28 @@ export const DATE_SHOW = {
   goalMs: 10000,
 };
 
-/** Meta de cada show. */
-export const showGoal = (id: ShowId) => (id === "fecha" ? DATE_SHOW.goalMs : SHOW_GOAL_MS);
+/** El dígito escondido (hito 6·2): el espectador tapa una cifra de una multiplicación y tú la dices. */
+export const HIDDEN_SHOW = {
+  id: "escondido" as const,
+  lessonId: "escondido",
+  techniqueId: "ver.adivinar-el-digito-escondido",
+  title: "El dígito escondido",
+  pitch: "Alguien multiplica dos números de 3 cifras y tapa una del resultado. Tú le dices cuál es.",
+  /** son tres sumas de cifras */
+  goalMs: 10000,
+};
 
-/** Título y técnica de un show, sea de raíces o de fechas. */
-export const showMeta = (id: ShowId) => (id === "fecha" ? DATE_SHOW : SHOW_BY_ID[id]);
+/** Shows sin potencias del Arsenal, con su propio modo con público. */
+const OTHER = { fecha: DATE_SHOW, escondido: HIDDEN_SHOW };
+
+/** Meta de cada show. */
+export const showGoal = (id: ShowId) => (id === "fecha" || id === "escondido" ? OTHER[id].goalMs : SHOW_GOAL_MS);
+
+/** Título y técnica de un show. */
+export const showMeta = (id: ShowId) => (id === "fecha" || id === "escondido" ? OTHER[id] : SHOW_BY_ID[id]);
+
+/** Cómo se nombra cada respuesta de un show: "bajo 10 segundos por fecha". */
+export const showUnit = (id: ShowId) => (id === "fecha" ? "fecha" : id === "escondido" ? "dígito" : "raíz");
 /** Preguntas de un ensayo. */
 export const REHEARSAL_COUNT = 5;
 

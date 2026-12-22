@@ -20,7 +20,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
-| 6 · Estimar y verificar | 6·1 Estimar construido (4 lecciones, PR abierto); falta iPhone y 3 días de uso. 6·2 Verificar pendiente | Thread "Construir hito 6 Estimar y verificar" |
+| 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar construido (4 lecciones y el show El dígito escondido, PR abierto). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 
 ## Pendientes abiertos
 
@@ -112,6 +112,12 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Que el margen se sienta justo (±5%, ±1 punto en %) y que 10 s sea una vara razonable para "a tiempo".
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el hito 6·2 (Francisco, en el iPhone real)**
+- [ ] Hacer las 4 lecciones en orden; la del 9 antes que el show.
+- [ ] Shows → El dígito escondido → Con público ante una persona: que tapar la cifra y devolver el teléfono se entienda sin explicar.
+- [ ] Calibrar metas: alternativas 6 s (jefe 9 s), prueba del 9 9 s (13 s), del 11 y dígito 10 s (14 s), show bajo 10 s.
+- [ ] Usar 3 días sin bloqueos.
+
 **Para cerrar el hito 6·1 (Francisco, en el iPhone real)**
 - [ ] Hacer las 4 lecciones en orden (Dos cifras, Corrige el redondeo, Dividir por casi redondo, Entre dos cotas) y pasar correcciones con capturas.
 - [ ] Que los márgenes se sientan justos: 5%, 1%, 1% y 10%; y que se alcance a leer "exacto · a X%" al acertar en la práctica.
@@ -155,6 +161,22 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Construir hito 6 Estimar y verificar" · hito 6·2 Verificar
+
+**Hecho**
+- Francisco eligió hacer el hito 6 en dos (tarjeta) y mergeó el 6·1 (PR 27, publicado).
+- `src/core/verificar.ts`: generadores `filtro`, `nueve`, `once` y `escondido` con sus pasos.
+- 4 lecciones de 6 pasos en el tramo 5, que queda completo: **Descartar alternativas**, **Prueba del 9**, **Prueba del 11** y **El dígito escondido**. Visuales en `visualsVerificar.tsx`: alternativas que se tachan, la columna de la última cifra, grupos de 9 con lo que sobra, cifras que se botan, signos alternados, anillos de 11 y de 9 posiciones, fichas que se dan vuelta.
+- Show **El dígito escondido** (`HIDDEN_SHOW`, `HiddenStage`): ensayo y modo con público, con la cifra que la persona toca y tapa.
+- Herramientas: operación nueva **Verificar**; la del 6·1 pasa a llamarse **Estimar**.
+- Los botones con números usan la tipografía de los números. En todos los shows el contenido queda al medio de la pantalla, no pegado arriba.
+
+**Verificado:** 378 tests (+12 en `tests/verificar.test.ts`: dos alternativas caen solo por tamaño y una solo por la última cifra; el veredicto coincide siempre con la cuenta; la del 9 nunca ve cifras cambiadas y la del 11 siempre; el método del dígito en todos los productos de 2 × 2 cifras y toda cifra tapada). Build OK. Las 4 lecciones jugadas completas en Chromium (jefe 10 de 10 y 8 de 8) y el show entero, 390 × 844, oscuro y claro, sin errores: capturas `v-*` en `hito-6/`.
+
+**Decisiones:** botones Pasa y No pasa; el show muestra los dos factores (así la lección es la misma cuenta que el show) y no deja tapar un 0, porque 0 y 9 dejan lo mismo.
+
+**Pendiente:** iPhone, el show ante una persona y 3 días de uso. El ROADMAP no tiene hito 7: decidir qué sigue.
+
 ### 2026-12-21 · Thread "Construir hito 6 Estimar y verificar" · hito 6·1 Estimar
 
 **Hecho**

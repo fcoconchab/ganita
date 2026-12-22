@@ -547,7 +547,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           </div>
         ))}
         {!choosing && <>
-        <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${q.keys ? " word" : fmt(q.answer).length > 8 ? " long" : ""}`}>
+        <div className={`answer num ${answerClass}${writingPart ? " waiting" : ""}${q.keys ? ` word${/^\d/.test(q.keys[0]) ? " fig" : ""}` : fmt(q.answer).length > 8 ? " long" : ""}`}>
           {status === "ok" ? (q.keys ? q.keys[q.answer] : q.tol ? typed : fmt(q.answer)) : status === "ask" && q.keys ? <span className="choice-q">?</span> : shown}
           {status === "ask" && !writingPart && !q.keys && <span className="caret" />}
           {unit && <span className={`unit${unit.length > 2 ? " word" : ""}`}>{unit}</span>}

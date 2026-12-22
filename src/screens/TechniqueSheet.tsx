@@ -34,7 +34,7 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
   const Visual = whyStep && "visual" in whyStep ? VISUALS[whyStep.visual] : undefined;
   const opLabel = OPS.find((o) => o.id === meta.op)!.label;
   const t = TRAMOS.find((x) => x.n === meta.tramo);
-  const tramo = t ? `tramo ${meta.tramo}${t.title === opLabel ? "" : `, ${t.title.toLowerCase()}`}` : tramoLabel(meta);
+  const tramo = t ? `tramo ${meta.tramo}${t.title.toLowerCase().includes(opLabel.toLowerCase()) ? "" : `, ${t.title.toLowerCase()}`}` : tramoLabel(meta);
   const confuses = meta.confuses.map((id) => LESSONS.find((l) => l.id === id)!).filter(Boolean);
 
   const when = !learned

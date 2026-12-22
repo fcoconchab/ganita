@@ -49,6 +49,10 @@ import { dosLesson } from "./dos";
 import { ajusteLesson } from "./ajuste";
 import { casiLesson } from "./casi";
 import { cotasLesson } from "./cotas";
+import { filtroLesson } from "./filtro";
+import { nueveLesson } from "./nueve";
+import { onceLesson } from "./once";
+import { escondidoLesson } from "./escondido";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
@@ -57,6 +61,7 @@ export const LESSONS: Lesson[] = [
   cubicaLesson, quintaLesson,
   nikLesson, dsqLesson, sq2Lesson,
   dosLesson, ajusteLesson, casiLesson, cotasLesson,
+  filtroLesson, nueveLesson, onceLesson, escondidoLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
   totLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
   paybackLesson, presenteLesson, evpatLesson,
@@ -80,3 +85,5 @@ export const GRANDES_LESSON_IDS = ["sq3", "sq4", "cruz"];
 export const MEMORIA_LESSON_IDS = ["fon", "cal", "calano"];
 /** Lecciones de Estimar (hito 6·1), tramo 5. Se responden con margen. */
 export const ESTIMAR_LESSON_IDS = ["dos", "ajuste", "casi", "cotas"];
+/** Lecciones de Verificar (hito 6·2), tramo 5. La última es la del show El dígito escondido. */
+export const VERIFICAR_LESSON_IDS = ["filtro", "nueve", "once", "escondido"];
