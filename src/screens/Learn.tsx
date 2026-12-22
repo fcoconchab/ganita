@@ -1,4 +1,4 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
 import catalog from "../content/techniques.json";
 import { LESSONS } from "../content/lessons";
 import type { Lesson } from "../content/lessons/types";
@@ -7,7 +7,8 @@ import { STAGE_LABEL, daysUntilDue, lessonLadder, lessonPacing, type LadderState
 import { tierProgress } from "../core/session";
 import { skillKey } from "../core/daily";
 import type { Progress } from "../core/storage";
-import { IconChevron } from "../ui/icons";
+import { IconCheck, IconChevron } from "../ui/icons";
+import { useKept } from "../ui/kept";
 import { Ring, STEP_COLOR } from "../ui/Ring";
 import { CatalogMap } from "./CatalogMap";
 import { CASES, bestCaseMs, casePassed, clock } from "../core/casos";
@@ -53,14 +54,41 @@ export function Node({ l, p, now, current, onTap }: { l: Lesson; p: Progress; no
   );
 }
 
+/** Un tramo que se abre y se cierra: cerrado muestra su nombre y cuánto llevas. */
+function Fold({ open, onToggle, mark, markClass = "", title, subtitle, done, total, children }: {
+  open: boolean; onToggle: () => void; mark: ReactNode; markClass?: string; title: string; subtitle: string; done: number; total: number; children: ReactNode;
+}) {
+  const full = total > 0 && done === total;
+  return (
+    <section className={`tramo fold${open ? " open" : ""}`}>
+      <button className="tramo-head" onClick={onToggle} aria-expanded={open}>
+        <span className={`tramo-n num ${markClass}${full ? " full" : ""}`}>{full ? <IconCheck /> : mark}</span>
+        <span className="tramo-name">
+          <b>{title}</b>
+          <span className="small muted">{subtitle}</span>
+        </span>
+        <span className="tramo-count num">{done}/{total}</span>
+        <span className="rama-chev"><IconChevron /></span>
+      </button>
+      {open && children}
+    </section>
+  );
+}
+
 export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper }: Props) {
-  const [lens, setLens] = useState<Lens>("ruta");
-  const [goal, setGoal] = useState<Goal | "todo">("todo");
-  const [op, setOp] = useState<OpId>("mult");
+  const [lens, setLens] = useKept<Lens>("aprender.lente", "ruta");
+  const [goal, setGoal] = useKept<Goal | "todo">("aprender.meta", "todo");
+  const [op, setOp] = useKept<OpId>("aprender.op", "mult")
+  // tramos abiertos o cerrados a mano; sin tocar, solo se abre el tramo donde sigues
+  const [folds, setFolds] = useKept<Record<number, boolean>>("aprender.tramos", {});
   const pace = lessonPacing(progress, LESSONS, now);
   const next = pace.next;
   const fits = (l: Lesson) => goal === "todo" || META[l.id].goals.includes(goal);
   const learned = LESSONS.filter((l) => progress.lessons[l.id]).length;
+  // con un filtro de meta la lista ya es corta: todo abierto
+  const here = next ? META[next.id].tramo : -1;
+  const isOpen = (n: number) => folds[n] ?? (goal !== "todo" || n === here);
+  const toggle = (n: number) => setFolds((f) => ({ ...f, [n]: !isOpen(n) }));
   const tables = tierProgress(progress.items, "A1").share;
 
   return (
@@ -91,7 +119,7 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
                 <Ring level={0} icon={next.icon} size={64} current />
                 <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
                   <b className="card-title" style={{ fontSize: 22 }}>{next.title}</b>
-                  <span className="small muted">{next.subtitle} · {next.minutes} min</span>
+                  <span className="small muted">{next.subtitle}<span className="node-min"> · {next.minutes} min</span></span>
                 </span>
               </div>
               {pace.ready ? (
@@ -110,7 +138,7 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
             <div className="card hero next-card">
               <span className="eyebrow">Ruta al día</span>
               <b className="card-title">Todas las técnicas disponibles están aprendidas</b>
-              <p className="small muted">Ahora toca subirlas de peldaño en los repasos de Hoy. Las que vienen aparecen tenues abajo.</p>
+              <p className="small muted">Ahora toca subirlas de peldaño en los repasos de Hoy. Las que vienen están dentro de cada tramo, más tenues.</p>
             </div>
           )}
 
@@ -121,17 +149,8 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
             if (!ls.length && !soon.length && !showTables) return null;
             const all = LESSONS.filter((l) => META[l.id].tramo === t.n);
             const done = all.filter((l) => progress.lessons[l.id]).length;
-            const empty = all.length === 0;
             return (
-              <section key={t.n} className={`tramo${empty ? " later" : ""}`}>
-                <div className="tramo-head">
-                  <span className="tramo-n num">{t.n}</span>
-                  <span className="tramo-name">
-                    <b>{t.title}</b>
-                    <span className="small muted">{t.subtitle}</span>
-                  </span>
-                  {!empty && <span className="tramo-count num">{done}/{all.length}</span>}
-                </div>
+              <Fold key={t.n} open={isOpen(t.n)} onToggle={() => toggle(t.n)} mark={t.n} title={t.title} subtitle={t.subtitle} done={done} total={all.length}>
                 <div className="nodes">
                   {showTables && (
                     <button className="node" onClick={onArsenal}>
@@ -188,53 +207,29 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
                     </button>
                   </div>
                 )}
-              </section>
+              </Fold>
             );
           })}
 
-          {(() => {
-            const shows = LESSONS.filter((l) => META[l.id].tramo === 0 && fits(l));
-            if (!shows.length) return null;
+          {[
+            { n: 0, mark: "✦", title: "Shows", subtitle: "Aparte de la ruta: para impresionar", link: "Ver los shows", go: onShows },
+            { n: MUNDO, mark: "$", title: "Mundo real · Chile", subtitle: "Aparte de la ruta: IVA, UF, dólar y tasas", link: "Ver los valores de hoy", go: onMundo },
+          ].map((g) => {
+            const all = LESSONS.filter((l) => META[l.id].tramo === g.n);
+            const ls = all.filter(fits);
+            if (!ls.length) return null;
             return (
-              <section className="tramo">
-                <div className="tramo-head">
-                  <span className="tramo-n shows">✦</span>
-                  <span className="tramo-name">
-                    <b>Shows</b>
-                    <span className="small muted">Aparte de la ruta: para impresionar</span>
-                  </span>
-                  <button className="link small" onClick={onShows}>Ver shows</button>
-                </div>
+              <Fold key={g.n} open={isOpen(g.n)} onToggle={() => toggle(g.n)} mark={g.mark} markClass="shows" title={g.title} subtitle={g.subtitle}
+                done={all.filter((l) => progress.lessons[l.id]).length} total={all.length}>
                 <div className="nodes">
-                  {shows.map((l) => (
+                  {ls.map((l) => (
                     <Node key={l.id} l={l} p={progress} now={now} current={next?.id === l.id} onTap={() => onTechnique(l.id)} />
                   ))}
                 </div>
-              </section>
+                <button className="link small fold-link" onClick={g.go}>{g.link}</button>
+              </Fold>
             );
-          })()}
-
-          {(() => {
-            const mundo = LESSONS.filter((l) => META[l.id].tramo === MUNDO && fits(l));
-            if (!mundo.length) return null;
-            return (
-              <section className="tramo">
-                <div className="tramo-head">
-                  <span className="tramo-n shows">$</span>
-                  <span className="tramo-name">
-                    <b>Mundo real · Chile</b>
-                    <span className="small muted">Aparte de la ruta: IVA, UF, dólar y tasas</span>
-                  </span>
-                  <button className="link small" onClick={onMundo}>Ver Mundo</button>
-                </div>
-                <div className="nodes">
-                  {mundo.map((l) => (
-                    <Node key={l.id} l={l} p={progress} now={now} current={next?.id === l.id} onTap={() => onTechnique(l.id)} />
-                  ))}
-                </div>
-              </section>
-            );
-          })()}
+          })}
 
           <button className="card map-link" onClick={(e) => { setLens("mapa"); e.currentTarget.closest(".screen")?.scrollTo({ top: 0 }); }}>
             <span className="eyebrow">El mapa completo</span>

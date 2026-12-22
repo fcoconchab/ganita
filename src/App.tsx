@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SKILL_PROBLEMS, aggregateSkills, buildDaily, skillKey } from "./core/daily";
 import { FACT_BY_ID, factStrategy, factsOfTier, fmt, tierOf, type Fact, type TierId } from "./core/facts";
 import { EAR_ROUND, earRound, guardaPhrase } from "./core/oido";
@@ -105,6 +105,24 @@ export default function App() {
   const [undo, setUndo] = useState(() => loadUndo());
   const { rates, state: ratesState, refresh: refreshRates } = useRates();
   const now = Date.now();
+
+  // cada pestaña recuerda hasta dónde bajaste: al volver de una ficha o un juego se sigue en el mismo lugar
+  const scrolls = useRef<Partial<Record<Tab, number>>>({});
+  const onTabs = view.type === "tabs";
+  useLayoutEffect(() => {
+    if (!onTabs) return;
+    const el = document.querySelector<HTMLElement>(".app > .screen");
+    if (!el) return;
+    el.scrollTop = scrolls.current[tab] ?? 0;
+    const keep = () => { scrolls.current[tab] = el.scrollTop; };
+    el.addEventListener("scroll", keep, { passive: true });
+    return () => el.removeEventListener("scroll", keep);
+  }, [onTabs, tab]);
+  /** Tocar la pestaña en la que ya estás sube al comienzo, como en iOS. */
+  const goTab = (t: Tab) => {
+    if (t === tab) document.querySelector(".app > .screen")?.scrollTo({ top: 0, behavior: "smooth" });
+    else setTab(t);
+  };
 
   useEffect(() => { save(progress); }, [progress]);
   useEffect(() => setSound(progress.settings.sound), [progress.settings.sound]);
@@ -630,11 +648,11 @@ export default function App() {
         />
       )}
       <nav className="tabbar five">
-        <button className="tab" aria-current={tab === "hoy" ? "page" : undefined} onClick={() => setTab("hoy")}><IconToday />Hoy</button>
-        <button className="tab" aria-current={tab === "arsenal" ? "page" : undefined} onClick={() => setTab("arsenal")}><IconGrid />Arsenal</button>
-        <button className="tab" aria-current={tab === "aprender" ? "page" : undefined} onClick={() => setTab("aprender")}><IconPath />Aprender</button>
-        <button className="tab" aria-current={tab === "shows" ? "page" : undefined} onClick={() => setTab("shows")}><IconSpark />Shows</button>
-        <button className="tab" aria-current={tab === "mundo" ? "page" : undefined} onClick={() => setTab("mundo")}><IconCoin />Mundo</button>
+        <button className="tab" aria-current={tab === "hoy" ? "page" : undefined} onClick={() => goTab("hoy")}><IconToday />Hoy</button>
+        <button className="tab" aria-current={tab === "arsenal" ? "page" : undefined} onClick={() => goTab("arsenal")}><IconGrid />Arsenal</button>
+        <button className="tab" aria-current={tab === "aprender" ? "page" : undefined} onClick={() => goTab("aprender")}><IconPath />Aprender</button>
+        <button className="tab" aria-current={tab === "shows" ? "page" : undefined} onClick={() => goTab("shows")}><IconSpark />Shows</button>
+        <button className="tab" aria-current={tab === "mundo" ? "page" : undefined} onClick={() => goTab("mundo")}><IconCoin />Mundo</button>
       </nav>
     </div>
   );

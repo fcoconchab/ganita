@@ -20,6 +20,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
 | 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
+| P · Pulido general | Construido el 21-12 (Hoy, Aprender, Shows, contraste, lecciones en pantalla chica); falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar construido (4 lecciones y el show El dígito escondido, PR abierto). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 
 ## Pendientes abiertos
@@ -112,6 +113,12 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Que el margen se sienta justo (±5%, ±1 punto en %) y que 10 s sea una vara razonable para "a tiempo".
 - [ ] Usar 3 días sin bloqueos.
 
+**Para cerrar el pulido general (Francisco, en el iPhone real)**
+- [ ] Hoy: que se entienda qué hacer primero y que los 6 mosaicos de Más práctica se lean bien.
+- [ ] Aprender: abrir y cerrar tramos, entrar a una ficha y volver al mismo lugar.
+- [ ] Tema claro: que el azafrán más oscuro guste (antes el texto blanco del botón no llegaba al contraste mínimo).
+- [ ] Botón Salir en medio de la sesión: las técnicas ya respondidas no se califican (los hechos sí). Evaluar si molesta.
+
 **Para cerrar el hito 6·2 (Francisco, en el iPhone real)**
 - [ ] Hacer las 4 lecciones en orden; la del 9 antes que el show.
 - [ ] Shows → El dígito escondido → Con público ante una persona: que tapar la cifra y devolver el teléfono se entienda sin explicar.
@@ -161,6 +168,20 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-21 · Thread "Pulir la app completa" · pulido general
+
+**Hecho**
+- Francisco eligió pulir en vez de sumar técnicas. Recorrido de cada pantalla con 5 niveles de avance (cero, recién diagnosticado, 2, 12 y 53 lecciones) y de las 53 lecciones, en claro y oscuro.
+- **Roto, corregido:** (1) el selector de velocidad de De oído (hito 4·1) pisaba el estilo de todos los selectores: niveles del Arsenal, metas de Aprender, Mapa, Tus tiempos y largo de sesión salían deformados, y los bloques de ×5 y Fracción a % se salían del cuadro. Ahora usa `.speed`. (2) En las lecciones el dibujo se encogía y se cortaba cuando no cabía con el texto; ahora la pantalla se desliza. (3) La sesión diaria no tenía tope: con las 53 técnicas vencidas prometía 25 preguntas y traía 169. (4) El teclado bloqueado no se veía apagado (Elige la ruta, De oído). (5) Íconos cortados (14×7, CAGR).
+- **Flujo:** Hoy reordenado, con un solo botón de color; primera vez con plan de 3 pasos; Aprender con tramos plegables; cada pestaña recuerda su posición y tocarla de nuevo sube al comienzo; Shows destaca Aprender hasta que la lección esté hecha; con las tablas verdes, ×11 se sugiere antes que Tablas del 11 al 19.
+- **Contraste y textos:** gris de los rótulos, verde y azafrán del tema claro sobre 4,5 a 1 en tarjeta blanca; botones y números de paso que en claro eran casi invisibles; "Vuelve en un rato" solo cuando la pregunta de verdad vuelve; "quintas consolidadas"; cifras con su unidad en la misma línea.
+
+**Verificado:** 384 tests (+6: largo exacto de la sesión con todo vencido, entran las más atrasadas, íconos que caben, textos que no se cortan, orden con tablas verdes). Build OK. Las 53 lecciones por revisión automática de desbordes a 375 × 667 y 430 × 814: en la chica, de 98 pasos con cortes a 1 (Punto de equilibrio, a mitad de su animación; quieto se ve entero). Una sesión completa jugada en claro y oscuro.
+
+**Decisiones:** sin cambio de formato del progreso (`ganita:v2`). Lo que se recuerda al volver vive en memoria, no se guarda. El color de Máquina en claro queda igual.
+
+**Pendiente:** visto bueno en el iPhone. Palabras débiles del código fonético (Anime, Enojo, Fama, Jibia) siguen a decisión de Francisco.
+
 ### 2026-12-21 · Thread "Construir hito 6 Estimar y verificar" · hito 6·2 Verificar
 
 **Hecho**

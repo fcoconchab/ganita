@@ -7,6 +7,7 @@ import { LESSON_OF_TIER } from "../content/learn";
 import { LESSONS } from "../content/lessons";
 import { FactGrid } from "../ui/FactGrid";
 import { IconLock } from "../ui/icons";
+import { useKept } from "../ui/kept";
 import { Node } from "./Learn";
 
 interface Props {
@@ -28,7 +29,7 @@ const when = (due: number, now: number) => {
 export function Arsenal({ progress, now, onPracticeTier, onDiagnostic, onTechnique }: Props) {
   const chain = unlockedTiers(progress.items);
   const unlocked = [...chain, ...unlockedPowerTiers(progress.items)];
-  const [tier, setTier] = useState<TierId>(chain[chain.length - 1]);
+  const [tier, setTier] = useKept<TierId>("arsenal.nivel", chain[chain.length - 1]);
   const [pick, setPick] = useState<string | null>(null);
   const t = ALL_TIERS.find((x) => x.id === tier)!;
   const open = unlocked.includes(tier);

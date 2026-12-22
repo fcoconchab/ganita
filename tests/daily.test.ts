@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BONUS_MAX, aggregateSkills, bonusSkills, buildDaily, hasRepeats, interleave, separate, skillKey } from "../src/core/daily";
+import { BONUS_MAX, aggregateSkills, bonusSkills, buildDaily, hasRepeats, interleave, separate, skillKey, skillSlots } from "../src/core/daily";
 import { CONFUSES } from "../src/content/learn";
 import { LESSONS } from "../src/content/lessons";
 import { DAY } from "../src/core/srs";
-import { emptyProgress } from "../src/core/storage";
+import { SESSION_LENGTHS, emptyProgress } from "../src/core/storage";
 
 const T0 = Date.UTC(2026, 9, 20, 12);
 const L = [{ id: "x11", techniqueId: "mul.x11-y-x101" }];
@@ -84,8 +84,31 @@ describe("intercalado y pares confundibles (hito D)", () => {
       expect(hasRepeats(q), `semilla ${seed}`).toBe(false);
       // todas vencidas: no hay pares extra (todas se califican)
       expect(q.some((x) => x.bonus)).toBe(false);
-      for (const l of LESSONS) expect(q.filter((x) => x.key === skillKey(l.id))).toHaveLength(3);
+      for (const l of LESSONS.slice(0, skillSlots(25))) expect(q.filter((x) => x.key === skillKey(l.id))).toHaveLength(3);
     }
+  });
+  it("la sesión dura lo que promete Ajustes, aunque haya muchas técnicas vencidas", () => {
+    const p = emptyProgress();
+    for (const l of LESSONS) p.lessons[l.id] = { completedAt: T0 - DAY, bestBoss: 10 };
+    for (const length of SESSION_LENGTHS) {
+      p.settings.sessionLength = length;
+      const q = buildDaily(p, LESSONS, T0, 3, CONFUSES);
+      expect(q, `largo ${length}`).toHaveLength(length);
+      expect(new Set(q.filter((x) => x.key.startsWith("s:")).map((x) => x.key)).size).toBe(skillSlots(length));
+      expect(q.some((x) => x.key.startsWith("f:"))).toBe(true);
+    }
+    expect(SESSION_LENGTHS.map(skillSlots)).toEqual([2, 3, 5, 10]);
+  });
+  it("si no caben todas, entran las más atrasadas", () => {
+    const p = emptyProgress();
+    LESSONS.slice(0, 12).forEach((l, i) => {
+      p.lessons[l.id] = { completedAt: T0 - 30 * DAY, bestBoss: 10 };
+      p.items[skillKey(l.id)] = { interval: 3, ease: 2.5, due: T0 - (i + 1) * DAY, reps: 2, lapses: 0, history: [] };
+    });
+    const q = buildDaily(p, LESSONS, T0, 3, CONFUSES);
+    const got = new Set(q.filter((x) => x.key.startsWith("s:")).map((x) => x.key));
+    expect([...got].sort()).toEqual(LESSONS.slice(7, 12).map((l) => skillKey(l.id)).sort());
+    expect(q.some((x) => x.bonus)).toBe(false);
   });
   it("una técnica vencida trae una pregunta de su par aprendido, que no se califica", () => {
     const p = emptyProgress();

@@ -80,7 +80,7 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
               ) : <b className="voice-name">{voiceLabel(voice)}</b>}
               <button className="btn ghost small-btn" onClick={test} disabled={testing}>{testing ? "Hablando…" : "Probar"}</button>
             </div>
-            <div className="seg" role="radiogroup" aria-label="Velocidad">
+            <div className="speed" role="radiogroup" aria-label="Velocidad">
               {RATES.map((r) => (
                 <button key={r.id} role="radio" aria-checked={prefs.rate === r.id} className={prefs.rate === r.id ? "on" : ""} onClick={() => change({ rate: r.id })}>{r.label}</button>
               ))}

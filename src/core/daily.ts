@@ -12,6 +12,10 @@ export interface SkillRef {
 }
 
 export const SKILL_PROBLEMS = 3;
+/** Mínimo de hechos del Arsenal en la sesión: las técnicas vencidas no los desplazan del todo. */
+export const MIN_FACTS = 10;
+/** Cuántas técnicas vencidas caben en una sesión de `length` preguntas (al menos 1). */
+export const skillSlots = (length: number) => Math.max(1, Math.floor((length - Math.min(MIN_FACTS, Math.floor(length * 0.4))) / SKILL_PROBLEMS));
 /** Máximo de preguntas de pares confundibles por sesión. */
 export const BONUS_MAX = 2;
 export const skillKey = (lessonId: string) => `s:${lessonId}`;
@@ -62,8 +66,8 @@ function skillQuestion(l: SkillRef, rand: () => number, bonus = false): Question
  * Preguntas de pares confundibles: para cada técnica vencida, su par aprendido que no vence hoy
  * entra con 1 pregunta (máximo BONUS_MAX por sesión). Obliga a elegir la técnica, no solo a aplicarla.
  */
-export function bonusSkills(p: Progress, lessons: SkillRef[], due: SkillRef[], confuses: Record<string, string[]>): SkillRef[] {
-  const dueIds = new Set(due.map((l) => l.id));
+export function bonusSkills(p: Progress, lessons: SkillRef[], due: SkillRef[], confuses: Record<string, string[]>, allDue: SkillRef[] = due): SkillRef[] {
+  const dueIds = new Set(allDue.map((l) => l.id)); // las vencidas que quedaron para otra sesión tampoco entran de par
   const out: SkillRef[] = [];
   for (const d of due) {
     for (const id of confuses[d.id] ?? []) {
@@ -85,11 +89,15 @@ export function buildDaily(
   confuses: Record<string, string[]> = {},
 ): Question[] {
   const rand = rng(seed + 17);
-  const due = skillsDue(p, lessons, now);
+  // las más atrasadas primero; las que no caben quedan para la próxima sesión
+  const overdue = (l: SkillRef) => p.items[skillKey(l.id)]?.due ?? 0;
+  const allDue = skillsDue(p, lessons, now).sort((x, y) => overdue(x) - overdue(y));
+  const due = allDue.slice(0, skillSlots(p.settings.sessionLength));
   const graded = due.flatMap((l) => Array.from({ length: SKILL_PROBLEMS }, () => skillQuestion(l, rand)));
-  const bonus = bonusSkills(p, lessons, due, confuses).map((l) => skillQuestion(l, rand, true));
+  const room = Math.max(0, p.settings.sessionLength - graded.length);
+  const bonus = bonusSkills(p, lessons, due, confuses, allDue).slice(0, room).map((l) => skillQuestion(l, rand, true));
   const skillQs = interleave([...graded, ...bonus]);
-  const length = Math.max(10, p.settings.sessionLength - skillQs.length);
+  const length = Math.max(0, p.settings.sessionLength - skillQs.length);
   const facts = buildSession(p.items, { length, now, seed });
   // repartir las habilidades a lo largo de la sesión, entre los hechos
   const out = [...facts];

@@ -80,7 +80,7 @@ export const twoSig = (x: number) => {
 // ---------------------------------------------------------------- cafetería
 
 export const cafe: CaseDef = {
-  id: "cafe", title: "Cadena de cafeterías", icon: "☕", subtitle: "Ventas, año, margen y por local", uses: ["mag", "pct", "div"], after: "pct",
+  id: "cafe", title: "Cadena de cafeterías", icon: "×365", subtitle: "Ventas, año, margen y por local", uses: ["mag", "pct", "div"], after: "pct",
   goalMs: 100_000, stepCount: 4,
   make(rand) {
     let L = 0, C = 0, P = 0, D = 0;

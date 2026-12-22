@@ -30,6 +30,7 @@ function Key({ label, className = "key", onPress, children, disabled }: { label:
     <button
       className={`${className}${down ? " pressed" : ""}`}
       aria-label={label}
+      aria-disabled={disabled || undefined}
       onPointerDown={(e) => {
         e.preventDefault();
         if (disabled) return;

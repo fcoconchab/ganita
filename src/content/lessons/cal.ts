@@ -6,7 +6,7 @@ export const calLesson: Lesson = {
   path: "shows",
   icon: "31",
   title: "Fechas de este año",
-  subtitle: "Diez fechas caen el mismo día de la semana; el resto se cuenta desde ahí",
+  subtitle: "Diez fechas ancla caen el mismo día; el resto se cuenta",
   minutes: 10,
   targetMs: 8000,
   steps: [

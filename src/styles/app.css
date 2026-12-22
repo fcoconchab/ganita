@@ -216,9 +216,11 @@ p { margin: 0; }
 /* lección */
 .lesson-body { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 18px 22px 22px; overflow-y: auto; }
 .lesson-foot { padding: 12px 20px calc(16px + var(--safe-b)); }
+/* en la lección los bloques no se encogen: si no caben, la pantalla se desliza (antes el dibujo se cortaba) */
+.lesson-body > * { flex-shrink: 0; }
 .visual {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  min-height: 210px; display: grid; place-items: center; position: relative; overflow: hidden; padding: 18px 18px 50px;
+  min-height: 210px; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; position: relative; overflow: hidden; padding: 18px 18px 50px;
 }
 .replay { position: absolute; right: 10px; bottom: 10px; font-size: 12.5px; font-weight: 700; color: var(--ink-3); padding: 6px 10px; border-radius: 10px; background: var(--bg-2); }
 
@@ -248,7 +250,7 @@ p { margin: 0; }
 /* barras partidas */
 .bars { width: 100%; display: flex; flex-direction: column; gap: 14px; }
 .bar-row { display: flex; align-items: center; gap: 10px; }
-.bar { flex: 1; display: flex; gap: 3px; height: 38px; }
+.bar { flex: 1; min-width: 0; display: flex; gap: 3px; height: 38px; }
 /* segmentos de las barras (lecciones); con .bar delante para no pisar el selector .seg de Arsenal, Tiempos y Ajustes */
 .bar .seg { flex: 1; display: grid; place-items: center; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-family: var(--display); font-size: 15px; font-weight: 600; min-width: 0; }
 .bar-tot { width: 74px; font-family: var(--display); font-size: 19px; text-align: right; white-space: nowrap; }
@@ -751,7 +753,7 @@ p { margin: 0; }
 .rung.now .rung-dot { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .rung-text { display: flex; flex-direction: column; gap: 2px; }
 .rung-text b { font-size: 16px; }
-.rung.later { opacity: .55; }
+.rung.later { opacity: .72; }
 .rung.now b { color: var(--accent); }
 .rung-next { color: var(--ink); font-weight: 650; margin-top: 2px; }
 .rung-days { display: inline-flex; gap: 5px; align-items: center; margin-top: 4px; }
@@ -1173,7 +1175,7 @@ p { margin: 0; }
 .paper-col .ring { align-self: flex-start; padding: 0 8px; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--ink); font-weight: 700; }
 .paper-when { display: flex; flex-wrap: wrap; gap: 6px; }
 .paper-row .case-icon { font-size: 22px; }
-.keypad .key:disabled { opacity: .4; transition: opacity .2s var(--ease); }
+.keypad .key[aria-disabled="true"] { opacity: .4; transition: opacity .2s var(--ease); }
 a.btn { text-decoration: none; display: grid; place-items: center; }
 .paper-switch .node-text .small, .paper-row .node-text .small { white-space: normal; }
 
@@ -1293,9 +1295,9 @@ a.btn { text-decoration: none; display: grid; place-items: center; }
 .voice-name { font-size: 16px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .small-btn { height: 40px; padding: 0 16px; font-size: 14.5px; border-radius: 12px; flex: none; }
 .voice-select { flex: 1; min-width: 0; width: 100%; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 15px; padding: 0 12px; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 13px; background: var(--bg-2); }
-.seg button { background: transparent; border: 0; height: 36px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--ink-2); transition: background .2s, color .2s; }
-.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.speed { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 13px; background: var(--bg-2); }
+.speed button { background: transparent; border: 0; height: 36px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--ink-2); transition: background .2s, color .2s; }
+.speed button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
 
 /* ondas de la voz */
 .ear { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: problem-in .24s var(--ease) both; }
@@ -1767,3 +1769,44 @@ button.hd-tile:disabled { opacity: .35; }
 /* los shows: con botón abajo, el contenido va al medio del espacio libre */
 .stage-body > :first-child:has(~ .stage-foot) { margin-top: auto; }
 .stage-body > .pill { align-self: center; }
+
+/* ---------- pulido general (21-12) ---------- */
+/* todas las flechas de "entrar" pesan lo mismo */
+.lesson-card > svg, .nudge > svg { flex: none; color: var(--ink-3); }
+.lc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* Hoy: qué viene después del diagnóstico */
+.start-plan ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.start-plan li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.start-plan li > .num { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); font-size: 16px; font-weight: 600; }
+.start-plan li > span:last-child { display: flex; flex-direction: column; gap: 1px; }
+/* Hoy: técnica nueva y práctica */
+.new-card .lesson-card { color: inherit; }
+.practice { display: flex; flex-direction: column; gap: 10px; }
+.practice .mode-tile { background: var(--surface); border-color: var(--line); padding: 13px 13px 12px; min-width: 0; }
+.practice .mode-tile small { max-width: 100%; }
+.practice .mode-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Hoy: el avance en una sola tarjeta */
+.progress-card { gap: 16px; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.mini-stats span { display: flex; flex-direction: column; gap: 1px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.mini-stats b { font-size: 22px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.mini-stats b small { font-size: 14px; color: var(--ink-3); font-weight: 500; }
+
+/* Aprender: tramos que se abren y se cierran */
+.tramo.fold { gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.fold > .tramo-head { grid-template-columns: 34px 1fr auto auto; width: 100%; padding: 14px; text-align: left; color: inherit; }
+.fold > .tramo-head:active { background: var(--bg-2); }
+.fold.open > .tramo-head .rama-chev { transform: rotate(90deg); }
+.fold > .nodes, .fold > .case-list { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.fold > .nodes { animation: rise .25s var(--ease); }
+.fold .tramo-n.full { background: var(--good-soft); color: var(--good); }
+.fold .tramo-n.full svg { width: 20px; height: 20px; }
+.fold-link { align-self: flex-start; padding: 12px 14px 14px; }
+/* la meta y "mejor después de…" se leen enteros */
+.case-row .node-text .small { white-space: normal; line-height: 1.35; }
+.next-card .node-min { white-space: nowrap; }
+/* los filtros que se deslizan llegan al borde de la pantalla: se ve que siguen */
+.screen > .seg:not(.fill) { margin: 0 -20px; padding: 0 20px 2px; }
+.screen > .seg:not(.fill) button { padding: 8px 12px; }
+.screen > .seg:not(.fill) svg { width: 15px; height: 15px; }

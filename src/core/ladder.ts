@@ -5,6 +5,7 @@ import { DAY, type ItemState } from "./srs";
 import { skillKey } from "./daily";
 import { caseOkFor } from "./casos";
 import { routeOkFor } from "./route";
+import { tierProgress } from "./session";
 import { dayKey, type Progress } from "./storage";
 
 export type Stage = "nueva" | "aprendida" | "fijada" | "fluida" | "automatica" | "maquina";
@@ -136,9 +137,20 @@ export function pacing<L extends PacingLesson>(
 export const lessonLadder = (p: Progress, l: PacingLesson, now: number) =>
   ladderOf(!!p.lessons[l.id], p.items[skillKey(l.id)], l.targetMs, now, caseOkFor(p.log, l.id), routeOkFor(p.log, l.id));
 
-/** Ritmo de lo nuevo según el progreso guardado, en el orden de `lessons`. */
-export const lessonPacing = <L extends PacingLesson>(p: Progress, lessons: L[], now: number) =>
-  pacing(lessons, (id) => !!p.lessons[id], (id) => p.items[skillKey(id)], now);
+/** Lecciones que usan las tablas del 2 al 9 en cada paso: con menos de la mitad consolidada, no se sugieren primero. */
+export const NEEDS_TABLES = ["a2"];
+export const TABLES_SHARE = 0.5;
+
+/**
+ * Ritmo de lo nuevo según el progreso guardado, en el orden de `lessons`.
+ * Si las tablas del 2 al 9 todavía están verdes, las lecciones que se apoyan en ellas esperan su turno
+ * detrás de las demás (no se bloquean: en Aprender siguen en su lugar).
+ */
+export const lessonPacing = <L extends PacingLesson>(p: Progress, lessons: L[], now: number) => {
+  const wait = tierProgress(p.items, "A1").share < TABLES_SHARE;
+  const order = wait ? [...lessons.filter((l) => !NEEDS_TABLES.includes(l.id)), ...lessons.filter((l) => NEEDS_TABLES.includes(l.id))] : lessons;
+  return pacing(order, (id) => !!p.lessons[id], (id) => p.items[skillKey(id)], now);
+};
 
 /**
  * Pizarra que se borra (hito M): los parciales se apagan según el peldaño.

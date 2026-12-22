@@ -8,6 +8,7 @@ import { LESSONS } from "../content/lessons";
 import { Radical } from "../ui/Drill";
 import { HiddenTiles } from "./HiddenStage";
 import { IconChevron, IconLock } from "../ui/icons";
+import { LessonIcon } from "../ui/LessonIcon";
 
 interface Props {
   progress: Progress;
@@ -27,6 +28,23 @@ const SOON = [
   { icon: "¹⁄₇", title: "Los decimales de 1/7", note: "142857 que gira" },
 ];
 
+/** Los tres pasos de un show. El botón fuerte es el que toca: aprender primero; con la lección hecha, el público. */
+function ShowActions({ done, minutes, onLesson, onRehearse, onStage }: { done: boolean; minutes: number; onLesson: () => void; onRehearse: () => void; onStage: () => void }) {
+  return (
+    <div className="show-actions">
+      {done
+        ? <button className="btn block show-live" onClick={onStage}><span className="live-dot" />Con público</button>
+        : <button className="btn block" onClick={onLesson}>Aprender · {minutes} min</button>}
+      <div className="row" style={{ gap: 8 }}>
+        {done
+          ? <button className="btn ghost" style={{ flex: 1 }} onClick={onLesson}>Lección</button>
+          : <button className="btn ghost" style={{ flex: 1 }} onClick={onStage}>Con público</button>}
+        <button className="btn line" style={{ flex: 1 }} onClick={onRehearse}>Ensayar</button>
+      </div>
+    </div>
+  );
+}
+
 function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTier }: Props & { show: Show }) {
   const lesson = LESSONS.find((l) => l.id === show.lessonId)!;
   const done = !!progress.lessons[lesson.id];
@@ -35,7 +53,8 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
   const good = facts.filter((f) => atLeast(rankOf(progress.items[f.id], 3000, true), "fluido")).length;
   const open = unlockedPowerTiers(progress.items).includes(show.tier);
   const art = ART[show.id];
-  const word = show.power === 3 ? "cubos" : "quintas";
+  const cubes = show.power === 3;
+  const word = cubes ? "cubos" : "quintas";
 
   return (
     <div className="card show-card">
@@ -44,7 +63,7 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
       </div>
       <div className="row between">
         <h2 className="card-title" style={{ fontSize: 24 }}>{show.title}</h2>
-        {done ? <span className="pill good">Lección hecha</span> : <span className="pill accent">{lesson.minutes} min para aprender</span>}
+        {done && <span className="pill good" style={{ flex: "none" }}>Lección hecha</span>}
       </div>
       <p className="small muted">{show.pitch}</p>
 
@@ -55,7 +74,7 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
         </div>
         <div>
           <b className="num">{good}/{facts.length}</b>
-          <span>{word} consolidados</span>
+          <span>{word} {cubes ? "consolidados" : "consolidadas"}</span>
         </div>
       </div>
 
@@ -63,7 +82,7 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
         good < facts.length && (
           <button className="show-prereq" onClick={() => onPracticeTier(show.tier)}>
             <span className="meter"><i style={{ width: `${(good / facts.length) * 100}%` }} /></span>
-            <span className="small"><b>Los {word} del 2 al 9</b> en el Arsenal: el show los necesita de memoria.</span>
+            <span className="small"><b>{cubes ? "Los cubos" : "Las quintas"} del 2 al 9</b> en el Arsenal: el show {cubes ? "los" : "las"} necesita de memoria.</span>
             <IconChevron />
           </button>
         )
@@ -71,15 +90,7 @@ function ShowCard({ show, progress, onLesson, onStage, onRehearse, onPracticeTie
         <p className="small muted show-lock"><IconLock /> Las quintas del Arsenal se abren con el 80% de los cubos. La lección ya está disponible.</p>
       )}
 
-      <div className="show-actions">
-        <button className="btn block show-live" onClick={() => onStage(show.id)}>
-          <span className="live-dot" />Con público
-        </button>
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn ghost" style={{ flex: 1 }} onClick={() => onLesson(lesson.id)}>{done ? "Lección" : "Aprender"}</button>
-          <button className="btn line" style={{ flex: 1 }} onClick={() => onRehearse(show.id)}>Ensayar</button>
-        </div>
-      </div>
+      <ShowActions done={done} minutes={lesson.minutes} onLesson={() => onLesson(lesson.id)} onRehearse={() => onRehearse(show.id)} onStage={() => onStage(show.id)} />
       {rec.recent !== null && (
         <p className="small muted">
           Últimos ensayos: {sec(rec.recent)} s de mediana. {rec.recent <= SHOW_GOAL_MS ? "Listo para el público." : `Meta de show: bajo ${sec(SHOW_GOAL_MS)} s.`}
@@ -111,7 +122,7 @@ function OtherShowCard({ show, art, counts, base, progress, onLesson, onStage, o
       <div className="show-art" aria-hidden="true">{art}</div>
       <div className="row between">
         <h2 className="card-title" style={{ fontSize: 24 }}>{show.title}</h2>
-        {done ? <span className="pill good" style={{ flex: "none" }}>Lección hecha</span> : <span className="pill accent" style={{ flex: "none" }}>{lesson.minutes} min</span>}
+        {done && <span className="pill good" style={{ flex: "none" }}>Lección hecha</span>}
       </div>
       <p className="small muted">{show.pitch}</p>
 
@@ -128,21 +139,13 @@ function OtherShowCard({ show, art, counts, base, progress, onLesson, onStage, o
 
       {!progress.lessons[first.id] && (
         <button className="show-prereq with-icon" onClick={() => onLesson(first.id)}>
-          <span className="lesson-icon" style={{ width: 36, height: 36, fontSize: 15 }}>{first.icon}</span>
+          <LessonIcon icon={first.icon} size={36} />
           <span className="small"><b>Primero, {first.title.charAt(0).toLowerCase() + first.title.slice(1)}</b>: {base.why}</span>
           <IconChevron />
         </button>
       )}
 
-      <div className="show-actions">
-        <button className="btn block show-live" onClick={() => onStage(show.id)}>
-          <span className="live-dot" />Con público
-        </button>
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn ghost" style={{ flex: 1 }} onClick={() => onLesson(lesson.id)}>{done ? "Lección" : "Aprender"}</button>
-          <button className="btn line" style={{ flex: 1 }} onClick={() => onRehearse(show.id)}>Ensayar</button>
-        </div>
-      </div>
+      <ShowActions done={done} minutes={lesson.minutes} onLesson={() => onLesson(lesson.id)} onRehearse={() => onRehearse(show.id)} onStage={() => onStage(show.id)} />
       {rec.recent !== null && (
         <p className="small muted">
           Últimos ensayos: {sec(rec.recent)} s de mediana. {rec.recent <= goal ? "Listo para el público." : `Meta de show: bajo ${sec(goal)} s.`}
@@ -178,8 +181,8 @@ export function Shows(props: Props) {
       </div>
       <div className="card" style={{ gap: 4, padding: "8px 18px" }}>
         {SOON.map((s) => (
-          <div key={s.title} className="lesson-card locked" style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
-            <span className="lesson-icon" style={{ width: 44, height: 44, fontSize: 18 }}>{s.icon}</span>
+          <div key={s.title} className="lesson-card locked" style={{ padding: "10px 0" }}>
+            <LessonIcon icon={s.icon} size={44} />
             <span style={{ display: "flex", flexDirection: "column" }}>
               <span className="eyebrow" style={{ fontSize: 11 }}>{s.note}</span>
               <span style={{ fontWeight: 650 }}>{s.title}</span>

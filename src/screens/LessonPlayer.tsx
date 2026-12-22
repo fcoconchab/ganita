@@ -8,6 +8,7 @@ import { COMPARE } from "../content/learn";
 import { VISUALS } from "../content/lessons/visuals";
 import { Drill, type DrillMode, type DrillQuestion, type DrillResult } from "../ui/Drill";
 import { IconClose } from "../ui/icons";
+import { keepTogether } from "../ui/text";
 
 interface Props {
   lesson: Lesson;
@@ -26,9 +27,6 @@ type Shown = LessonStep | { type: "compare"; title: string; body: string };
 
 /** Desafío de entrada: 3 problemas sin ayuda; si salen bien y bajo 2× la meta, salta a la práctica libre. */
 const CHALLENGE = 3;
-
-/** Espacios duros alrededor de ×, ÷, −, +, = y | para que una cuenta no se corte entre líneas. */
-const keepTogether = (t: string) => t.replace(/ ([×÷−+=|→]) /g, "\u00a0$1\u00a0");
 
 export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAnswer }: Props) {
   const [idx, setIdx] = useState(0);

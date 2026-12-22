@@ -222,6 +222,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const [peeking, setPeeking] = useState(false);
   const peekingRef = useRef(false);
   const [whyOpen, setWhyOpen] = useState(false);
+  /** la pregunta fallada vuelve más adelante en esta misma ronda */
+  const [comesBack, setComesBack] = useState(false);
   // De oído: la voz está hablando (teclado en pausa) y cuántas veces se pidió "Otra vez"
   const [listening, setListening] = useState(false);
   const listeningRef = useRef(false);
@@ -353,7 +355,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     sfx.bad();
     haptic("bad");
     const n = requeued.current[q.key] ?? 0;
-    if (!quiet && mode !== "guarda" && mode !== "caso" && mode !== "ruta" && mode !== "papel" && mode !== "oido" && n < MAX_REQUEUE) {
+    const again = !quiet && mode !== "guarda" && mode !== "caso" && mode !== "ruta" && mode !== "papel" && mode !== "oido" && n < MAX_REQUEUE;
+    setComesBack(again);
+    if (again) {
       requeued.current[q.key] = n + 1;
       const at = requeueIndex(i, queue.length);
       setQueue((qs) => { const c = [...qs]; c.splice(at, 0, { ...q, isNew: false, retry: true }); return c; });
@@ -588,7 +592,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
             {!quiet && q.why && (
               <button className="why-btn" onClick={(e) => { e.stopPropagation(); setWhyOpen(true); }}>Por qué funciona</button>
             )}
-            {!quiet && <span className="hint">{mode === "caso" ? "Toca para seguir: el próximo paso parte del resultado correcto." : mode === "oido" ? "Toca para seguir." : "Toca para seguir. Vuelve en un rato."}</span>}
+            {!quiet && <span className="hint">{mode === "caso" ? "Toca para seguir: el próximo paso parte del resultado correcto." : comesBack ? "Toca para seguir. Vuelve en un rato." : "Toca para seguir."}</span>}
           </div>
         )}
       </div>
