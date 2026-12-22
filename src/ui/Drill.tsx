@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "../core/facts";
 import { answerText, tolText, typedNumber, withinTol, zerosOff, type Display, type Op, type Part, type PromptPart, type Tol } from "../core/generators";
+import { resumeClock } from "../core/sesion";
 import { requeueIndex } from "../core/session";
 import { haptic } from "./haptics";
 import { IconCheck, IconClose } from "./icons";
@@ -94,9 +95,11 @@ export const markOf = (r: Pick<DrillResult, "ok" | "ms" | "skipped">, fastMs: nu
 interface Props {
   questions: DrillQuestion[];
   mode: DrillMode;
-  onAnswer?: (r: DrillResult) => void;
+  /** cada respuesta, con todas las de la ronda hasta ahí (incluida esta) */
+  onAnswer?: (r: DrillResult, sofar: DrillResult[]) => void;
   onFinish: (results: DrillResult[]) => void;
-  onExit: () => void;
+  /** la X, con lo que se alcanzó a responder */
+  onExit: (results: DrillResult[]) => void;
   /** milisegundos que se consideran "rápido" (sonido y color especial) */
   fastMs?: number;
 }
@@ -300,6 +303,17 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     return () => clearInterval(id);
   }, [i, timed]);
 
+  // cambiar de app o bloquear el teléfono detiene el reloj: una pausa no puede calificar como respuesta lenta
+  useEffect(() => {
+    let hiddenAt: number | null = document.visibilityState === "hidden" ? performance.now() : null;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") hiddenAt = performance.now();
+      else if (hiddenAt !== null) { t0.current = resumeClock(t0.current, hiddenAt, performance.now()); hiddenAt = null; }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
   const next = useCallback(() => {
     inputRef.current = "";
     setInput("");
@@ -330,7 +344,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
       ...(routeRef.current ? { route: routeRef.current } : {}),
     };
     results.current.push(r);
-    onAnswer?.(r);
+    onAnswer?.(r, results.current.slice());
     const mark = markOf(r, fastMs);
     setMarks((ms0) => { const c = [...ms0]; c[i] = mark; return c; });
     setLastMs(ms);
@@ -463,7 +477,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   return (
     <div className="drill">
       <div className="drill-top">
-        <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
+        <button className="close" onClick={() => onExit(results.current)} aria-label="Salir"><IconClose /></button>
         <Beads marks={marks} current={i} />
         <span className="drill-count">{Math.min(i + 1, queue.length)}/{queue.length}</span>
       </div>

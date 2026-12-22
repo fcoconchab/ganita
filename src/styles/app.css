@@ -1856,3 +1856,19 @@ button.hd-tile:disabled { opacity: .35; }
 .fact-result b { color: var(--good); font-size: 17px; }
 .fact-result span { color: var(--ink-2); font-size: 15px; }
 .fact-note { text-align: center; }
+
+/* ---------- aviso al salir de una ronda a medias ---------- */
+/* Flota sobre la barra de pestañas, no tapa ni bloquea nada y se va solo. */
+.saved {
+  position: absolute; z-index: 5; left: 50%; bottom: calc(76px + var(--safe-b)); translate: -50% 0;
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 40px); padding: 10px 20px 10px 10px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
+  pointer-events: none; animation: saved-in .42s var(--ease) both, saved-out .3s 3.05s ease-in forwards;
+}
+.saved b { display: block; font-size: 15px; line-height: 1.25; }
+.saved small { display: block; font-size: 13px; color: var(--ink-2); }
+.saved-ico { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--good-soft); color: var(--good); animation: bead-in .4s .12s var(--ease) both; }
+.saved-ico svg { width: 18px; height: 18px; }
+@keyframes saved-in { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+@keyframes saved-out { to { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .saved { animation: none; } }
