@@ -176,6 +176,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Técnicas en la sesión (hito D):** cada técnica vencida trae 3 problemas, intercalados para que nunca salgan dos seguidos de la misma, y sin etiqueta: la técnica no se nombra al preguntar. Con cada técnica vencida, su par confundible aprendido que no vence hoy entra con 1 pregunta (máximo 2 por sesión, marcadas `bonus`, no se califican). Al acertar se muestra la ruta más corta (y la distributiva si es más larga); al fallar, los pasos y el botón "Por qué funciona" con la animación de la lección. Pares y árboles viven en `src/content/learn.ts`.
 
+**Salir a medias (22-12, `src/core/sesion.ts`):** cada respuesta cuenta al instante, así que da lo mismo salir con la X, cerrar la app o que iOS la bote. Los hechos ya se guardaban en cada intento. Las técnicas se califican una vez por ronda: cada respuesta rehace esa única calificación desde el estado que tenían al empezar, con todos los problemas respondidos hasta ahí. Con 1 o 2 de los 3 problemas, vale lo respondido. El día y el contador de respuestas suben de a una; la sesión se cuenta al terminar. Hoy muestra "A medias" y **Seguir** arma solo las preguntas que faltan, con lo que siga vencido. Una vuelta extra que se deja no queda pendiente. El reloj de la pregunta se detiene mientras la app está escondida. El jefe aprobado se guarda al terminar la última pregunta, no al tocar Terminar.
+
 **Mini caso (hito 3b·1):** tipo de contenido `Caso` en `src/core/casos.ts` (cada caso es un generador: enunciado con datos, 3 a 5 pasos encadenados y una conclusión que se elige entre tres). Cada paso es un `Problem` que se responde con Listo (sin auto-envío, para no delatar cuántas cifras lleva) y parte del resultado correcto del anterior. Se califica entero: aprobado = todos los pasos bien y la conclusión correcta; además cuenta el tiempo total contra la meta y los pasos con "dígitos bien, ceros mal". Se guarda en el registro (modo `caso`, clave `c:<caso>` el intento, `c:<caso>:<paso>` cada paso), sin cambio de formato. Hoy ofrece un **Mini caso del día** entre los casos cuya lección está aprendida (primero los no aprobados, rota por día); Aprender los lista al final del tramo 6. Una sola pantalla nueva: `src/screens/CasePlayer.tsx`, que usa el mismo Drill.
 
 **Elige la ruta (hito 3b·2):** tarjeta en Hoy (aparece con 4 o más técnicas aprendidas que tienen ruta), 10 problemas, nunca 2 seguidos de la misma lección. Cada problema sale del generador de una lección aprendida; antes del teclado aparecen 3 chips con técnicas. La correcta es la primera fila del árbol (`TREES` de `src/content/learn.ts`) que calza con el problema y cuya lección está aprendida; los distractores son otras filas aprendidas del mismo árbol que no calzan y, si faltan, sus pares confundibles. Lógica en `src/core/route.ts` (predicados por fila, probados contra todos los generadores). La elección se guarda en el registro (modo `ruta`, clave `r:<lección>`); la cuenta que sigue es práctica (clave `l:<lección>:<id>`, no mueve repasos). Máquina pide las últimas 3 elecciones de la técnica bien.
@@ -246,6 +248,7 @@ ganita/
 │   │   ├── mastery.ts        rangos de dominio
 │   │   ├── facts.ts          hechos del Arsenal y estrategias de respaldo
 │   │   ├── session.ts        arma la sesión diaria
+│   │   ├── sesion.ts         guarda cada respuesta al instante; sesión a medias
 │   │   ├── shows.ts          shows: definición, número del público y récords del ensayo
 │   │   ├── chile.ts          generadores de Mundo real (IVA, propina, UF, dólar, tasas)
 │   │   ├── indicadores.ts    UF y dólar del día: leer, guardar, anclas y estado
@@ -299,6 +302,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
 | Migración | `src/core/storage.ts` | Acepta cualquier versión anterior; descarta solo lo mal formado. La v1 recupera sus tiempos del historial como registro `previo` |
 | Respaldo | `src/core/backup.ts` | Exportar = archivo `.json` con el progreso completo. Importar **fusiona**: une intentos, registro, lecciones y días sin duplicar; el estado de repaso de cada ítem sale del lado con el intento más reciente; los ajustes del teléfono se mantienen. Importar dos veces el mismo archivo no cambia nada |
 | Deshacer | `ganita:antes-de-importar` | Copia tomada justo antes de importar. Solo se ofrece si no se practicó después (si no, se perderían esas respuestas) |
+| Sesión a medias | `ganita:sesion-a-medias` | Día, cómo salió cada pregunta y el total. Solo para que Hoy diga dónde quedaste: no es parte del progreso ni del respaldo, y si se pierde no se pierde nada |
 | Registro de tiempos | `src/core/timing.ts` | Cada respuesta con su modo. Para calibrar cuentan solo primeros intentos de hechos (sin reintentos, sin "No sé", sin `previo`). Se revisan los umbrales con 14 días y 300 respuestas. Exporta planilla `.csv` separada por punto y coma |
 
 ---

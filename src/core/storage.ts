@@ -7,6 +7,8 @@ export const STORAGE_KEY = "ganita:v2";
 export const LEGACY_KEYS = ["ganita:v1"];
 /** Copia del progreso tomada justo antes de importar un respaldo (para deshacer). */
 export const UNDO_KEY = "ganita:antes-de-importar";
+/** Dónde quedó la sesión de hoy si se dejó a medias (ver core/sesion.ts). No es parte del progreso. */
+export const OPEN_KEY = "ganita:sesion-a-medias";
 
 export const VERSION = 2;
 
@@ -85,7 +87,7 @@ export interface KV {
   removeItem?(k: string): void;
 }
 
-const store = (): KV | null => {
+export const store = (): KV | null => {
   try {
     return typeof localStorage !== "undefined" ? localStorage : null;
   } catch {

@@ -15,7 +15,9 @@ interface Props {
   /** ya aprobó el jefe alguna vez (no se ofrece el desafío de entrada) */
   learned?: boolean;
   onExit: () => void;
-  onComplete: (bossCorrect: number, medianMs: number) => void;
+  /** aprobó el jefe: se guarda en ese momento, no al tocar Terminar */
+  onPassed: (bossCorrect: number, medianMs: number) => void;
+  onDone: () => void;
   /** cada respuesta, para el registro de tiempos */
   onAnswer?: (r: DrillResult) => void;
 }
@@ -28,7 +30,7 @@ type Shown = LessonStep | { type: "compare"; title: string; body: string };
 /** Desafío de entrada: 3 problemas sin ayuda; si salen bien y bajo 2× la meta, salta a la práctica libre. */
 const CHALLENGE = 3;
 
-export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAnswer }: Props) {
+export function LessonPlayer({ lesson, learned = false, onExit, onPassed, onDone, onAnswer }: Props) {
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>("intro");
   const [run, setRun] = useState(0);
@@ -141,8 +143,10 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         onExit={() => setPhase("intro")}
         onFinish={(rs) => {
           setLast(rs);
-          if (step.type === "boss") setPhase("result");
-          else goNext();
+          if (step.type !== "boss") return goNext();
+          const good = rs.filter((r) => r.ok);
+          if (good.length >= step.pass) onPassed(good.length, median(good.map((r) => r.ms)));
+          setPhase("result");
         }}
       />
     );
@@ -165,7 +169,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onComplete, onAn
         </div>
         <div className="lesson-foot" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {passed ? (
-            <button className="btn block" onClick={() => onComplete(correct, med)}>Terminar</button>
+            <button className="btn block" onClick={onDone}>Terminar</button>
           ) : (
             <>
               <button className="btn block" onClick={() => { setRun(run + 1); setPhase("drill"); }}>Repetir el jefe</button>
