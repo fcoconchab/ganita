@@ -12,6 +12,7 @@ import { anyYearSteps, dateSteps, pegLine, weekday } from "../core/memoria";
 import { ajuste2Steps, casiSteps, cotasSteps, dosSteps } from "../core/estimar";
 import { escondidoSteps, filtroSteps, nueveSteps, onceSteps } from "../core/verificar";
 import { cellSteps } from "../core/magico";
+import { baseSumSteps, cancelSteps, casixSteps, div35Steps, div5Steps, doblarSteps, izqSteps, listaSteps, suma10Steps, x15Steps } from "../core/cuentas";
 import {
   compSteps, complementSteps, diffSquaresSteps, distSteps, factorDivSteps, fracSteps, magMulSteps,
   blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
@@ -59,21 +60,31 @@ export interface LessonMeta {
 export const META: Record<string, LessonMeta> = {
   a2: { tramo: 1, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: decena + unidades, y desde 20", confuses: [] },
   x11: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Trachtenberg", confuses: ["x9"] },
-  x5: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: ×25 es ÷4 y ×100", confuses: ["div"] },
-  x9: { tramo: 1, op: "mult", goals: ["diario"], origin: "Trachtenberg", confuses: ["x11"] },
-  sq5: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["dsq", "sq2"] },
-  comp: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["complemento"] },
+  x5: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: ×25 es ÷4 y ×100", confuses: ["div", "x15", "div5"] },
+  x9: { tramo: 1, op: "mult", goals: ["diario"], origin: "Trachtenberg", confuses: ["x11", "casix"] },
+  sq5: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["dsq", "sq2", "suma10"] },
+  x15: { tramo: 1, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: 15 es 10 y su mitad", confuses: ["x5", "doblar"] },
+  izq: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin: de izquierda a derecha", confuses: ["comp"] },
+  lista: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: cambiar el orden", confuses: ["base"] },
+  base: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Estadística: el promedio con una base supuesta", confuses: ["lista", "mezcla"] },
+  div5: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: el espejo de ×5, ×25 y ×125", confuses: ["x5", "div35"] },
+  div35: { tramo: 2, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: doblar los dos", confuses: ["div5", "div", "doblar"] },
+  cancela: { tramo: 2, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: simplificar antes de multiplicar", confuses: ["div"] },
+  doblar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Egipto antiguo: multiplicar doblando", confuses: ["x15", "div35", "casix"] },
+  casix: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin: el método de la resta", confuses: ["doblar", "dist", "x9"] },
+  suma10: { tramo: 4, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["sq5", "dsq"] },
+  comp: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["complemento", "izq"] },
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp"] },
-  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas", "shows"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz"] },
+  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas", "shows"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz", "casix"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
-  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be", "casi"] },
+  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be", "casi", "div35", "cancela"] },
   frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div"] },
   pct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["var", "frac", "tot", "mezcla"] },
   var: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "meta"] },
   bloques: { tramo: 3, op: "mag", goals: ["diario", "entrevista", "finanzas"], origin: "Memoria: agrupar de a 3 (como un teléfono)", confuses: ["mag"] },
   mag: { tramo: 3, op: "mag", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["div", "bloques"] },
   nik: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Védico, sutra Nikhilam", confuses: ["dsq", "dist"] },
-  dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5"] },
+  dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5", "suma10"] },
   sq2: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Benjamin: arriba-abajo, (n + d)(n − d) + d²", confuses: ["sq5", "sq3"] },
   sq3: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Benjamin: arriba-abajo a la centena", confuses: ["sq2", "sq4"] },
   sq4: { tramo: 7, op: "mult", goals: ["shows"], origin: "Benjamin: al mil más cercano, un cuadrado adentro de otro", confuses: ["sq3"] },
@@ -95,7 +106,7 @@ export const META: Record<string, LessonMeta> = {
   be: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Contabilidad de costos: margen de contribución", confuses: ["div", "elast", "payback"] },
   tot: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas", "diario"], origin: "Regla de tres, dicha en dos pasos", confuses: ["pct", "meta"] },
   meta: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Consultoría: comparar contra el umbral, sin dividir", confuses: ["var", "tot"] },
-  mezcla: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Promedio ponderado: partir del menor", confuses: ["pct", "ve"] },
+  mezcla: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Promedio ponderado: partir del menor", confuses: ["pct", "ve", "base"] },
   elast: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Microeconomía: elasticidad precio de la demanda", confuses: ["be"] },
   payback: { tramo: 6, op: "fin", goals: ["entrevista", "finanzas"], origin: "Presupuesto de capital; LTV/CAC de las empresas por suscripción", confuses: ["be"] },
   presente: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Valor del dinero en el tiempo: 1 ÷ 1,1ⁿ", confuses: ["r72"] },
@@ -131,7 +142,7 @@ export const TRAMOS: Tramo[] = [
   { n: 1, title: "Cimientos", subtitle: "Tablas y los primeros atajos", soon: [] },
   { n: 2, title: "Métodos generales", subtitle: "Sirven para cualquier número", soon: [] },
   { n: 3, title: "Porcentajes y magnitudes", subtitle: "La base de los casos", soon: [] },
-  { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }, { icon: "+10", title: "Mismas decenas, unidades suman 10" }] },
+  { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }] },
   { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [] },
   { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [] },
   { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [] },
@@ -155,13 +166,16 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Uno es 9 o 99?", lesson: "x9", ex: "72 × 99 = 7.128" },
     { q: "¿Uno es 11?", lesson: "x11", ex: "72 × 11 = 792" },
     { q: "¿Uno es del 11 al 19 y el otro de una cifra?", lesson: "a2", ex: "17 × 8 = 136" },
+    { q: "¿Uno es 15 o 1,5?", lesson: "x15", ex: "46 × 15 = 690" },
     { q: "¿Es un cuadrado terminado en 5?", lesson: "sq5", ex: "65² = 4.225" },
     { q: "¿Los dos están cerca de 100?", lesson: "nik", ex: "97 × 96 = 9.312" },
+    { q: "¿Mismas decenas y unidades que suman 10?", lesson: "suma10", ex: "43 × 47 = 2.021" },
     { q: "¿Están a la misma distancia de un redondo?", lesson: "dsq", ex: "47 × 53 = 2.491" },
     { q: "¿Un cuadrado de 2 cifras?", lesson: "sq2", ex: "48² = 2.304" },
     { q: "¿Un cuadrado de 3 cifras?", lesson: "sq3", ex: "297² = 88.209" },
     { q: "¿Un cuadrado de 4 cifras?", lesson: "sq4", ex: "4.013² = 16.104.169" },
-    { q: "¿Mismas decenas y unidades que suman 10?", lesson: null, name: "Pronto", ex: "47 × 43 = 2.021" },
+    { q: "¿Uno termina en 5 y el otro es par?", lesson: "doblar", ex: "35 × 14 = 490" },
+    { q: "¿Uno termina en 8 o 9, o es un precio en 990?", lesson: "casix", ex: "37 × 89 = 3.293" },
     { q: "¿3 cifras por 3 cifras?", lesson: "cruz", ex: "847 × 326 = 276.122" },
     { q: "¿Uno tiene 3 o 4 cifras y el otro 1?", lesson: "soltar", ex: "347 × 6 = 2.082" },
     { q: "¿Nada calza? Red de seguridad", lesson: "dist", ex: "64 × 42 = 2.688" },
@@ -169,9 +183,15 @@ export const TREES: Record<OpId, TreeRow[]> = {
   suma: [
     { q: "¿Restas de 1.000 o 10.000 (el vuelto)?", lesson: "complemento", ex: "1.000 − 384 = 616" },
     { q: "¿Uno está cerca de una centena?", lesson: "comp", ex: "543 + 386 = 929" },
+    { q: "¿Una lista con parejas que cierran en redondo?", lesson: "lista", ex: "37 + 18 + 63 + 82 = 200" },
+    { q: "¿Una lista de números parecidos, o su promedio?", lesson: "base", ex: "48 + 52 + 47 + 53 + 54 = 254" },
+    { q: "¿Nada calza? Red de seguridad", lesson: "izq", ex: "564 + 283 = 847" },
   ],
   div: [
     { q: "¿Es una fracción que quieres en %?", lesson: "frac", ex: "3/8 = 37,5%" },
+    { q: "¿Hay un × y un ÷ juntos?", lesson: "cancela", ex: "48 × 35 ÷ 12 = 140" },
+    { q: "¿Divides por 5, 25 o 125?", lesson: "div5", ex: "632 ÷ 5 = 126,4" },
+    { q: "¿El divisor termina en 5?", lesson: "div35", ex: "315 ÷ 35 = 9" },
     { q: "¿El divisor se parte en dos de una cifra?", lesson: "div", name: "Por factores", ex: "784 ÷ 56 = 14" },
     { q: "¿Nada calza? División corta", lesson: "div", ex: "1.794 ÷ 6 = 299" },
   ],
@@ -631,6 +651,70 @@ Object.assign(COMPARE, {
   },
 } satisfies Record<string, Compare>);
 
+// Cuentas de todos los días (hito C·1).
+Object.assign(COMPARE, {
+  izq: {
+    prompt: "564 + 283", answer: 847,
+    fast: { title: "De izquierda a derecha", steps: izqSteps(564, "+", 283) },
+    slow: { title: "Columna por columna", steps: ["4 + 3 = 7", "6 + 8 = 14, se lleva 1", "5 + 2 + 1 = 8", "= 847"] },
+    verdict: "La columna entrega el resultado al revés: 7, 4, 8. De izquierda a derecha lo dices mientras lo calculas.",
+  },
+  lista: {
+    prompt: "37 + 18 + 63 + 82", answer: 200, stack: true,
+    fast: { title: "Parejas", steps: listaSteps([[37, 63], [18, 82]]) },
+    slow: { title: "En el orden que vienen", steps: ["37 + 18 = 55", "55 + 63 = 118", "118 + 82 = 200", "= 200"] },
+    verdict: "Mirar dos segundos antes de sumar ahorra las tres sumas con llevada.",
+  },
+  base: {
+    prompt: "48 + 52 + 47 + 53 + 54", answer: 254, stack: true,
+    fast: { title: "Base 50", steps: baseSumSteps([48, 52, 47, 53, 54], 50) },
+    slow: { title: "Uno por uno", steps: ["48 + 52 = 100", "100 + 47 = 147", "147 + 53 = 200", "200 + 54 = 254", "= 254"] },
+    verdict: "Con la base sumas 2, 3 y 4 en vez de números de dos cifras. Con más números, la ventaja crece.",
+  },
+  div5: {
+    prompt: "632 ÷ 25", answer: 25.28,
+    fast: { title: "×4 y corre la coma", steps: div5Steps(632, 25) },
+    slow: { title: "División larga", steps: ["25 × 25 = 625, sobran 7", "7 ÷ 25 = 0,28", "25 + 0,28", "= 25,28"] },
+    verdict: "Doblar dos veces siempre se puede. La larga te deja con un 7 ÷ 25 que hay que saber.",
+  },
+  div35: {
+    prompt: "371 ÷ 35", answer: 10.6,
+    fast: { title: "El doble de los dos", steps: div35Steps(371, 35) },
+    slow: { title: "División larga", steps: ["35 × 10 = 350, sobran 21", "21 ÷ 35 = 0,6", "10 + 0,6", "= 10,6"] },
+    verdict: "Dividir por 7 es tabla; dividir por 35 es tantear.",
+  },
+  cancela: {
+    prompt: "36 × 35 ÷ 28", answer: 45,
+    fast: { title: "Cancelar primero", steps: cancelSteps(36, 35, 28) },
+    slow: { title: "Multiplicar primero", steps: ["36 × 35 = 1.260", "28 × 40 = 1.120, sobran 140", "140 ÷ 28 = 5", "40 + 5", "= 45"] },
+    verdict: "Multiplicar primero agranda el número para después achicarlo. Cancelando, el más grande que ves es 45.",
+  },
+  doblar: {
+    prompt: "35 × 24", answer: 840,
+    fast: { title: "Doble y mitad", steps: doblarSteps(35, 24) },
+    slow: { title: LONG, steps: distSteps(35, 24) },
+    verdict: "140 × 6 es una tabla con un cero. La distributiva pide dos productos y sumar 700 + 140.",
+  },
+  x15: {
+    prompt: "46 × 15", answer: 690,
+    fast: { title: "×10 y su mitad", steps: x15Steps(46) },
+    slow: { title: "Partir el 46", steps: ["40 × 15 = 600", "6 × 15 = 90", "600 + 90", "= 690"] },
+    verdict: "Son parecidas, pero con la mitad no hay tabla del 15: solo un cero, una mitad y una suma.",
+  },
+  casix: {
+    prompt: "37 × 89", answer: 3293,
+    fast: { title: "Subir a 90", steps: casixSteps(37, 89) },
+    slow: { title: LONG, steps: distSteps(37, 89) },
+    verdict: "Un producto y una resta, contra dos productos y sumar 2.960 + 333.",
+  },
+  suma10: {
+    prompt: "43 × 47", answer: 2021,
+    fast: { title: "Dos tablas y pegar", steps: suma10Steps(43, 47) },
+    slow: { title: LONG, steps: distSteps(43, 47) },
+    verdict: "4 × 5 y 3 × 7: el resultado se lee pegado, sin sumar 1.720 + 301.",
+  },
+} satisfies Record<string, Compare>);
+
 /** Ejemplo corto de la ficha: el problema de Compara rutas con su resultado. */
 export const exampleOf = (id: string) => {
   const c = COMPARE[id];
@@ -646,7 +730,8 @@ export const exampleOf = (id: string) => {
  * Sirve para mostrar "también sirve, más larga" sin recalcular la técnica.
  */
 export function longRouteOf(id: string, a: number, b: number): Route | null {
-  if (!["x11", "x5", "x9", "sq5", "sq2", "nik", "dsq"].includes(id) || (b < 10 ? a % 10 === 0 : b % 10 === 0)) return null;
+  if (["suma10", "doblar", "casix", "x15"].includes(id) && !(Number.isInteger(b) && a < 100 && b < 100)) return null;
+  if (!["x11", "x5", "x9", "sq5", "sq2", "nik", "dsq", "suma10", "doblar", "casix", "x15"].includes(id) || (b < 10 ? a % 10 === 0 : b % 10 === 0)) return null;
   const s = distSteps(a, b);
   return { title: LONG, steps: s.slice(0, -1) };
 }

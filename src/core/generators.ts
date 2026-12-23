@@ -9,6 +9,7 @@ import { MEMORIA_GENERATORS } from "./memoria";
 import { ESTIMAR_GENERATORS } from "./estimar";
 import { VERIFICAR_GENERATORS } from "./verificar";
 import { MAGICO_GENERATORS, type MagicBoard } from "./magico";
+import { CUENTAS_GENERATORS } from "./cuentas";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -1006,4 +1007,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...ESTIMAR_GENERATORS,
   ...VERIFICAR_GENERATORS,
   ...MAGICO_GENERATORS,
+  ...CUENTAS_GENERATORS,
 };

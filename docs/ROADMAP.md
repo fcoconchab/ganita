@@ -46,8 +46,25 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | P | **Pulido general** (21-12) | Hoy con un solo paso a la vez · Aprender con tramos plegables · contraste en claro · lecciones completas en pantalla chica · largo real de la sesión · "Para repasar" y las celdas del Arsenal abren la técnica y su práctica corta · salir a medias no pierde nada, tampoco en Bajo presión y Conversación (22-12) | Publicado (PR 29 a 32 y 34); falta el visto bueno en iPhone |
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
-| S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | PR 35 abierto · falta iPhone y hacerlo ante una persona · ficha abajo |
-| R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | PR abierto · falta iPhone y 3 días de uso · ficha abajo |
+| S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | Publicado (PR 35) · falta iPhone y hacerlo ante una persona · ficha abajo |
+| R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
+| C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×). Van 64 de 142 | C·1: PR abierto · falta iPhone · ficha abajo |
+
+### Ficha del hito C · Catálogo con lección
+
+Lo pidió Francisco el 23-12-2026 ("avancemos en el catálogo de técnicas con lección. Mientras construimos voy practicando el catálogo y validando"). Cambia la regla de esperar 3 días de uso entre hitos: se construye y él valida en paralelo.
+
+**Por qué:** el catálogo tiene 142 técnicas y 54 traían lección. Se avanza por tandas de unas 10, de lo más útil a lo de exhibición.
+
+| Tanda | Contenido | Estado |
+|---|---|---|
+| **C·1 · Cuentas de todos los días** | Sumar desde la izquierda · parejas redondas · sumar con una base y promedios · ÷5, ÷25, ÷125 · divisor terminado en 5 · cancelar antes · doblar y dividir · ×15 y ×1,5 · multiplicar por casi redondo · mismas decenas que suman 10 | PR abierto |
+| C·2 · Finanzas cortas y estimación | x% de y al revés · cambios sucesivos · subir y bajar no es simétrico · margen y markup · pp y % · raíz aproximada · (1 + x)ⁿ | Propuesta |
+| C·3 · El resto de × y raíces | Factorización · decenas iguales en general · base 50 y 1.000 · raíz de cuadrado perfecto | Propuesta |
+
+**Qué trae cada lección:** los 6 pasos con 3 dibujos animados, Compara rutas, ficha y lugar en el árbol de Herramientas, repaso espaciado y un lugar en las rutas de Hoy donde sirve.
+
+**Listo cuando:** cada generador probado contra su respuesta y sus pasos, con test · cada problema tiene una ruta en Elige la ruta · los 10 jefes jugados · claro y oscuro · Francisco hace las lecciones en el iPhone.
 
 ### Ficha del hito R · Ruta con meta
 

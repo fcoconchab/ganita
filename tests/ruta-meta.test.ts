@@ -20,6 +20,7 @@ const BEFORE: [string, string][] = [
   ["div", "propina"], ["dist", "uf"], ["uf", "dolar"], ["iva", "siniva"], ["bloques", "mag"], ["pct", "var"], ["pct", "tot"], ["div", "be"],
   ["r72", "cagr"], ["cagr", "moic"], ["dos", "ajuste"], ["ajuste", "casi"], ["cal", "calano"], ["nueve", "escondido"], ["cubica", "quinta"],
   ["sq2", "sq3"], ["sq3", "sq4"], ["dist", "cruz"], ["sq5", "dsq"], ["tasa", "real"], ["pct", "mezcla"], ["pct", "elast"], ["pct", "propina"],
+  ["x5", "div5"], ["div", "div5"], ["div5", "div35"], ["div", "cancela"], ["sq5", "suma10"], ["comp", "casix"],
 ];
 
 describe("rutas por meta", () => {

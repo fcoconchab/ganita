@@ -3,7 +3,8 @@
 Cada pieza se sintetiza dentro de su frase y se corta con las duraciones que entrega el propio modelo, así
 "trescientos" suena como en "trescientos doce" y no como una palabra suelta. Ver README.md.
 
-Uso: python grabar.py piezas.json carpeta-del-modelo carpeta-de-salida [dora alex]
+Uso: python grabar.py piezas.json carpeta-del-modelo carpeta-de-salida [dora alex] [--nuevas]
+Con --nuevas solo se graban las piezas que faltan y las demás quedan tal cual (un par de minutos en vez de 15).
 """
 import json, os, pickle, re, struct, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -139,14 +140,46 @@ def encode(item):
     return key, mp3, onset - lag - LEAD, len(a)
 
 
+def unpack(path):
+    """Lo ya grabado: {pieza: (mp3, distancia al primer sonido, largo)}."""
+    data = open(path, "rb").read()
+    n = struct.unpack("<I", data[:4])[0]
+    blob = data[4 + n :]
+    return {k: (blob[at : at + size], onset, length) for k, (at, size, onset, length) in json.loads(data[4 : 4 + n]).items()}
+
+
+def loudness(a):
+    a = np.abs(a)
+    return float(np.sqrt(np.mean(a[a > 0.01] ** 2)))
+
+
+def gain_of(raw, packed):
+    """Cuánto se amplificó la voz ya grabada: se compara la misma pieza recién sintetizada y como quedó en el archivo."""
+    back = lambda mp3: np.frombuffer(ff(["-f", "mp3", "-i", "-", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"], mp3), np.float32)
+    return float(np.median([loudness(back(packed[k][0])) / loudness(a) for k, a in raw if k in packed]))
+
+
+# piezas ya grabadas que se vuelven a sintetizar con --nuevas, solo para igualar el volumen
+CALIBRATE = 40
+
+
 def main():
-    takes = json.load(open(sys.argv[1], encoding="utf-8"))
-    model_dir, out = sys.argv[2], sys.argv[3]
-    voices = sys.argv[4:] or list(VOICES)
+    argv = [a for a in sys.argv[1:] if a != "--nuevas"]
+    only_new = "--nuevas" in sys.argv
+    all_takes = json.load(open(argv[0], encoding="utf-8"))
+    model_dir, out = argv[1], argv[2]
+    voices = argv[3:] or list(VOICES)
     with_durations(model_dir)
     os.makedirs(out, exist_ok=True)
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2)), initializer=init, initargs=(model_dir,)) as pool:
         for voice in voices:
+            kept = unpack(f"{out}/{voice}.bin") if only_new else {}
+            fresh = [t for t in all_takes if t["key"] not in kept]
+            if only_new and not fresh:
+                print(f"{voice}: no falta ninguna pieza")
+                continue
+            # al final de la lista van los números, que se graban siempre en la misma frase: sirven para comparar el volumen
+            takes = fresh + ([t for t in all_takes if t["key"] in kept][-CALIBRATE:] if only_new else [])
             # lo ya sintetizado queda guardado: cambiar el corte o el mp3 no obliga a grabar de nuevo
             memo = f"{model_dir}/tomas-{voice}.pkl"
             old = pickle.load(open(memo, "rb")) if os.path.exists(memo) else {}
@@ -156,9 +189,11 @@ def main():
             pickle.dump(old, open(memo, "wb"))
             raw = [(t["key"], cut(t, *old[sentence(t)])) for t in takes]
             # mismo volumen para toda la voz, sin tocar la dinámica de cada frase
-            level = np.percentile(np.concatenate([np.abs(a) for _, a in raw]), 99.5)
+            gain = gain_of(raw, kept) if only_new else 0.62 / np.percentile(np.concatenate([np.abs(a) for _, a in raw]), 99.5)
+            raw = [(k, a) for k, a in raw if k not in kept]
             with ThreadPoolExecutor(os.cpu_count()) as th:
-                done = list(th.map(encode, [(k, np.clip(a * (0.62 / level), -0.98, 0.98)) for k, a in raw]))
+                done = list(th.map(encode, [(k, np.clip(a * gain, -0.98, 0.98)) for k, a in raw]))
+            done += [(k, *v) for k, v in kept.items()]
             index, blob = {}, b""
             for key, mp3, onset, n in sorted(done):
                 index[key] = [len(blob), len(mp3), onset, n]

@@ -54,13 +54,24 @@ import { nueveLesson } from "./nueve";
 import { onceLesson } from "./once";
 import { escondidoLesson } from "./escondido";
 import { magicoLesson } from "./magico";
+import { izqLesson } from "./izq";
+import { listaLesson } from "./lista";
+import { baseLesson } from "./base";
+import { div5Lesson } from "./div5";
+import { div35Lesson } from "./div35";
+import { cancelaLesson } from "./cancela";
+import { doblarLesson } from "./doblar";
+import { x15Lesson } from "./x15";
+import { casixLesson } from "./casix";
+import { suma10Lesson } from "./suma10";
 
 export const LESSONS: Lesson[] = [
-  a2Lesson, x11Lesson, x5Lesson, x9Lesson, sq5Lesson,
-  compLesson, complementLesson, distLesson, soltarLesson,
-  divLesson, fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
+  a2Lesson, x11Lesson, x5Lesson, x15Lesson, x9Lesson, sq5Lesson,
+  izqLesson, compLesson, complementLesson, listaLesson, baseLesson, distLesson, soltarLesson, doblarLesson, casixLesson,
+  divLesson, div5Lesson, div35Lesson, cancelaLesson,
+  fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
   cubicaLesson, quintaLesson, magicoLesson,
-  nikLesson, dsqLesson, sq2Lesson,
+  nikLesson, suma10Lesson, dsqLesson, sq2Lesson,
   dosLesson, ajusteLesson, casiLesson, cotasLesson,
   filtroLesson, nueveLesson, onceLesson, escondidoLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
@@ -88,3 +99,5 @@ export const MEMORIA_LESSON_IDS = ["fon", "cal", "calano"];
 export const ESTIMAR_LESSON_IDS = ["dos", "ajuste", "casi", "cotas"];
 /** Lecciones de Verificar (hito 6·2), tramo 5. La última es la del show El dígito escondido. */
 export const VERIFICAR_LESSON_IDS = ["filtro", "nueve", "once", "escondido"];
+/** Cuentas de todos los días (hito C·1): listas, divisiones y atajos de multiplicar. Tramos 1, 2 y 4. */
+export const CUENTAS_LESSON_IDS = ["izq", "lista", "base", "div5", "div35", "cancela", "doblar", "x15", "casix", "suma10"];

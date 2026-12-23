@@ -17,6 +17,7 @@ import { MEMORIA_VISUALS } from "./visualsMemoria";
 import { ESTIMAR_VISUALS } from "./visualsEstimar";
 import { VERIFICAR_VISUALS } from "./visualsVerificar";
 import { MAGICO_VISUALS } from "./visualsMagico";
+import { CUENTAS_VISUALS } from "./visualsCuentas";
 
 // ---------------------------------------------------------------- ×11
 
@@ -326,5 +327,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   ...ESTIMAR_VISUALS,
   ...VERIFICAR_VISUALS,
   ...MAGICO_VISUALS,
+  ...CUENTAS_VISUALS,
 };
 

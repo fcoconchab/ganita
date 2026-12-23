@@ -23,7 +23,8 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
-| R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. PR abierto; falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
+| R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
+| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, 64 de 142 técnicas con lección. PR abierto; falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
@@ -38,6 +39,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
+
+**Para cerrar la tanda C·1 del catálogo (Francisco, en el iPhone real)**
+- [ ] Hacer las 10 lecciones nuevas y pasar correcciones con capturas; revisar que las listas de 5 números se lean bien en dos filas.
+- [ ] Oír "¿Cuál es el promedio?" en De oído (es la única frase nueva grabada).
+- [ ] Calibrar metas del repaso: 5 s (doblar, ×15, suman 10), 6 s (sumar desde la izquierda, ÷5), 7 s (divisor en 5, casi redondo), 8 s (parejas, cancelar) y 9 s (base). Las puso Claude, sin tiempos reales.
 
 **Para cerrar la Ruta con meta (Francisco, en el iPhone real)**
 - [ ] Elegir para qué entrenas en Hoy y seguir la ruta 3 días.
@@ -191,6 +197,26 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·1
+
+**Problema:** 88 de las 142 técnicas del catálogo no tenían lección. Francisco pidió avanzar con ellas mientras practica las que hay.
+
+**Hecho**
+- 10 lecciones nuevas (54 → 64): sumar desde la izquierda, parejas redondas, sumar con una base (y promedios), ÷5/÷25/÷125, divisor terminado en 5, cancelar antes, doblar y dividir, ×15 y ×1,5, multiplicar por casi redondo (también precios en 990) y mismas decenas que suman 10.
+- 30 dibujos animados, cada uno a escala: la recta con saltos, las barras que se completan, los billetes de 10 que se cambian por 5, los rectángulos que se cortan y se mueven.
+- Entraron a las rutas de Hoy (Día a día 30, Entrevista 35, Finanzas 37, Shows 18), a Elige la ruta, a Compara rutas y a De oído.
+- Voz: se grabó la única frase nueva con Dora y Alex. `grabar.py --nuevas` graba solo lo que falta: 1 minuto en vez de 15, y las 804 piezas anteriores quedan iguales.
+- ROADMAP y PROGRESO: PR 35 y PR 38 figuran como publicados.
+
+**Verificado:** 515 tests (+16) y build. Los generadores se prueban con 3.000 problemas por dificultad, contra la respuesta y contra cada igualdad de los pasos. Los 10 jefes jugados en Chromium con 10 de 10. Pantallas vistas en 320, 375 y 390 px, en oscuro y claro. Capturas en `cuentas/`.
+
+**Decisiones**
+- Se construye sin esperar los 3 días de uso de cada hito: Francisco valida en paralelo.
+- Cuando un número calza con dos técnicas, gana la más corta: 43 × 47 es de "suman 10" y no de la distributiva.
+- "Por factores y cancelando" enseña a × b ÷ c; dividir por factores ya estaba en División corta.
+
+**Pendiente:** probar en el iPhone y calibrar metas. En un iPhone de 320 × 568, la pista de una lista de 5 queda pegada a la barra de arriba. Sigue la tanda C·2 (finanzas cortas y estimación).
+
 ### 2026-12-23 · Thread "Encontrar qué le falta a la app" · ruta con meta
 
 **Problema:** Francisco preguntó qué le falta a la app. No falta contenido, falta que llegue: Hoy sugería las 54 lecciones en un orden fijo y de a una. Siguiéndola, la propina llegaba el día 206 y los 10 mini casos el 169 (simulado). Además, responder rápido alargaba el repaso y atrasaba lo nuevo.

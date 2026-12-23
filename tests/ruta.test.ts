@@ -23,10 +23,11 @@ const all = () => true;
 
 /** Lo que una técnica puede ceder a otra que va antes en su árbol (y es más corta para ese problema). */
 const YIELDS: Record<string, string[]> = {
-  dsq: ["nik", "x5", "x9", "x11"],
-  dist: ["x5", "x9", "x11", "a2", "soltar", "nik", "dsq"],
+  dsq: ["nik", "x5", "x9", "x11", "suma10"],
+  dist: ["x5", "x9", "x11", "a2", "soltar", "nik", "dsq", "x15", "suma10", "doblar", "casix"],
+  div: ["div5", "div35"],
   a2: ["x5", "x9", "x11"],
-  soltar: ["x5", "x9"],
+  soltar: ["x5", "x9", "casix"],
   x9: ["x5"],
   x11: ["x5", "x9"],
   nik: ["x5", "x9", "x11"],
@@ -66,7 +67,19 @@ describe("Elige la ruta: árboles", () => {
     expect(lessonOf(64, 42)).toBe("dist");
     expect(lessonOf(347, 6)).toBe("soltar");
     // si la más corta no está aprendida, se usa la siguiente
-    expect(rows[correctRow(rows, { a: 48, b: 25, op: "×", answer: 1200, steps: [], hint: [] }, "dist", (id) => id !== "x5")!].lesson).toBe("dist");
+    const with48 = (known: (id: string) => boolean) => rows[correctRow(rows, { a: 48, b: 25, op: "×", answer: 1200, steps: [], hint: [] }, "dist", known)!].lesson;
+    expect(with48((id) => id !== "x5")).toBe("doblar");
+    expect(with48((id) => !["x5", "doblar", "casix"].includes(id))).toBe("dist");
+  });
+
+  it("cuentas de todos los días: cada número lleva a su atajo", () => {
+    const go = (op: "mult" | "suma" | "div", id: string, a: number, b: number) => {
+      const sign = op === "mult" ? "×" as const : op === "div" ? "÷" as const : "+" as const;
+      return TREES[op][correctRow(TREES[op], { a, b, op: sign, answer: 0, steps: [], hint: [] }, id, all)!].lesson;
+    };
+    expect([go("mult", "dist", 43, 47), go("mult", "dist", 46, 15), go("mult", "dist", 35, 14), go("mult", "dist", 37, 89), go("mult", "dist", 64, 42)])
+      .toEqual(["suma10", "x15", "doblar", "casix", "dist"]);
+    expect([go("div", "div", 632, 5), go("div", "div", 430, 25), go("div", "div", 315, 35), go("div", "div", 623, 7)]).toEqual(["div5", "div5", "div35", "div"]);
   });
 
   it("cada pregunta: 2 o 3 opciones distintas, la correcta calza y las otras no", () => {

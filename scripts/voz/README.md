@@ -8,7 +8,7 @@ La app habla uniendo piezas grabadas ("trescientos", "doce", "por ciento", "peso
 
 ## Cómo
 
-Unos 15 minutos en 4 núcleos la primera vez; después solo se graba lo nuevo (las tomas quedan guardadas junto al modelo).
+Grabar todo toma unos 15 minutos en 4 núcleos (las tomas quedan guardadas junto al modelo). Agregar lo de una lección nueva, un par de minutos.
 
 ```bash
 pip install numpy onnx onnxruntime phonemizer-fork espeakng-loader   # y ffmpeg
@@ -16,8 +16,10 @@ curl -LO https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/koko
 tar -xjf kokoro-multi-lang-v1_0.tar.bz2
 
 npx vite-node scripts/voz/lista.ts piezas.json
-python scripts/voz/grabar.py piezas.json kokoro-multi-lang-v1_0 src/content/voz
+python scripts/voz/grabar.py piezas.json kokoro-multi-lang-v1_0 src/content/voz --nuevas
 ```
+
+Con `--nuevas` se graban solo las piezas que faltan, al mismo volumen, y las que ya estaban no cambian (un par de minutos). Sin esa opción se graba todo de nuevo.
 
 - `corpus.ts`: todo lo que la app puede decir. Lo usan la lista y el test.
 - `lista.ts`: las piezas, cada una dentro de una frase real.
