@@ -4,6 +4,7 @@
 // Todo se prueba en tests/ruta.test.ts.
 import { FACTOR_DIVISORS, roundOf, type Problem } from "./generators";
 import { ANNUAL_MULTS } from "./finanzas";
+import { isSuma10, upRound } from "./cuentas";
 import { isNear } from "./estimar";
 import type { LogEntry } from "./storage";
 
@@ -19,12 +20,19 @@ export const ROUTE_OPS = ["mult", "suma", "div", "pct", "fin", "dec", "est"] as 
 export type RouteOp = (typeof ROUTE_OPS)[number];
 
 /** Lecciones que entran a Elige la ruta: las de los árboles de ROUTE_OPS (lo comprueba un test). */
-export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "sq2", "sq3", "sq4", "cruz", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat", "dos", "ajuste", "casi", "cotas"];
+export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "sq2", "sq3", "sq4", "cruz", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat", "dos", "ajuste", "casi", "cotas",
+  "x15", "suma10", "doblar", "casix", "izq", "lista", "base", "div5", "div35", "cancela"];
 
 const has = (p: Problem, ...xs: number[]) => xs.includes(p.a) || xs.includes(p.b);
 const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
 /** Del 11 al 19 por una cifra (los hechos del Arsenal A2). */
 const teenDigit = (x: number, y: number) => x >= 11 && x <= 19 && y >= 2 && y <= 9;
+/** Un terminado en 5 y un par, los dos de 2 cifras (35 × 14). */
+const fiveEven = (x: number, y: number) => x > 10 && x < 100 && x % 10 === 5 && y > 10 && y < 100 && y % 2 === 0;
+/** `y` está casi redondo hacia arriba y `x` es chico para multiplicar lo que falta (37 × 89, 6 × 4.990). */
+const almostUp = (x: number, y: number) => !!upRound(y) && x > 1 && (y < 100 ? x < 100 : x < 10);
+/** Enunciados que no son "a op b": una lista de sumandos, o × y ÷ juntos. */
+const LISTS = ["lista", "base"];
 
 /**
  * ¿Calza la fila `row` (de la lección `lesson`) con este problema? `from` es la lección que lo generó:
@@ -48,23 +56,31 @@ export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
     case "sq3": return p.op === "²" && p.a >= 100 && p.a <= 999;
     case "sq4": return p.op === "²" && p.a >= 1000 && p.a <= 9999;
     case "cruz": return p.op === "×" && p.a >= 100 && p.a <= 999 && p.b >= 100 && p.b <= 999;
+    case "x15": return p.op === "×" && has(p, 15, 1.5);
+    case "suma10": return p.op === "×" && isSuma10(p.a, p.b);
+    case "doblar": return p.op === "×" && (fiveEven(p.a, p.b) || fiveEven(p.b, p.a));
+    case "casix": return p.op === "×" && (almostUp(p.a, p.b) || almostUp(p.b, p.a));
     case "soltar": return p.op === "×" && ((p.a >= 100 && p.b < 10) || (p.b >= 100 && p.a < 10));
     case "dist": return p.op === "×";
     case "complemento": return p.op === "−" && [100, 1000, 10000].includes(p.a);
+    case "izq": return p.op === "+" || p.op === "−" || LISTS.includes(from); // red de seguridad de la suma
+    case "div5": return p.op === "÷" && from !== "cancela" && [5, 25, 125].includes(p.b);
+    case "div35": return p.op === "÷" && from !== "cancela" && p.b > 10 && p.b < 100 && p.b % 10 === 5 && p.b !== 25;
     case "comp": {
+      if (LISTS.includes(from)) return false;
       if (p.op !== "+" && p.op !== "−") return false;
       const d = Math.abs(roundOf(p.b).d);
       return p.b >= 80 && d > 0 && d < 20;
     }
     case "div":
-      if (p.op !== "÷") return false;
+      if (p.op !== "÷" || from === "cancela") return false;
       return row.name === "Por factores" ? p.b in FACTOR_DIVISORS : p.b >= 2 && p.b <= 9;
     case "cagr": return (from === "cagr" || from === "moic") && (ANNUAL_MULTS.includes(p.a) || ([1.5, 2, 3, 4].includes(p.a) && (p.a ** (1 / p.b) - 1) * 100 <= 15));
     case "moic": return (from === "cagr" || from === "moic") && p.b >= 3 && p.b <= 5 && p.a >= 1.5 && p.a <= 3;
     case "frac": case "pct": case "var": case "r72": case "be":
     case "tot": case "meta": case "mezcla": case "elast": case "ve":
     case "payback": case "presente": case "evpat":
-    case "cotas":
+    case "cotas": case "lista": case "base": case "cancela":
       return from === l;
     // estimar (6·1): se pide un resultado aproximado; la forma de los números dice con qué
     case "casi": return p.op === "÷" && isNear(p.b);
