@@ -64,19 +64,28 @@ import { doblarLesson } from "./doblar";
 import { x15Lesson } from "./x15";
 import { casixLesson } from "./casix";
 import { suma10Lesson } from "./suma10";
+import { vueltaLesson } from "./vuelta";
+import { sucesivosLesson } from "./sucesivos";
+import { volverLesson } from "./volver";
+import { puntosLesson } from "./puntos";
+import { markupLesson } from "./markup";
+import { peLesson } from "./pe";
+import { gordonLesson } from "./gordon";
+import { raizapLesson } from "./raizap";
+import { linealLesson } from "./lineal";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x15Lesson, x9Lesson, sq5Lesson,
   izqLesson, compLesson, complementLesson, listaLesson, baseLesson, distLesson, soltarLesson, doblarLesson, casixLesson,
   divLesson, div5Lesson, div35Lesson, cancelaLesson,
-  fracLesson, pctLesson, variationLesson, bloquesLesson, magLesson,
+  fracLesson, pctLesson, vueltaLesson, variationLesson, puntosLesson, sucesivosLesson, volverLesson, bloquesLesson, magLesson,
   cubicaLesson, quintaLesson, magicoLesson,
   nikLesson, suma10Lesson, dsqLesson, sq2Lesson,
-  dosLesson, ajusteLesson, casiLesson, cotasLesson,
+  dosLesson, ajusteLesson, casiLesson, cotasLesson, linealLesson, raizapLesson,
   filtroLesson, nueveLesson, onceLesson, escondidoLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
-  totLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
-  paybackLesson, presenteLesson, evpatLesson,
+  totLesson, markupLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
+  paybackLesson, presenteLesson, gordonLesson, peLesson, evpatLesson,
   sq3Lesson, sq4Lesson, cruzLesson, fonLesson, calLesson, calanoLesson,
   ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, tasaLesson, realLesson,
 ];
@@ -101,3 +110,5 @@ export const ESTIMAR_LESSON_IDS = ["dos", "ajuste", "casi", "cotas"];
 export const VERIFICAR_LESSON_IDS = ["filtro", "nueve", "once", "escondido"];
 /** Cuentas de todos los días (hito C·1): listas, divisiones y atajos de multiplicar. Tramos 1, 2 y 4. */
 export const CUENTAS_LESSON_IDS = ["izq", "lista", "base", "div5", "div35", "cancela", "doblar", "x15", "casix", "suma10"];
+/** Finanzas cortas y estimación (hito C·2): porcentajes, precio, valor y dos aproximaciones. Tramos 3, 5 y 6. */
+export const CORTAS_LESSON_IDS = ["vuelta", "puntos", "sucesivos", "volver", "markup", "pe", "gordon", "raizap", "lineal"];

@@ -34,6 +34,8 @@ const YIELDS: Record<string, string[]> = {
   comp: ["complemento"],
   moic: ["cagr"],
   dos: ["ajuste"],
+  pct: ["vuelta"],
+  var: ["puntos"],
 };
 
 describe("Elige la ruta: árboles", () => {
