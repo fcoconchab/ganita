@@ -23,7 +23,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
-| S · Show del cuadrado mágico | PR 35 abierto (22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
+| S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
 
@@ -172,6 +172,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 **Para después (fuera del hito 0.5)**
 - [x] ~~Salir a medias de Bajo presión y de Conversación guarda cada respuesta, pero no el puntaje de la ronda, y su reloj sigue corriendo si cambias de app.~~ Corregido el 22-12.
+- [ ] En pantallas de 320 de ancho, Mundo y Ajustes se deslizan un poco hacia el lado (31 y 17 px).
 - [ ] Aprobar una lección no suma el día a la racha: solo suman las sesiones y los modos.
 - [ ] Revisar los umbrales de 1,5 s y 3 s con 14 días y 300 respuestas (Ajustes, Tus tiempos, exportar la planilla).
 - [ ] Investigación: SM-2 actual o FSRS; puede reordenar los hitos 1c en adelante.
@@ -202,6 +203,22 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 **Verificado:** 465 tests (+15) y build. Un transcriptor (Whisper) oyó 280 enunciados de cada voz y entendió 276 con cada una; los que falló son ambiguos de escribir o casos como "uno por uno". Con eso se corrigieron "menos setecientos" (se oía "menos de cien"), "ochocientos doce" y "quinientos uno". Jugado en Chromium como iPhone, 390 × 844, en oscuro y claro: De oído, Conversación, descarga lenta y sin descarga. Capturas y muestras de voz en `voz-silencio/`.
 
 **Pendiente:** oírla en el iPhone en silencio (es lo único que no se puede probar acá) y que a Francisco le guste cómo suenan Dora y Alex.
+
+### 2026-12-22 · Thread "Guardar avance en Presión y Conversación" · ícono gigante en Conversación
+
+Francisco mandó dos capturas de su iPhone: el ícono junto a "Usa la voz y la velocidad de De oído" salía gigante y la pantalla se deslizaba hacia el lado.
+
+**Causa:** el ícono no traía tamaño propio y nada lo limitaba. Ese aviso solo se muestra en iPhone, por eso no apareció en las pruebas en Chromium.
+
+**Hecho**
+- Todos los íconos de `src/ui/icons.tsx` traen ancho y alto, y `tests/iconos.test.ts` lo exige.
+- El mismo error estaba en el final de los mini casos: el visto bueno de la opción correcta salía gigante. Corregido.
+
+**Verificado:** 191 vistas recorridas como iPhone en 390, 375 y 320 de ancho: ningún ícono pasa de 32 px. Fuera de esos avisos, ningún ícono cambió de tamaño.
+
+**Aprendizaje:** las pruebas en Chromium tienen que identificarse como iPhone (user agent), o no se ve lo que depende de `isIOS()`.
+
+**Pendiente:** en 320 de ancho (iPhone SE de 2016 o pantalla con zoom), Mundo y Ajustes se deslizan un poco hacia el lado.
 
 ### 2026-12-22 · Thread "Construir show del cuadrado mágico" · show 4 × 4
 
