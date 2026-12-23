@@ -13,6 +13,7 @@ import { ajuste2Steps, casiSteps, cotasSteps, dosSteps } from "../core/estimar";
 import { escondidoSteps, filtroSteps, nueveSteps, onceSteps } from "../core/verificar";
 import { cellSteps } from "../core/magico";
 import { baseSumSteps, cancelSteps, casixSteps, div35Steps, div5Steps, doblarSteps, izqSteps, listaSteps, suma10Steps, x15Steps } from "../core/cuentas";
+import { base50Steps, cua100Steps, cua50Steps, diviSteps, factoresSteps, mismaSteps, raiz2Steps, septSteps } from "../core/forma";
 import { arribaSteps, comparaSteps, fermiSteps, pbSteps, pctpctSteps, percapSteps, sentidoSteps, velmedSteps } from "../core/diarias";
 import { gordonSteps, linealSteps, peSteps, precioSteps, puntosSteps, raizapSteps, sucesivosSteps, volverSteps, vueltaSteps } from "../core/cortas";
 import {
@@ -71,24 +72,24 @@ export const META: Record<string, LessonMeta> = {
   base: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Estadística: el promedio con una base supuesta", confuses: ["lista", "mezcla", "velmed"] },
   div5: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: el espejo de ×5, ×25 y ×125", confuses: ["x5", "div35"] },
   div35: { tramo: 2, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: doblar los dos", confuses: ["div5", "div", "doblar"] },
-  cancela: { tramo: 2, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: simplificar antes de multiplicar", confuses: ["div", "compara"] },
-  doblar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Egipto antiguo: multiplicar doblando", confuses: ["x15", "div35", "casix"] },
+  cancela: { tramo: 2, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: simplificar antes de multiplicar", confuses: ["div", "compara", "divi"] },
+  doblar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Egipto antiguo: multiplicar doblando", confuses: ["x15", "div35", "casix", "factores"] },
   casix: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin: el método de la resta", confuses: ["doblar", "dist", "x9"] },
-  suma10: { tramo: 4, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["sq5", "dsq"] },
+  suma10: { tramo: 4, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["sq5", "dsq", "misma"] },
   comp: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["complemento", "izq", "arriba"] },
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp", "arriba"] },
-  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas", "shows"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz", "casix"] },
+  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas", "shows"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz", "casix", "factores"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
-  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be", "casi", "div35", "cancela"] },
-  frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div", "compara"] },
+  div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be", "casi", "div35", "cancela", "septimos"] },
+  frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div", "compara", "septimos"] },
   pct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["var", "frac", "tot", "mezcla", "vuelta", "pctpct", "pb"] },
   var: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "meta", "sucesivos", "puntos"] },
   bloques: { tramo: 3, op: "mag", goals: ["diario", "entrevista", "finanzas"], origin: "Memoria: agrupar de a 3 (como un teléfono)", confuses: ["mag"] },
   mag: { tramo: 3, op: "mag", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["div", "bloques", "percap"] },
-  nik: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Védico, sutra Nikhilam", confuses: ["dsq", "dist"] },
-  dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5", "suma10"] },
-  sq2: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Benjamin: arriba-abajo, (n + d)(n − d) + d²", confuses: ["sq5", "sq3"] },
-  sq3: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Benjamin: arriba-abajo a la centena", confuses: ["sq2", "sq4"] },
+  nik: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Védico, sutra Nikhilam", confuses: ["dsq", "dist", "base50", "cua100"] },
+  dsq: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Álgebra: (c − d)(c + d) = c² − d²", confuses: ["nik", "sq5", "suma10", "base50", "misma"] },
+  sq2: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Benjamin: arriba-abajo, (n + d)(n − d) + d²", confuses: ["sq5", "sq3", "cua50"] },
+  sq3: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Benjamin: arriba-abajo a la centena", confuses: ["sq2", "sq4", "cua100"] },
   sq4: { tramo: 7, op: "mult", goals: ["shows"], origin: "Benjamin: al mil más cercano, un cuadrado adentro de otro", confuses: ["sq3"] },
   cruz: { tramo: 7, op: "mult", goals: ["shows", "entrevista"], origin: "Védico, sutra Urdhva Tiryagbhyam (vertical y en cruz)", confuses: ["dist"] },
   fon: { tramo: 7, op: "memo", goals: ["shows", "entrevista"], origin: "Benjamin: código fonético (Major System), versión en español", confuses: [] },
@@ -101,7 +102,7 @@ export const META: Record<string, LessonMeta> = {
   markup: { tramo: 6, op: "dec", goals: ["diario", "entrevista", "finanzas"], origin: "Comercio: recargo sobre el costo o margen sobre el precio", confuses: ["volver", "tot", "be"] },
   pe: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Bolsa: el inverso del múltiplo (Graham lo comparaba con los bonos)", confuses: ["gordon", "payback"] },
   gordon: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Gordon y Shapiro, 1956: flujo ÷ (tasa − crecimiento)", confuses: ["pe", "presente"] },
-  raizap: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Herón de Alejandría: un paso de su método para raíces", confuses: ["ajuste"] },
+  raizap: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Herón de Alejandría: un paso de su método para raíces", confuses: ["ajuste", "raiz2"] },
   lineal: { tramo: 5, op: "est", goals: ["diario", "entrevista", "finanzas"], origin: "Newton: los primeros términos del binomio", confuses: ["r72", "sucesivos"] },
   arriba: { tramo: 2, op: "suma", goals: ["diario", "entrevista"], origin: "Clásico de los cajeros: dar el vuelto contando", confuses: ["complemento", "izq", "comp"] },
   pctpct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: la fracción de una fracción", confuses: ["pct", "ve", "sucesivos"] },
@@ -111,6 +112,14 @@ export const META: Record<string, LessonMeta> = {
   compara: { tramo: 3, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: productos cruzados", confuses: ["frac", "cancela"] },
   sentido: { tramo: 5, op: "est", goals: ["diario", "entrevista", "finanzas"], origin: "Nugmanov: redondear en sentidos opuestos", confuses: ["dos", "ajuste"] },
   fermi: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Enrico Fermi: ¿cuántos afinadores de piano hay en Chicago?", confuses: ["cotas", "percap"] },
+  factores: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin y Nugmanov: multiplicar en cadena", confuses: ["dist", "doblar", "divi"] },
+  base50: { tramo: 4, op: "mult", goals: ["shows", "entrevista"], origin: "Védico y Handley: el Nikhilam con cualquier redondo", confuses: ["nik", "misma", "dsq"] },
+  misma: { tramo: 4, op: "mult", goals: ["diario", "entrevista", "shows"], origin: "Nugmanov: la regla del 11 al 19, para cualquier decena", confuses: ["suma10", "base50", "dsq"] },
+  cua50: { tramo: 4, op: "mult", goals: ["shows"], origin: "Védico: (50 + d)² = 2.500 + 100d + d²", confuses: ["sq2", "cua100"] },
+  cua100: { tramo: 4, op: "mult", goals: ["shows"], origin: "Védico, sutra Yavadunam: lo que falte, quítalo otra vez", confuses: ["nik", "cua50", "sq3"] },
+  raiz2: { tramo: 0, op: "raiz", goals: ["shows", "entrevista"], origin: "Shows", confuses: ["raizap", "cubica"] },
+  divi: { tramo: 2, op: "div", goals: ["diario", "entrevista"], origin: "Clásico; la del 7, de Nugmanov", confuses: ["cancela", "factores"] },
+  septimos: { tramo: 3, op: "div", goals: ["shows", "entrevista", "finanzas"], origin: "Clásico: el número cíclico 142857", confuses: ["frac", "div"] },
   dos: { tramo: 5, op: "est", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: dos cifras significativas", confuses: ["ajuste", "sentido"] },
   ajuste: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Clásico: el error medido contra el número redondo", confuses: ["dos", "casi", "raizap", "sentido"] },
   casi: { tramo: 5, op: "est", goals: ["entrevista", "finanzas", "diario"], origin: "Clásico: si el divisor baja, el resultado sube", confuses: ["ajuste", "div"] },
@@ -131,7 +140,7 @@ export const META: Record<string, LessonMeta> = {
   presente: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Valor del dinero en el tiempo: 1 ÷ 1,1ⁿ", confuses: ["r72", "gordon"] },
   evpat: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Finanzas corporativas: del valor de la empresa al del accionista", confuses: ["moic"] },
   ve: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas"], origin: "Probabilidad: valor esperado (Pascal y Fermat, 1654)", confuses: ["mezcla", "pctpct"] },
-  cubica: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["quinta"] },
+  cubica: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["quinta", "raiz2"] },
   quinta: { tramo: 0, op: "raiz", goals: ["shows"], origin: "Shows", confuses: ["cubica"] },
   magico: { tramo: 0, op: "memo", goals: ["shows"], origin: "El cuadrado del templo de Parshvanatha, en Khajuraho (India)", confuses: [] },
   iva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: IVA de 19% (desde octubre de 2003)", confuses: ["siniva"] },
@@ -161,7 +170,7 @@ export const TRAMOS: Tramo[] = [
   { n: 1, title: "Cimientos", subtitle: "Tablas y los primeros atajos", soon: [] },
   { n: 2, title: "Métodos generales", subtitle: "Sirven para cualquier número", soon: [] },
   { n: 3, title: "Porcentajes y magnitudes", subtitle: "La base de los casos", soon: [] },
-  { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [{ icon: "50", title: "Base 50 y base 1.000" }] },
+  { n: 4, title: "Atajos de multiplicación", subtitle: "Cuando los números tienen forma", soon: [] },
   { n: 5, title: "Estimar y verificar", subtitle: "Saber si el resultado tiene sentido", soon: [] },
   { n: 6, title: "Finanzas y casos", subtitle: "Lo que se pregunta en una entrevista", soon: [] },
   { n: 7, title: "Grandes ligas", subtitle: "Para cuando todo lo anterior es automático", soon: [] },
@@ -190,14 +199,19 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Los dos están cerca de 100?", lesson: "nik", ex: "97 × 96 = 9.312" },
     { q: "¿Mismas decenas y unidades que suman 10?", lesson: "suma10", ex: "43 × 47 = 2.021" },
     { q: "¿Están a la misma distancia de un redondo?", lesson: "dsq", ex: "47 × 53 = 2.491" },
-    { q: "¿Un cuadrado de 2 cifras?", lesson: "sq2", ex: "48² = 2.304" },
+    { q: "¿Uno termina en 5 y el otro es par?", lesson: "doblar", ex: "35 × 14 = 490" },
+    { q: "¿Los dos cerca de 50, 200, 300, 500 o 1.000?", lesson: "base50", ex: "48 × 47 = 2.256" },
+    { q: "¿Mismas decenas?", lesson: "misma", ex: "61 × 68 = 4.148" },
+    { q: "¿Un cuadrado cerca de 50 o de 500?", lesson: "cua50", ex: "53² = 2.809" },
+    { q: "¿Un cuadrado cerca de 100 o de 1.000?", lesson: "cua100", ex: "97² = 9.409" },
+    { q: "¿Un cuadrado de 2 cifras?", lesson: "sq2", ex: "73² = 5.329" },
     { q: "¿Un cuadrado de 3 cifras?", lesson: "sq3", ex: "297² = 88.209" },
     { q: "¿Un cuadrado de 4 cifras?", lesson: "sq4", ex: "4.013² = 16.104.169" },
-    { q: "¿Uno termina en 5 y el otro es par?", lesson: "doblar", ex: "35 × 14 = 490" },
     { q: "¿Uno termina en 8 o 9, o es un precio en 990?", lesson: "casix", ex: "37 × 89 = 3.293" },
     { q: "¿3 cifras por 3 cifras?", lesson: "cruz", ex: "847 × 326 = 276.122" },
     { q: "¿Uno tiene 3 o 4 cifras y el otro 1?", lesson: "soltar", ex: "347 × 6 = 2.082" },
-    { q: "¿Nada calza? Red de seguridad", lesson: "dist", ex: "64 × 42 = 2.688" },
+    { q: "¿Uno sale de las tablas (21, 24, 36, 72)?", lesson: "factores", ex: "43 × 21 = 903" },
+    { q: "¿Nada calza? Red de seguridad", lesson: "dist", ex: "67 × 43 = 2.881" },
   ],
   suma: [
     { q: "¿Restas de 1.000 o 10.000 (el vuelto)?", lesson: "complemento", ex: "1.000 − 384 = 616" },
@@ -208,6 +222,8 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Nada calza? Red de seguridad", lesson: "izq", ex: "564 + 283 = 847" },
   ],
   div: [
+    { q: "¿Solo quieres saber si divide justo?", lesson: "divi", ex: "711 ÷ 9 = 79" },
+    { q: "¿Algo dividido por 7, con decimales?", lesson: "septimos", ex: "3/7 = 42,86%" },
     { q: "¿Es una fracción que quieres en %?", lesson: "frac", ex: "3/8 = 37,5%" },
     { q: "¿Cuál de dos fracciones es mayor?", lesson: "compara", ex: "11 × 9 = 99" },
     { q: "¿Ida y vuelta, o dos que trabajan juntos?", lesson: "velmed", ex: "240 ÷ 5 = 48" },
@@ -234,6 +250,7 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Millones, miles de millones, muchos ceros?", lesson: "mag", ex: "3,2 millones × 4.500 = 14.400 millones" },
   ],
   raiz: [
+    { q: "¿Raíz cuadrada de un cuadrado exacto?", lesson: "raiz2", ex: "√5.329 = 73" },
     { q: "¿Raíz cúbica de un cubo de 4 a 6 cifras?", lesson: "cubica", ex: "∛300.763 = 67" },
     { q: "¿Raíz quinta?", lesson: "quinta", ex: "⁵√69.343.957 = 37" },
   ],
@@ -765,6 +782,58 @@ Object.assign(COMPARE, {
   },
 } satisfies Record<string, Compare>);
 
+// Números con forma (hito C·4).
+Object.assign(COMPARE, {
+  factores: {
+    prompt: "43 × 21", answer: 903,
+    fast: { title: "En cadena", steps: factoresSteps(43, 21) },
+    slow: { title: LONG, steps: distSteps(43, 21) },
+    verdict: "La distributiva te hace guardar 860 mientras calculas lo otro. En cadena siempre llevas un solo número.",
+  },
+  base50: {
+    prompt: "48 × 47", answer: 2256, stack: true,
+    fast: { title: "Desde el 50", steps: base50Steps(48, 47) },
+    slow: { title: LONG, steps: distSteps(48, 47) },
+    verdict: "45 × 50 es la mitad de 45 con dos ceros, y lo que falta es 2 × 3. La larga pide 48 × 7 y sumar 1.920 + 336.",
+  },
+  misma: {
+    prompt: "61 × 68", answer: 4148, stack: true,
+    fast: { title: "Pasar las unidades", steps: mismaSteps(61, 68) },
+    slow: { title: LONG, steps: distSteps(61, 68) },
+    verdict: "Un producto por una decena y otro de una cifra. En la larga los dos productos son grandes.",
+  },
+  cua50: {
+    prompt: "53²", answer: 2809,
+    fast: { title: "Dos mitades", steps: cua50Steps(53) },
+    slow: { title: LONG, steps: distSteps(53, 53) },
+    verdict: "25 + 3 y 3 × 3: dos cuentas de una cifra. Arriba-abajo también sirve (50 × 56 + 9), pero acá ni multiplicas.",
+  },
+  cua100: {
+    prompt: "97²", answer: 9409,
+    fast: { title: "Quitar lo que falta", steps: cua100Steps(97) },
+    slow: { title: LONG, steps: distSteps(97, 97) },
+    verdict: "97 − 3 y 3 × 3. La larga pide 97 × 90, 97 × 7 y sumar.",
+  },
+  raiz2: {
+    prompt: "√5.329", answer: 73, stack: true,
+    fast: { title: "Decena, final y comparar", steps: raiz2Steps(5329) },
+    slow: { title: "Probar", steps: ["70 × 70 = 4.900, corto", "75 × 75 = 5.625, largo", "72 × 72 = 5.184, corto", "73 × 73 = 5.329", "= 73"] },
+    verdict: "Probar pide varios cuadrados de 2 cifras. Acá solo usas 7 × 7 y 7 × 8.",
+  },
+  divi: {
+    prompt: "¿711 por 4, 8 o 9?", answer: 2, answerWord: "9", stack: true, example: "711 se divide justo por 9: da 79",
+    fast: { title: "Mirar las cifras", steps: diviSteps(711, [4, 8, 9]) },
+    slow: { title: "Dividir por los tres", steps: ["711 ÷ 4 = 177,75", "711 ÷ 8 = 88,875", "711 ÷ 9 = 79", "= 9"] },
+    verdict: "Tres divisiones contra una mirada al final y una suma de tres cifras.",
+  },
+  septimos: {
+    prompt: "3/7 en %", answer: 42.86, unit: "%", stack: true, example: "3/7 ≈ 42,86%",
+    fast: { title: "La rueda", steps: septSteps(3) },
+    slow: { title: "Dividir cifra por cifra", steps: ["30 ÷ 7: 4 y sobran 2", "20 ÷ 7: 2 y sobran 6", "60 ÷ 7: 8 y sobran 4", "40 ÷ 7: 5 y sobran 5", "50 ÷ 7: 7", "= 42,86%"] },
+    verdict: "Son las mismas cifras: 4, 2, 8, 5, 7. Con la rueda ya las sabes y no arrastras restos.",
+  },
+} satisfies Record<string, Compare>);
+
 // Verificar (hito 6·2): la ruta larga siempre es rehacer la cuenta.
 Object.assign(COMPARE, {
   filtro: {
@@ -882,8 +951,8 @@ export const exampleOf = (id: string) => {
  * Sirve para mostrar "también sirve, más larga" sin recalcular la técnica.
  */
 export function longRouteOf(id: string, a: number, b: number): Route | null {
-  if (["suma10", "doblar", "casix", "x15"].includes(id) && !(Number.isInteger(b) && a < 100 && b < 100)) return null;
-  if (!["x11", "x5", "x9", "sq5", "sq2", "nik", "dsq", "suma10", "doblar", "casix", "x15"].includes(id) || (b < 10 ? a % 10 === 0 : b % 10 === 0)) return null;
+  if (["suma10", "doblar", "casix", "x15", "factores", "base50", "misma", "cua50", "cua100"].includes(id) && !(Number.isInteger(b) && a < 100 && b < 100)) return null;
+  if (!["x11", "x5", "x9", "sq5", "sq2", "nik", "dsq", "suma10", "doblar", "casix", "x15", "factores", "base50", "misma", "cua50", "cua100"].includes(id) || (b < 10 ? a % 10 === 0 : b % 10 === 0)) return null;
   const s = distSteps(a, b);
   return { title: LONG, steps: s.slice(0, -1) };
 }

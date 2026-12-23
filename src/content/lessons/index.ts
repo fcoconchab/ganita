@@ -81,14 +81,22 @@ import { velmedLesson } from "./velmed";
 import { comparaLesson } from "./compara";
 import { sentidoLesson } from "./sentido";
 import { fermiLesson } from "./fermi";
+import { factoresLesson } from "./factores";
+import { base50Lesson } from "./base50";
+import { mismaLesson } from "./misma";
+import { cua50Lesson } from "./cua50";
+import { cua100Lesson } from "./cua100";
+import { raiz2Lesson } from "./raiz2";
+import { diviLesson } from "./divi";
+import { septimosLesson } from "./septimos";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x15Lesson, x9Lesson, sq5Lesson,
-  izqLesson, compLesson, complementLesson, arribaLesson, listaLesson, baseLesson, distLesson, soltarLesson, doblarLesson, casixLesson,
-  divLesson, div5Lesson, div35Lesson, cancelaLesson,
-  fracLesson, comparaLesson, pctLesson, vueltaLesson, pctpctLesson, variationLesson, puntosLesson, pbLesson, sucesivosLesson, volverLesson, bloquesLesson, magLesson, percapLesson, velmedLesson,
-  cubicaLesson, quintaLesson, magicoLesson,
-  nikLesson, suma10Lesson, dsqLesson, sq2Lesson,
+  izqLesson, compLesson, complementLesson, arribaLesson, listaLesson, baseLesson, distLesson, soltarLesson, doblarLesson, casixLesson, factoresLesson,
+  divLesson, div5Lesson, div35Lesson, diviLesson, cancelaLesson,
+  fracLesson, septimosLesson, comparaLesson, pctLesson, vueltaLesson, pctpctLesson, variationLesson, puntosLesson, pbLesson, sucesivosLesson, volverLesson, bloquesLesson, magLesson, percapLesson, velmedLesson,
+  raiz2Lesson, cubicaLesson, quintaLesson, magicoLesson,
+  nikLesson, base50Lesson, suma10Lesson, mismaLesson, dsqLesson, sq2Lesson, cua50Lesson, cua100Lesson,
   dosLesson, sentidoLesson, ajusteLesson, casiLesson, cotasLesson, fermiLesson, linealLesson, raizapLesson,
   filtroLesson, nueveLesson, onceLesson, escondidoLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
@@ -122,3 +130,5 @@ export const CUENTAS_LESSON_IDS = ["izq", "lista", "base", "div5", "div35", "can
 export const CORTAS_LESSON_IDS = ["vuelta", "puntos", "sucesivos", "volver", "markup", "pe", "gordon", "raizap", "lineal"];
 /** Reuniones y vida diaria (hito C·3): vueltos, puntos base, por persona, mercados y comparaciones. Tramos 2, 3 y 5. */
 export const DIARIAS_LESSON_IDS = ["arriba", "pctpct", "pb", "percap", "velmed", "compara", "sentido", "fermi"];
+/** Números con forma (hito C·4): atajos de × y de cuadrados, raíz exacta, divisibilidad y séptimos. Tramos 2, 3 y 4, y Shows. */
+export const FORMA_LESSON_IDS = ["factores", "base50", "misma", "cua50", "cua100", "raiz2", "divi", "septimos"];

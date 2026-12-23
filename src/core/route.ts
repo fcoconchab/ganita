@@ -8,6 +8,7 @@ import { isSuma10, upRound } from "./cuentas";
 import { isNear } from "./estimar";
 import { isTurn } from "./cortas";
 import { isUp } from "./diarias";
+import { baseOf, half, isFactors, isMisma, whole } from "./forma";
 import type { LogEntry } from "./storage";
 
 /** Una fila del árbol: la pregunta, la lección que responde (null = todavía no existe) y su nombre corto. */
@@ -25,7 +26,8 @@ export type RouteOp = (typeof ROUTE_OPS)[number];
 export const ROUTED = ["a2", "x5", "x9", "x11", "sq5", "nik", "dsq", "sq2", "sq3", "sq4", "cruz", "soltar", "dist", "complemento", "comp", "frac", "div", "pct", "var", "r72", "cagr", "moic", "be", "tot", "meta", "mezcla", "elast", "ve", "payback", "presente", "evpat", "dos", "ajuste", "casi", "cotas",
   "x15", "suma10", "doblar", "casix", "izq", "lista", "base", "div5", "div35", "cancela",
   "vuelta", "puntos", "sucesivos", "volver", "markup", "pe", "gordon", "raizap", "lineal",
-  "arriba", "pctpct", "pb", "velmed", "compara", "sentido", "fermi"];
+  "arriba", "pctpct", "pb", "velmed", "compara", "sentido", "fermi",
+  "factores", "base50", "misma", "cua50", "cua100", "divi", "septimos"];
 
 const has = (p: Problem, ...xs: number[]) => xs.includes(p.a) || xs.includes(p.b);
 const near100 = (x: number) => x >= 90 && x <= 110 && x !== 100;
@@ -64,6 +66,11 @@ export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
     case "suma10": return p.op === "×" && isSuma10(p.a, p.b);
     case "doblar": return p.op === "×" && (fiveEven(p.a, p.b) || fiveEven(p.b, p.a));
     case "casix": return p.op === "×" && (almostUp(p.a, p.b) || almostUp(p.b, p.a));
+    case "base50": return p.op === "×" && baseOf(p.a, p.b) !== null;
+    case "misma": return p.op === "×" && isMisma(p.a, p.b);
+    case "cua50": return p.op === "²" && half(p.a) !== null;
+    case "cua100": return p.op === "²" && whole(p.a) !== null;
+    case "factores": return p.op === "×" && isFactors(p.a, p.b);
     case "soltar": return p.op === "×" && ((p.a >= 100 && p.b < 10) || (p.b >= 100 && p.a < 10));
     case "dist": return p.op === "×";
     case "complemento": return p.op === "−" && [100, 1000, 10000].includes(p.a);
@@ -87,12 +94,15 @@ export function rowApplies(row: RouteRow, p: Problem, from: string): boolean {
     case "puntos": return from === "puntos" || (from === "var" && String(p.display?.parts[0]).endsWith("%"));
     // una resta con reserva se cuenta hacia arriba; los vueltos y las horas, siempre
     case "arriba": return from === l || (p.op === "−" && isUp(p.a, p.b));
-    case "frac": case "pct": case "var": case "r72": case "be":
+    // un séptimo es también una fracción: las dos rutas calzan
+    case "septimos": return from === l || (p.op === "/" && p.b === 7);
+    case "frac": return from === l || (from === "septimos" && p.op === "/");
+    case "pct": case "var": case "r72": case "be":
     case "tot": case "meta": case "mezcla": case "elast": case "ve":
     case "payback": case "presente": case "evpat":
     case "cotas": case "lista": case "base": case "cancela":
     case "sucesivos": case "volver": case "markup": case "pe": case "gordon": case "raizap": case "lineal":
-    case "pctpct": case "pb": case "velmed": case "compara": case "sentido": case "fermi":
+    case "pctpct": case "pb": case "velmed": case "compara": case "sentido": case "fermi": case "divi":
       return from === l;
     // estimar (6·1): se pide un resultado aproximado; la forma de los números dice con qué
     case "casi": return p.op === "÷" && isNear(p.b);

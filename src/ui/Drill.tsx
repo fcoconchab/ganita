@@ -533,9 +533,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         <div key={`p${i}`} className={`problem num enter${q.display?.parts.some((p) => typeof p !== "string" && "br" in p) ? " lines" : ""}${board ? " has-board" : ""}`} aria-live="polite" style={{ "--len": Math.max(5, promptLen(q)) } as CSSProperties}>
           <Prompt q={q} fill={board ? { text: input, status } : undefined} />
         </div>
-        {q.display?.ask && <div className="ask">{q.display.ask}{q.tol && tolText(q.tol) && <span className="tol-chip">{tolText(q.tol)}</span>}</div>}
+        {q.display?.ask && <div className="ask">{q.display.ask}{q.tol && tolText(q.tol) && <span className="tol-chip">{tolText(q.tol, q.display?.unit ?? "")}</span>}</div>}
         </>}
-        {hideProblem && q.tol && tolText(q.tol) && <div className="ask"><span className="tol-chip">{tolText(q.tol)}</span></div>}
+        {hideProblem && q.tol && tolText(q.tol) && <div className="ask"><span className="tol-chip">{tolText(q.tol, q.display?.unit ?? "")}</span></div>}
         {pz && (
           <div className={`pizarra lv${pz.level}`} aria-label="Pizarra">
             {pz.parts.map((pt, k) => {

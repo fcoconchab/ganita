@@ -39,6 +39,8 @@ function checkExample(ex: string) {
   else if (/ (millones|millón|mil)( |$)/.test(l) && !/[×÷+−]/.test(l)) left = blocksOf(l);
   else if ((m = l.match(/^∛(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 3));
   else if ((m = l.match(/^⁵√(\S+)$/))) left = Math.round(evalExpr(m[1]) ** (1 / 5));
+  else if ((m = l.match(/^√(\S+)$/))) left = Math.sqrt(evalExpr(m[1]));
+  else if ((m = l.match(/^(\d)\/7$/))) left = Math.round((Number(m[1]) / 7) * 10000) / 10000; // séptimos, a 2 decimales del %
   // Mundo real: tasa compuesta y real (Fisher), redondeadas a 2 decimales del %
   else if ((m = l.match(/^(\S+)% mensual$/))) left = Math.round(((1 + evalExpr(m[1]) / 100) ** 12 - 1) * 10000) / 10000;
   else if ((m = l.match(/^(\S+)% con inflación de (\S+)%$/))) left = Math.round(((1 + evalExpr(m[1]) / 100) / (1 + evalExpr(m[2]) / 100) - 1) * 10000) / 10000;
@@ -118,7 +120,7 @@ describe("Compara rutas", () => {
       if (c.answerWord) {
         expect(last(c.fast.steps), `${id} rápida`).toBe(`= ${c.answerWord}`);
         expect(last(c.slow.steps), `${id} larga`).toBe(`= ${c.answerWord}`);
-        expect((c.answerWord === "no pasa" ? PASS : id === "compara" ? ["7/9", "11/14"] : WEEK)[c.answer].toLowerCase()).toBe(c.answerWord);
+        expect((c.answerWord === "no pasa" ? PASS : id === "compara" ? ["7/9", "11/14"] : id === "divi" ? ["4", "8", "9"] : WEEK)[c.answer].toLowerCase()).toBe(c.answerWord);
         continue;
       }
       const ans = c.unit === "%" ? c.answer / 100 : c.unit === " millones" ? c.answer * 1e6 : c.unit === " mil millones" ? c.answer * 1e9 : c.answer;

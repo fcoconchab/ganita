@@ -12,6 +12,7 @@ import { MAGICO_GENERATORS, type MagicBoard } from "./magico";
 import { CUENTAS_GENERATORS } from "./cuentas";
 import { CORTAS_GENERATORS } from "./cortas";
 import { DIARIAS_GENERATORS } from "./diarias";
+import { FORMA_GENERATORS } from "./forma";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -67,9 +68,9 @@ export function zerosOff(x: number, answer: number, tol?: Tol): boolean {
   return false;
 }
 
-/** Cómo se dice el margen: "± 1%" o "± 0,1 punto". */
-export const tolText = (tol: Tol) =>
-  tol.rel ? `± ${String(tol.rel * 100).replace(".", ",")}%` : tol.abs ? `± ${String(tol.abs).replace(".", ",")} ${tol.abs === 1 ? "punto" : "puntos"}` : "";
+/** Cómo se dice el margen: "± 1%", "± 0,1 puntos" si la respuesta va en %, o solo "± 0,01". */
+export const tolText = (tol: Tol, unit = "%") =>
+  tol.rel ? `± ${String(tol.rel * 100).replace(".", ",")}%` : tol.abs ? `± ${String(tol.abs).replace(".", ",")}${unit === "%" ? (tol.abs === 1 ? " punto" : " puntos") : ""}` : "";
 
 /** Margen vacío: la respuesta es exacta, pero se responde con Listo (no se corrige al llegar al largo, así no delata los ceros). */
 export const EXACT: Tol = {};
@@ -1012,4 +1013,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...CUENTAS_GENERATORS,
   ...CORTAS_GENERATORS,
   ...DIARIAS_GENERATORS,
+  ...FORMA_GENERATORS,
 };

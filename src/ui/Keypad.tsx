@@ -100,7 +100,7 @@ interface ChoiceProps {
 
 /**
  * Teclado de botones (días de la semana, palabras del código fonético). Con 7 botones va en 3 columnas, con la semana
- * en orden y "No sé" al lado del domingo; con 4, en 2 columnas. Las teclas 1 a 9 del teclado físico eligen en orden.
+ * en orden y "No sé" al lado del domingo; con 4, en 2 columnas; con 3, en una fila. Las teclas 1 a 9 del teclado físico eligen en orden.
  */
 export function ChoicePad({ keys, onPick, onSkip, disabled, skipLabel = "No sé" }: ChoiceProps) {
   useEffect(() => {
@@ -116,7 +116,7 @@ export function ChoicePad({ keys, onPick, onSkip, disabled, skipLabel = "No sé"
 
   const week = keys.length === 7;
   return (
-    <div className={`keypad choice${week ? " week" : ""}`} aria-label="Opciones">
+    <div className={`keypad choice${week ? " week" : ""}${keys.length === 3 ? " three" : ""}`} aria-label="Opciones">
       {keys.map((k, i) => (
         <Key key={k} label={k} className={`key word${/^\d/.test(k) ? " fig" : ""}${week && i >= 5 ? " weekend" : ""}`} onPress={() => onPick(i)} disabled={disabled}>{k}</Key>
       ))}

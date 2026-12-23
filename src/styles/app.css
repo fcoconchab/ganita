@@ -1484,7 +1484,7 @@ a.btn { text-decoration: none; display: grid; place-items: center; }
 /* ---------------------------------------------------------------- 5·2 · código fonético y calendario */
 /* teclado de botones: días de la semana (3 columnas, domingo junto a "No sé") y palabras (2 columnas) */
 .keypad.choice { grid-template-columns: repeat(2, 1fr); }
-.keypad.choice.week { grid-template-columns: repeat(3, 1fr); }
+.keypad.choice.week, .keypad.choice.three { grid-template-columns: repeat(3, 1fr); }
 .keypad.choice .key.word { height: 62px; font-family: var(--body); font-size: 18px; font-weight: 700; letter-spacing: 0; }
 .keypad.choice.week .key.word { font-size: 16.5px; }
 .keypad.choice .key.word.weekend { color: var(--accent); }
@@ -2490,3 +2490,68 @@ button.hd-tile:disabled { opacity: .35; }
 .md-sens i.gray { background: color-mix(in srgb, var(--ink-3) 32%, var(--surface-2)); }
 .md-sens i.good { background: color-mix(in srgb, var(--good) 52%, var(--surface)); }
 .md-sens i b { font-weight: 600; }
+
+/* ---------- números con forma (hito C·4) ---------- */
+.fm-big { fill: var(--ink); font-family: var(--display); font-size: 36px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.fm-big.dim { fill: var(--ink-3); }
+.fm-big.acc, .fm-big .acc { fill: var(--accent); }
+.fm-big.sky { fill: var(--sky); }
+.fm-big.good { fill: var(--good); }
+.fm-title { font-size: 40px; line-height: 1.1; white-space: nowrap; }
+.fm-title.good { color: var(--good); }
+.fm-brace { fill: none; stroke: var(--good); stroke-width: 2; }
+.fm-side { fill: var(--good-soft); }
+
+.fm-halves { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 270px; transition: gap .5s var(--ease); }
+.fm-halves.shut { gap: 2px; }
+.fm-halves > div { display: grid; justify-items: center; padding: 10px 6px 8px; border-radius: 14px; }
+.fm-halves > div:first-child { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.fm-halves > div:last-child { background: color-mix(in srgb, var(--sky) 30%, var(--surface)); }
+.fm-halves small { font-size: 17px; }
+.fm-halves b { font-size: 48px; font-weight: 500; line-height: 1.15; }
+
+.fm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 320px; }
+.fm-two > span { display: grid; justify-items: center; padding: 9px 4px; border-radius: 14px; background: var(--surface-2); }
+.fm-two small { font-family: var(--body); font-size: min(13px, 3.6vw); font-weight: 750; color: var(--ink-2); white-space: nowrap; }
+.fm-two b { font-size: 34px; font-weight: 500; line-height: 1.2; }
+.fm-two em { font-style: normal; font-size: min(17px, 4.6vw); color: var(--ink-2); white-space: nowrap; }
+
+.fm-ends { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 330px; }
+.fm-ends small { grid-column: 1 / -1; text-align: center; font-family: var(--body); font-size: 13px; font-weight: 750; color: var(--ink-2); }
+.fm-ends small + small { grid-row: 3; }
+.fm-ends > span { grid-row: 2; display: grid; justify-items: center; gap: 2px; padding: 8px 0; border-radius: 12px; background: var(--surface-2); }
+.fm-ends b { font-size: 26px; font-weight: 550; line-height: 1.2; }
+.fm-ends b + b { font-size: min(18px, 4.8vw); white-space: nowrap; }
+
+.fm-digits { display: flex; align-items: center; gap: min(8px, 1.7vw); }
+.fm-digits b { display: grid; place-items: center; width: min(50px, 12.4vw); height: 62px; border-radius: 14px; font-size: 34px; font-weight: 550; background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.fm-digits b.on { background: color-mix(in srgb, var(--good) 52%, var(--surface)); }
+.fm-digits i { font-style: normal; font-size: 24px; color: var(--ink-3); }
+
+.fm-nines { display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 8px 10px; align-items: center; width: 100%; max-width: 320px; font-size: 22px; }
+.fm-nines small { text-align: center; font-family: var(--body); font-size: 13px; font-weight: 750; color: var(--ink-2); }
+.fm-nines b { text-align: right; font-weight: 500; }
+.fm-nines > span, .fm-nines > em { display: grid; place-items: center; height: 44px; border-radius: 11px; font-style: normal; font-weight: 550; }
+.fm-nines > span { background: color-mix(in srgb, var(--ink-3) 32%, var(--surface-2)); }
+.fm-nines > .none { background: none; }
+.fm-nines > em { background: color-mix(in srgb, var(--accent) 52%, var(--surface)); }
+
+.fm-rules { display: grid; gap: 6px; width: 100%; max-width: 340px; }
+.fm-rules > div { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 12px; background: var(--surface-2); }
+.fm-rules b { display: grid; place-items: center; height: 34px; border-radius: 9px; font-size: 20px; font-weight: 600; background: color-mix(in srgb, var(--accent) 40%, var(--surface)); }
+.fm-rules span { font-family: var(--body); font-size: min(14.5px, 3.8vw); font-weight: 700; line-height: 1.2; }
+.fm-rules em { font-style: normal; font-size: min(16px, 4.2vw); color: var(--ink-2); white-space: nowrap; }
+
+.fm-wheel { width: 100%; max-width: 214px; overflow: visible; }
+.fm-rim { fill: none; stroke: color-mix(in srgb, var(--ink-3) 40%, transparent); stroke-width: 3; }
+.fm-arc { fill: none; stroke: var(--accent); stroke-width: 5; }
+.fm-stop { fill: var(--surface-2); stroke: var(--ink-3); stroke-width: 1.5; }
+.fm-stop.on { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); stroke: var(--accent); }
+.fm-stop.first { fill: color-mix(in srgb, var(--accent) 70%, var(--surface)); stroke: var(--accent); stroke-width: 3; }
+.fm-dig { fill: var(--ink); font-family: var(--display); font-size: 25px; font-weight: 550; }
+.fm-order { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 330px; }
+.fm-order > span { display: grid; justify-items: center; padding: 7px 0; border-radius: 12px; background: var(--surface-2); }
+.fm-order .on { background: color-mix(in srgb, var(--accent) 52%, var(--surface)); }
+.fm-order small { font-size: 14px; color: var(--ink-2); }
+.fm-order .on small { color: var(--ink); }
+.fm-order b { font-size: 26px; font-weight: 550; line-height: 1.2; }

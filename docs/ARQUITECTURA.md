@@ -134,7 +134,7 @@ En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo, hasta dos a l
 
 ### Ruta con meta (23-12)
 
-El orden en que llega lo nuevo lo decide para qué entrenas (`settings.goal`): Día a día (42 técnicas), Entrevista (52), Finanzas (52), Shows (18) o Todo (81). El orden y lo que se abre en el camino son datos (`src/content/rutas.ts`); la lógica es pura (`src/core/ruta.ts`). Después de la ruta siguen las demás, en el orden de siempre. Sin meta elegida, Hoy pregunta y el orden es el de siempre.
+El orden en que llega lo nuevo lo decide para qué entrenas (`settings.goal`): Día a día (45 técnicas), Entrevista (56), Finanzas (54), Shows (24) o Todo (89). El orden y lo que se abre en el camino son datos (`src/content/rutas.ts`); la lógica es pura (`src/core/ruta.ts`). Después de la ruta siguen las demás, en el orden de siempre. Sin meta elegida, Hoy pregunta y el orden es el de siempre.
 
 | Pieza | Qué hace |
 |---|---|
@@ -213,6 +213,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 **Finanzas cortas y estimación (hito C·2):** 9 lecciones (4 en el tramo 3, 2 en el 5 y 3 en el 6) con generadores en `src/core/cortas.ts` y visuales en `visualsCortas.tsx` (estilos con prefijo `fc-`; comparte `Frame`, `Minis`, `Total` y `draw` con `visualsCuentas.tsx`). El teclado no tiene signo menos: en dos cambios seguidos la pregunta ya dice si sube o baja. Las respuestas que no salen redondas llevan margen: medio punto en los %, 0,1 en el P/E y 1% en la raíz, y repetir el número del enunciado nunca pasa.
 
 **Reuniones y vida diaria (hito C·3):** 8 lecciones (1 en el tramo 2, 5 en el 3 y 2 en el 5) con generadores en `src/core/diarias.ts` y visuales en `visualsDiarias.tsx` (estilos con prefijo `md-`; comparte piezas con `visualsCortas.tsx` y `visualsCuentas.tsx`). Comparar fracciones se responde con botones (`keys`): entra a Elige la ruta, pero no a De oído ni a Bajo presión (`DIARIAS_KEYED`). El mercado tiene 10% de margen y Redondear parejo 5%; `approx` es adonde llega el método. Las horas se escriben "13:05" y `palabras.ts` las dice "trece cero cinco".
+
+**Números con forma (hito C·4):** 8 lecciones (2 en el tramo 2, 1 en el 3, 4 en el 4 y 1 en Shows) con generadores en `src/core/forma.ts` y visuales en `visualsForma.tsx` (estilos con prefijo `fm-`). `baseOf`, `isMisma`, `isFactors`, `half` y `whole` dicen si un problema calza y los usa también Elige la ruta. En el árbol de × ganan las formas más específicas; Factorizar va justo antes de la red de seguridad. Divisibilidad se responde con botones y no entra a De oído ni a Bajo presión (`FORMA_KEYED`).
 
 **Cuadrado mágico (show S):** lección del grupo Shows con generador en `src/core/magico.ts` (base, recorrido, reparto y revisión de líneas) y visuales en `visualsMagico.tsx`. Un enunciado con `{ board }` muestra la grilla (`MagicGrid`) y la respuesta se escribe dentro de la casilla marcada. El show (`MAGIC_SHOW`) tiene su pantalla (`MagicStage`: ensayo y con público) y el recorrido la suya (`MagicPathStage`). Queda fuera de Elige la ruta, De oído y Bajo presión (`MAGICO_LESSONS`).
 

@@ -29,6 +29,7 @@ import { GENERATORS, problemExtras, problemId } from "./core/generators";
 import { KEYED_LESSONS } from "./core/memoria";
 import { VERIFICAR_LESSONS } from "./core/verificar";
 import { DIARIAS_KEYED } from "./core/diarias";
+import { FORMA_KEYED } from "./core/forma";
 import { MAGICO_LESSONS, PATH_KEY, PATH_MAX_MISS } from "./core/magico";
 import { REHEARSAL_COUNT, SHOW_BY_ID, showGoal, showKey, showMeta, showUnit, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
@@ -398,7 +399,7 @@ export default function App() {
   /** Hechos de los niveles abiertos del Arsenal y lecciones aprendidas: el material de los modos (4·1). */
   const modeMaterial = () => ({
     facts: unlockedTiers(progress.items).flatMap((t) => factsOfTier(t)),
-    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id) && !VERIFICAR_LESSONS.includes(l.id) && !MAGICO_LESSONS.includes(l.id) && !DIARIAS_KEYED.includes(l.id)).map((l) => l.id),
+    lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id) && !VERIFICAR_LESSONS.includes(l.id) && !MAGICO_LESSONS.includes(l.id) && !DIARIAS_KEYED.includes(l.id) && !FORMA_KEYED.includes(l.id)).map((l) => l.id),
   });
   const lessonById = (id: string) => LESSONS.find((l) => l.id === id)!;
 

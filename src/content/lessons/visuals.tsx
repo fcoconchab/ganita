@@ -20,6 +20,7 @@ import { MAGICO_VISUALS } from "./visualsMagico";
 import { CUENTAS_VISUALS } from "./visualsCuentas";
 import { CORTAS_VISUALS } from "./visualsCortas";
 import { DIARIAS_VISUALS } from "./visualsDiarias";
+import { FORMA_VISUALS } from "./visualsForma";
 
 // ---------------------------------------------------------------- ×11
 
@@ -332,5 +333,6 @@ export const VISUALS: Record<string, () => ReactElement> = {
   ...CUENTAS_VISUALS,
   ...CORTAS_VISUALS,
   ...DIARIAS_VISUALS,
+  ...FORMA_VISUALS,
 };
 
