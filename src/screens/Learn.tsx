@@ -3,10 +3,11 @@ import catalog from "../content/techniques.json";
 import { LESSONS } from "../content/lessons";
 import type { Lesson } from "../content/lessons/types";
 import { GOALS, META, MUNDO, OPS, TRAMOS, TREES, tramoLabel, type Goal, type OpId } from "../content/learn";
+import { RUTA_BY_ID, routeIds } from "../content/rutas";
 import { STAGE_LABEL, daysUntilDue, lessonLadder, lessonPacing, type LadderState } from "../core/ladder";
 import { tierProgress } from "../core/session";
 import { skillKey } from "../core/daily";
-import type { Progress } from "../core/storage";
+import type { Progress, RouteGoal } from "../core/storage";
 import { IconCheck, IconChevron } from "../ui/icons";
 import { useKept } from "../ui/kept";
 import { Ring, STEP_COLOR } from "../ui/Ring";
@@ -25,6 +26,7 @@ interface Props {
   onCase: (id: string) => void;
   onPaper: () => void;
   onCalibra: () => void;
+  onRuta: (goal: RouteGoal) => void;
 }
 
 type Lens = "ruta" | "herramientas" | "mapa";
@@ -77,13 +79,14 @@ function Fold({ open, onToggle, mark, markClass = "", title, subtitle, done, tot
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra, onRuta }: Props) {
   const [lens, setLens] = useKept<Lens>("aprender.lente", "ruta");
   const [goal, setGoal] = useKept<Goal | "todo">("aprender.meta", "todo");
   const [op, setOp] = useKept<OpId>("aprender.op", "mult")
   // tramos abiertos o cerrados a mano; sin tocar, solo se abre el tramo donde sigues
   const [folds, setFolds] = useKept<Record<number, boolean>>("aprender.tramos", {});
-  const pace = lessonPacing(progress, LESSONS, now);
+  const pace = lessonPacing(progress, LESSONS, now, routeIds(progress.settings.goal));
+  const mine = progress.settings.goal;
   const next = pace.next;
   const cal = calSummary(progress.log);
   const fits = (l: Lesson) => goal === "todo" || META[l.id].goals.includes(goal);
@@ -130,12 +133,14 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
               ) : (
                 <>
                   <p className="small muted">
-                    Antes de sumar otra, fija {pace.fixing.slice(0, 2).map((l) => l.title).join(" y ")}
-                    {pace.fixing.length > 2 ? ` y ${pace.fixing.length - 2} más` : ""}: lo nuevo de a uno es lo que no se olvida. Los repasos de Hoy se encargan.
+                    Se están fijando {pace.fixing.length > 2 ? `${pace.fixing.length} técnicas` : pace.fixing.map((l) => l.title).join(" y ")}: con dos a la vez, cada una alcanza a repasarse. Las sesiones de Hoy se encargan.
                   </p>
                   <button className="btn block ghost" onClick={() => onLesson(next.id)}>Empezar igual</button>
                 </>
               )}
+              <button className="link small rt-link" onClick={() => onRuta(mine ?? "todo")}>
+                {mine ? `Ver tu ruta: ${mine === "todo" ? "todas" : RUTA_BY_ID[mine].label}` : "Elegir para qué entrenas"}
+              </button>
             </div>
           ) : (
             <div className="card hero next-card">

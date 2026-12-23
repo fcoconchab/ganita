@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanOpen, loadOpen, nextOpen, openToday, recordAnswer, resumeClock, saveOpen, type AnswerLike } from "../src/core/sesion";
 import { skillKey } from "../src/core/daily";
+import { reviewSkill } from "../src/core/ladder";
 import { DAY, newItem, review } from "../src/core/srs";
 import { OPEN_KEY, STORAGE_KEY, dayKey, emptyProgress, load, save, type Progress } from "../src/core/storage";
 
@@ -30,13 +31,13 @@ const play = (p0: Progress, rs: AnswerLike[]) => {
 describe("cada respuesta cuenta al instante", () => {
   it("salir con 1 de 3 problemas respondidos ya deja la técnica calificada", () => {
     const [p] = play(start(), [ans(K, true, 4000)]);
-    expect(p.items[K]).toEqual(review(start().items[K], { ok: true, ms: 4000, at: T0 }, TARGET));
+    expect(p.items[K]).toEqual(reviewSkill(start().items[K], { ok: true, ms: 4000, at: T0 }, TARGET));
     expect(p.items[K].due).toBeGreaterThan(T0);
   });
   it("los 3 problemas son una sola calificación, igual a la de la sesión completa", () => {
     const steps = play(start(), [ans(K, true, 4000), ans(K, true, 9000), ans(K, true, 6000)]);
     const end = steps[2].items[K];
-    expect(end).toEqual(review(start().items[K], { ok: true, ms: 6000, at: T0 + 2000 }, TARGET));
+    expect(end).toEqual(reviewSkill(start().items[K], { ok: true, ms: 6000, at: T0 + 2000 }, TARGET));
     steps.forEach((s) => { expect(s.items[K].history).toHaveLength(2); expect(s.items[K].reps).toBe(3); });
   });
   it("un error manda aunque lo demás salga bien, y se cuenta una vez", () => {

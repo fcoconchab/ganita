@@ -1,6 +1,7 @@
 // Lo respondido cuenta al instante: salir con la X, cerrar la app o que el teléfono la bote no pierde nada.
 // Ver docs/ARQUITECTURA.md §8 (Salir a medias).
 import { aggregateSkills } from "./daily";
+import { reviewSkill } from "./ladder";
 import { FACT_BY_ID } from "./facts";
 import { routeKey } from "./route";
 import type { Items } from "./session";
@@ -54,7 +55,7 @@ export function recordAnswer(p: Progress, r: AnswerLike, at: number, targetMs: n
     items = { ...p.items, [r.key]: r.retry ? relearn(prev, attempt) : review(prev, attempt, targetMs) };
   } else if (round && r.key.startsWith("s:") && !r.retry && !r.bonus) {
     const agg = aggregateSkills(round.results)[r.key];
-    items = { ...p.items, [r.key]: review(round.before[r.key] ?? newItem(at), { ok: agg.ok, ms: agg.ms, at }, targetMs) };
+    items = { ...p.items, [r.key]: reviewSkill(round.before[r.key] ?? newItem(at), { ok: agg.ok, ms: agg.ms, at }, targetMs) };
   }
   return { ...p, log, stats, items };
 }

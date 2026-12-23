@@ -1,10 +1,11 @@
 // Escalera del dominio de una técnica (hito D). Ver docs/ARQUITECTURA.md §6.
 // Se calcula del historial de repaso de la habilidad: no guarda nada nuevo.
 import { isFading, median } from "./mastery";
-import { DAY, type ItemState } from "./srs";
+import { DAY, review, type Attempt, type ItemState } from "./srs";
 import { skillKey } from "./daily";
 import { caseOkFor } from "./casos";
 import { routeOkFor } from "./route";
+import { routeOrder } from "./ruta";
 import { tierProgress } from "./session";
 import { dayKey, type Progress } from "./storage";
 
@@ -32,8 +33,22 @@ export const STAGE_RULE: Record<Exclude<Stage, "nueva">, string> = {
 
 /** Días distintos con un repaso bien para quedar Fijada. */
 export const FIX_DAYS = 3;
+/** Mientras se fija, el repaso vuelve a 1 día y después a 3, aunque la respuesta haya sido rápida. */
+export const FIX_INTERVALS = [1, 3];
 /** Intervalo (días) desde el que una técnica Automática cuenta como Máquina. */
 export const MACHINE_INTERVAL = 21;
+
+/**
+ * Repaso de una técnica. Igual que el de un hecho, salvo que hasta quedar Fijada el intervalo tiene tope:
+ * sin él, responder rápido la mandaba a 2 y 4 días, se fijaba más tarde y atrasaba lo nuevo.
+ */
+export function reviewSkill(state: ItemState, attempt: Attempt, targetMs: number): ItemState {
+  const next = review(state, attempt, targetMs);
+  const okDays = okDaysOf(next);
+  if (!attempt.ok || okDays >= FIX_DAYS) return next;
+  const interval = Math.min(next.interval, FIX_INTERVALS[Math.max(0, okDays - 1)]);
+  return { ...next, interval, due: attempt.at + interval * DAY };
+}
 
 export interface LadderState {
   stage: Stage;
@@ -102,7 +117,10 @@ export const atLeastStage = (s: Stage, min: Stage) => STAGES.indexOf(s) >= STAGE
 export const daysUntilDue = (st: ItemState | undefined, now: number) =>
   !st ? 0 : Math.max(0, Math.ceil((st.due - now) / DAY));
 
-// ---------------------------------------------------------------- lo nuevo de a uno
+// ---------------------------------------------------------------- lo nuevo, hasta dos a la vez
+
+/** Cuántas técnicas se pueden estar fijando a la vez antes de que Hoy espere (elegido por Francisco el 23-12; antes, 1). */
+export const FIX_AT_ONCE = 2;
 
 export interface PacingLesson {
   id: string;
@@ -112,14 +130,14 @@ export interface PacingLesson {
 export interface Pacing<L> {
   /** la próxima técnica por aprender, en el orden de la ruta (null si no queda ninguna) */
   next: L | null;
-  /** aprendidas que todavía no están Fijadas: mientras haya alguna, Hoy espera */
+  /** aprendidas que todavía no están Fijadas, en el orden de la ruta */
   fixing: L[];
   /** true si Hoy recomienda empezar la nueva ya */
   ready: boolean;
 }
 
 /**
- * Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas.
+ * Hoy sugiere una técnica nueva mientras haya menos de FIX_AT_ONCE fijándose.
  * Aprender no se bloquea nunca: esto es una recomendación.
  */
 export function pacing<L extends PacingLesson>(
@@ -130,7 +148,7 @@ export function pacing<L extends PacingLesson>(
 ): Pacing<L> {
   const next = lessons.find((l) => !learned(l.id)) ?? null;
   const fixing = lessons.filter((l) => learned(l.id) && ladderOf(true, item(l.id), l.targetMs, now).stage === "aprendida");
-  return { next, fixing, ready: fixing.length === 0 };
+  return { next, fixing, ready: fixing.length < FIX_AT_ONCE };
 }
 
 /** Peldaño de una lección según el progreso guardado. */
@@ -142,13 +160,14 @@ export const NEEDS_TABLES = ["a2"];
 export const TABLES_SHARE = 0.5;
 
 /**
- * Ritmo de lo nuevo según el progreso guardado, en el orden de `lessons`.
+ * Ritmo de lo nuevo según el progreso guardado, en el orden de la ruta elegida (`route`) y, detrás, el de `lessons`.
  * Si las tablas del 2 al 9 todavía están verdes, las lecciones que se apoyan en ellas esperan su turno
  * detrás de las demás (no se bloquean: en Aprender siguen en su lugar).
  */
-export const lessonPacing = <L extends PacingLesson>(p: Progress, lessons: L[], now: number) => {
+export const lessonPacing = <L extends PacingLesson>(p: Progress, lessons: L[], now: number, route: readonly string[] | null = null) => {
+  const all = routeOrder(lessons, route);
   const wait = tierProgress(p.items, "A1").share < TABLES_SHARE;
-  const order = wait ? [...lessons.filter((l) => !NEEDS_TABLES.includes(l.id)), ...lessons.filter((l) => NEEDS_TABLES.includes(l.id))] : lessons;
+  const order = wait ? [...all.filter((l) => !NEEDS_TABLES.includes(l.id)), ...all.filter((l) => NEEDS_TABLES.includes(l.id))] : all;
   return pacing(order, (id) => !!p.lessons[id], (id) => p.items[skillKey(id)], now);
 };
 

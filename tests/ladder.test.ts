@@ -68,19 +68,26 @@ describe("escalera del dominio", () => {
   });
 });
 
-describe("lo nuevo de a uno", () => {
+describe("lo nuevo, hasta dos a la vez", () => {
   const L = [{ id: "a", targetMs: TARGET }, { id: "b", targetMs: TARGET }, { id: "c", targetMs: TARGET }];
   it("sin nada aprendido: la primera, lista", () => {
     const p = pacing(L, () => false, () => undefined, T0);
     expect(p.next?.id).toBe("a");
     expect(p.ready).toBe(true);
   });
-  it("con una aprendida sin fijar: espera y dice cuál se está fijando", () => {
+  it("con una fijándose, ya sugiere la segunda", () => {
     const items: Record<string, ItemState> = { a: item([at(0, 4000)]) };
     const p = pacing(L, (id) => id === "a", (id) => items[id], T0);
     expect(p.next?.id).toBe("b");
-    expect(p.ready).toBe(false);
+    expect(p.ready).toBe(true);
     expect(p.fixing.map((l) => l.id)).toEqual(["a"]);
+  });
+  it("con dos fijándose: espera y dice cuáles son", () => {
+    const items: Record<string, ItemState> = { a: item([at(0, 4000)]), b: item([at(0, 4000)]) };
+    const p = pacing(L, (id) => id !== "c", (id) => items[id], T0);
+    expect(p.next?.id).toBe("c");
+    expect(p.ready).toBe(false);
+    expect(p.fixing.map((l) => l.id)).toEqual(["a", "b"]);
   });
   it("cuando se fija, sugiere la siguiente", () => {
     const items: Record<string, ItemState> = { a: item([at(0, 4000), at(2, 4000), at(6, 4000)]) };

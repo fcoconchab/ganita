@@ -12,16 +12,16 @@ import { TALK_ROUND_KEY, loadTalk, openTalkToday, saveTalk, talkLastIds, talkSco
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
 import { buildDiagnostic, rng, unlockedTiers, type Items, type Question } from "./core/session";
 import { loadOpen, nextOpen, openToday, putRound, recordAnswer, saveOpen, withDay, type SessionMark } from "./core/sesion";
-import { newItem, review } from "./core/srs";
+import { newItem } from "./core/srs";
 import { mergeProgress } from "./core/backup";
-import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type LogEntry, type Progress, type Settings as SettingsT } from "./core/storage";
+import { appendLog, canUndo, clearUndo, dayKey, load, loadUndo, save, saveUndo, type LogEntry, type Progress, type RouteGoal, type Settings as SettingsT } from "./core/storage";
 import { CHILE_LESSON_IDS, LESSONS } from "./content/lessons";
 import { VISUALS } from "./content/lessons/visuals";
 import { CONFUSES, META, TREES, longRouteOf } from "./content/learn";
 import { routeRound, type RouteDeps } from "./core/route";
 import { PAPER_ROUND, paperKey, paperRound } from "./core/papel";
 import { PaperIntro } from "./screens/PaperIntro";
-import { lessonLadder, pizarraLevel } from "./core/ladder";
+import { lessonLadder, pizarraLevel, reviewSkill } from "./core/ladder";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_PEEK_MS, GUARDA_ROUNDS, guardaKey, guardaLevel, guardaRound, masked } from "./core/guarda";
 import { FACT_DRILL, factDrill, factDrillKey } from "./core/respaldo";
 import { TechniqueSheet } from "./screens/TechniqueSheet";
@@ -38,6 +38,7 @@ import { useRates } from "./ui/rates";
 import { FactSheet, type FactPractice } from "./screens/FactSheet";
 import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
+import { Ruta } from "./screens/Ruta";
 import { Settings } from "./screens/Settings";
 import { DateStage } from "./screens/DateStage";
 import { HiddenStage } from "./screens/HiddenStage";
@@ -71,7 +72,9 @@ type View =
   | { type: "stage"; id: ShowId }
   /** cuadrado mágico: ensayo del cuadrado entero y las 3 vueltas del recorrido */
   | { type: "magic"; run: "ensayo" | "recorrido" }
-  | { type: "case"; id: string; from: Tab }
+  | { type: "case"; id: string; from: Tab; back?: View }
+  /** la ruta de una meta: mirarla no la elige */
+  | { type: "ruta"; goal: RouteGoal }
   | { type: "paper" }
   | { type: "ear" }
   | { type: "pressure" }
@@ -591,7 +594,7 @@ export default function App() {
               stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
             };
           })}
-          onExit={() => { setView({ type: "tabs" }); setTab(view.from); }}
+          onExit={() => { setView(view.back ?? { type: "tabs" }); setTab(view.from); }}
         />
       </div>
     );
@@ -662,6 +665,25 @@ export default function App() {
     );
   }
 
+  if (view.type === "ruta") {
+    return (
+      <div className="app">
+        <Ruta
+          progress={progress} now={now} goal={view.goal}
+          onLook={(goal) => setView({ type: "ruta", goal })}
+          onChoose={(goal) => { changeSettings({ goal }); scrolls.current.hoy = 0; setView({ type: "tabs" }); setTab("hoy"); }}
+          onTechnique={(id) => setView({ type: "technique", id, back: view })}
+          onOpening={(o) => {
+            if (o.kind === "caso") setView({ type: "case", id: o.id, from: tab, back: view });
+            else if (o.kind === "escena") setView({ type: "talk" });
+            else { setView({ type: "tabs" }); setTab(o.kind === "show" ? "shows" : "mundo"); }
+          }}
+          onBack={() => setView({ type: "tabs" })}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "technique") {
     return (
       <div className="app">
@@ -697,7 +719,7 @@ export default function App() {
               return {
                 ...p,
                 lessons: { ...p.lessons, [lesson.id]: { completedAt: prev?.completedAt ?? at, bestBoss: Math.max(prev?.bestBoss ?? 0, correct) } },
-                items: prev ? p.items : { ...p.items, [skillKey(lesson.id)]: review(newItem(at), { ok: true, ms: Number.isFinite(med) ? med : lesson.targetMs, at }, lesson.targetMs) },
+                items: prev ? p.items : { ...p.items, [skillKey(lesson.id)]: reviewSkill(newItem(at), { ok: true, ms: Number.isFinite(med) ? med : lesson.targetMs, at }, lesson.targetMs) },
               };
             });
           }}
@@ -750,6 +772,7 @@ export default function App() {
           onGuarda={startGuarda}
           onCase={(id) => setView({ type: "case", id, from: "hoy" })}
           onRoute={startRoute}
+          onRuta={(goal) => setView({ type: "ruta", goal })}
           onEar={() => setView({ type: "ear" })}
           onPressure={() => setView({ type: "pressure" })}
           onTalk={() => setView({ type: "talk" })}
@@ -767,6 +790,7 @@ export default function App() {
           onCase={(id) => setView({ type: "case", id, from: "aprender" })}
           onPaper={() => setView({ type: "paper" })}
           onCalibra={() => setView({ type: "calibra" })}
+          onRuta={(goal) => setView({ type: "ruta", goal })}
         />
       )}
       {tab === "shows" && (

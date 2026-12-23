@@ -759,8 +759,6 @@ p { margin: 0; }
 .rung-days { display: inline-flex; gap: 5px; align-items: center; margin-top: 4px; }
 .rung-days i { width: 18px; height: 6px; border-radius: 9px; background: var(--line); }
 .rung-days i.on { background: var(--r-fluido); }
-.fixing-card .rung-days { gap: 4px; margin-top: 2px; }
-.fixing-card .rung-days i:last-of-type { margin-right: 4px; }
 .confuses { display: flex; flex-direction: column; gap: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 14px; color: var(--ink); }
@@ -768,9 +766,6 @@ p { margin: 0; }
 .tech-foot { display: flex; flex-direction: column; gap: 10px; }
 
 /* Hoy: técnica que se está fijando */
-.fixing-card { gap: 8px; }
-.fixing-card .lesson-card { color: inherit; padding: 0; }
-.fixing-card p { line-height: 1.45; }
 
 /* guiada desvanecida */
 .hint-btn { font-size: 14px; font-weight: 700; color: var(--accent); padding: 7px 14px; border-radius: 99px; background: var(--accent-soft); }
@@ -1911,7 +1906,6 @@ button.hd-tile:disabled { opacity: .35; }
 .start-plan li > .num { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); font-size: 16px; font-weight: 600; }
 .start-plan li > span:last-child { display: flex; flex-direction: column; gap: 1px; }
 /* Hoy: técnica nueva y práctica */
-.new-card .lesson-card { color: inherit; }
 .practice { display: flex; flex-direction: column; gap: 10px; }
 .practice .mode-tile { background: var(--surface); border-color: var(--line); padding: 13px 13px 12px; min-width: 0; }
 .practice .mode-tile small { max-width: 100%; }
@@ -2158,3 +2152,51 @@ button.hd-tile:disabled { opacity: .35; }
 .talk-half small span { white-space: nowrap; }
 .talk-half-who { display: flex; align-items: center; gap: 16px; padding: 2px 0 2px 4px; }
 @media (prefers-reduced-motion: reduce) { .talk-pause { animation: none; } }
+
+/* ---------------------------------------------------------------- ruta con meta (rt-) */
+.rt-ask { gap: 10px; }
+.rt-ask .card-title { font-size: 22px; }
+.rt-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.rt-goals button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 12px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); text-align: left; color: var(--ink); transition: transform .15s var(--ease); }
+.rt-goals button:active { transform: scale(.97); }
+.rt-goals b { font-size: 15.5px; font-weight: 750; margin-top: 8px; }
+.rt-goals small { font-size: 12.5px; line-height: 1.3; color: var(--ink-3); font-weight: 600; }
+.rt-ico { height: 34px; min-width: 34px; padding: 0 9px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-family: var(--display); font-size: 17px; font-weight: 600; }
+.rt-all { align-self: flex-start; padding: 6px 0; }
+
+.rt-card { gap: 14px; }
+.rt-head { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; color: inherit; }
+.rt-count { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.rt-count svg { color: var(--ink-3); }
+.rt-trail { display: flex; gap: 3px; width: 100%; }
+.rt-trail i { flex: 1; min-width: 0; height: 8px; border-radius: 3px; background: var(--line); }
+.rt-trail i:nth-child(n + 40), .rt-trail:has(i:nth-child(40)) i { border-radius: 2px; }
+.rt-trail:has(i:nth-child(40)) { gap: 2px; }
+.rt-row { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; width: 100%; text-align: left; color: inherit; }
+.rt-row > svg { color: var(--ink-3); }
+.rt-row b { font-size: 16.5px; font-weight: 700; line-height: 1.25; }
+.rt-row .lring b { line-height: 1; }
+.rt-row .rung-days { gap: 4px; margin-top: 3px; }
+.rt-row .rung-days i:last-of-type { margin-right: 4px; }
+.rt-tag { color: var(--accent); font-weight: 700; }
+.rt-next { display: flex; flex-direction: column; gap: 12px; }
+.rt-card .rt-row + .rt-next { border-top: 1px solid var(--line); padding-top: 14px; }
+.rt-next p { line-height: 1.45; }
+.rt-hint { display: flex; align-items: center; gap: 10px; line-height: 1.4; color: var(--ink-2); padding: 10px 12px; border-radius: 12px; background: var(--bg-2); }
+.rt-hint b { color: var(--ink); }
+.rt-mark { flex: none; min-width: 34px; height: 30px; padding: 0 7px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); font-family: var(--display); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.rt-mark svg { width: 17px; height: 17px; }
+.rt-link { align-self: flex-start; padding: 4px 0; }
+
+.rt-top { display: flex; align-items: center; gap: 14px; }
+.rt-top .close { flex: none; }
+.rt-intro { gap: 12px; }
+.rt-intro p:first-child { line-height: 1.5; }
+.rt-intro .pill svg { width: 14px; height: 14px; }
+.rt-open { position: relative; margin: 4px 0; background: var(--surface); display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--line); text-align: left; color: var(--ink); }
+.rt-open > svg { color: var(--ink-3); }
+.rt-open .rt-mark { justify-self: center; }
+.rt-open.on { border: 1px solid transparent; background: linear-gradient(var(--good-soft), var(--good-soft)), var(--surface); }
+.rt-open.on .rt-mark { background: var(--surface); color: var(--good); }
+.rt-rest { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.rt-rest .nodes { width: 100%; }
