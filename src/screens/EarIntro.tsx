@@ -1,14 +1,16 @@
 // De oído (hito 4·1): elegir la voz y su velocidad, y empezar la ronda o Guarda de oído.
 import { useEffect, useState } from "react";
 import { EAR_ROUND, earRecent, earVsRead } from "../core/oido";
+import { VOICE_SAMPLE } from "../core/piezas";
 import { GUARDA_MAX, GUARDA_PASS, GUARDA_ROUNDS, guardaRecent } from "../core/guarda";
 import type { Progress } from "../core/storage";
 import { EarWaves } from "../ui/Drill";
 import { IconChevron, IconClose } from "../ui/icons";
 import {
-  RATES, loadVoicePrefs, onVoicesChanged, pickVoice, saveVoicePrefs, spanishVoices, speak, unlockVoice, isIOS, voiceLabel, voiceSession, voiceSupported,
-  type SpeakResult, type VoicePrefs,
+  RATES, loadVoicePrefs, onVoicesChanged, pickVoice, preloadVoice, saveVoicePrefs, silentHelp, spanishVoices, speak, stopVoice, unlockVoice, isIOS,
+  systemVoiceSupported, voiceLabel, voiceReady, voiceSession, voiceSupported, type SpeakResult, type VoicePrefs,
 } from "../ui/voz";
+import { OWN_VOICES } from "../ui/vozpropia";
 
 interface Props {
   progress: Progress;
@@ -28,7 +30,16 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
   const [tested, setTested] = useState<SpeakResult | null>(null);
   useEffect(() => onVoicesChanged(() => setTick((n) => n + 1)), []);
   const supported = voiceSupported();
-  const voices = spanishVoices();
+  // la voz propia se baja una vez, al abrir la pantalla o al elegirla
+  const [load, setLoad] = useState<"wait" | "ok" | "fail">(() => (voiceReady(prefs) ? "ok" : "wait"));
+  useEffect(() => {
+    let on = true;
+    setLoad(voiceReady(prefs) ? "ok" : "wait");
+    void preloadVoice(prefs).then((ok) => { if (on) setLoad(ok ? "ok" : "fail"); });
+    return () => { on = false; };
+  }, [prefs.who]);
+  const system = prefs.who === "sistema";
+  const voices = system ? spanishVoices() : [];
   const voice = pickVoice(prefs);
   const vs = earVsRead(progress.log);
   const recent = earRecent(progress.log);
@@ -36,6 +47,8 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
 
   const change = (p: Partial<VoicePrefs>) => {
     const next = { ...prefs, ...p };
+    stopVoice();
+    setTested(null);
     setPrefs(next);
     saveVoicePrefs(next);
   };
@@ -44,10 +57,10 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
   const test = () => {
     setTesting(true);
     setTested(null);
-    void speak("Siete por ocho. Quince por ciento de ochenta y cuatro. Cuatro millones trescientos ochenta mil.", prefs, { interrupt: true })
+    void speak(VOICE_SAMPLE, prefs, { interrupt: true })
       .then((r) => { setTesting(false); setTested(r); });
   };
-  const exit = () => { voiceSession(false); onExit(); };
+  const exit = () => { stopVoice(); voiceSession(false); onExit(); };
 
   const start = (go: () => void) => { unlockVoice(); go(); };
 
@@ -71,32 +84,43 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
           <div className="card nudge"><span className="small"><b>Este navegador no tiene voz.</b> Las preguntas se mostrarán escritas.</span></div>
         ) : (
           <div className="card voice-card">
-            <span className="eyebrow">Voz</span>
-            <div className="row" style={{ gap: 10 }}>
-              {voices.length > 1 ? (
-                <select className="voice-select" value={voice?.voiceURI ?? ""} onChange={(e) => change({ voice: e.target.value })} aria-label="Elegir voz">
-                  {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{voiceLabel(v)}</option>)}
-                </select>
-              ) : <b className="voice-name">{voiceLabel(voice)}</b>}
-              <button className="btn ghost small-btn" onClick={test} disabled={testing}>{testing ? "Hablando…" : "Probar"}</button>
+            <div className="row voice-head">
+              <span className="eyebrow">Voz</span>
+              <button className="btn ghost small-btn" onClick={test} disabled={testing || load === "wait"}>{testing ? "Hablando…" : "Probar"}</button>
             </div>
+            <div className={`speed${systemVoiceSupported() ? "" : " two"}`} role="radiogroup" aria-label="Elegir voz">
+              {OWN_VOICES.map((v) => (
+                <button key={v.id} role="radio" aria-checked={prefs.who === v.id} className={prefs.who === v.id ? "on" : ""} onClick={() => change({ who: v.id })}>{v.name}</button>
+              ))}
+              {systemVoiceSupported() && (
+                <button role="radio" aria-checked={system} className={system ? "on" : ""} onClick={() => change({ who: "sistema" })}>{isIOS() ? "Del iPhone" : "Del sistema"}</button>
+              )}
+            </div>
+            {system && (voices.length > 1 ? (
+              <select className="voice-select" value={voice?.voiceURI ?? ""} onChange={(e) => change({ voice: e.target.value })} aria-label="Elegir voz del sistema">
+                {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{voiceLabel(v)}</option>)}
+              </select>
+            ) : <b className="voice-name">{voiceLabel(voice)}</b>)}
             <div className="speed" role="radiogroup" aria-label="Velocidad">
               {RATES.map((r) => (
                 <button key={r.id} role="radio" aria-checked={prefs.rate === r.id} className={prefs.rate === r.id ? "on" : ""} onClick={() => change({ rate: r.id })}>{r.label}</button>
               ))}
             </div>
-            {(tested === "silent" || tested === "error") && (
-              <span className="small voice-help" role="status">
-                <b>No sonó.</b> Saca el interruptor de silencio del costado y sube el volumen con la app abierta. Después toca Probar otra vez.
-              </span>
-            )}
-            {isIOS() && tested !== "silent" && tested !== "error" && (
+            {tested !== null && tested !== "end" ? (
+              <span className="small voice-help" role="status"><b>No sonó.</b> Con la app abierta, {silentHelp()}. Después toca Probar otra vez.</span>
+            ) : load === "wait" ? (
+              <span className="voice-tip small" role="status"><IconSound /><span>Bajando la voz, 5 MB. Es una sola vez y después funciona sin internet.</span></span>
+            ) : load === "fail" ? (
+              <span className="voice-tip small" role="status"><IconSilent /><span><b>No se pudo bajar la voz.</b> Por ahora habla la del sistema, que no suena en silencio. Se intenta de nuevo al volver acá con internet.</span></span>
+            ) : isIOS() && (
               <span className="voice-tip small">
-                <IconSilent />
-                <span>¿No oyes nada? Revisa el <b>interruptor de silencio</b> del costado y sube el volumen.</span>
+                {system ? <IconSilent /> : <IconSound />}
+                {system
+                  ? <span>Las voces del iPhone <b>no suenan en silencio</b>. Dora y Alex sí.</span>
+                  : <span>Suena <b>aunque el iPhone esté en silencio</b>, como un video. Usa el volumen de siempre.</span>}
               </span>
             )}
-            {voices.length === 0 && <span className="small muted">Usa la voz del sistema. En el iPhone puedes bajar voces en español en Ajustes › Accesibilidad › Contenido leído.</span>}
+            {system && voices.length === 0 && <span className="small muted">Usa la voz del sistema. En el iPhone puedes bajar voces en español en Ajustes › Accesibilidad › Contenido leído.</span>}
           </div>
         )}
 
@@ -133,6 +157,16 @@ export function EarIntro({ progress, learned, onRound, onGuarda, onExit }: Props
         <p className="small muted">Es práctica: no cambia la fecha de tus repasos. Si te pierdes, toca Otra vez; el reloj sigue corriendo, como en la vida.</p>
       </div>
     </div>
+  );
+}
+
+/** Parlante con ondas: se oye. */
+function IconSound() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
+      <path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.5a8 8 0 0 1 0 11" />
+    </svg>
   );
 }
 

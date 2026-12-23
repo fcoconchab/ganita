@@ -8,7 +8,7 @@ import { IconCheck, IconClose } from "./icons";
 import { ChoicePad, Keypad } from "./Keypad";
 import { MagicBoardView, type BoardFill } from "./MagicGrid";
 import { sfx } from "./sound";
-import { speak, stopVoice, voiceSession, voiceSupported } from "./voz";
+import { silentHelp, speak, stopVoice, voiceSession, voiceSupported } from "./voz";
 
 export interface DrillQuestion {
   key: string;
@@ -522,7 +522,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           </div>
         )}
         {q.ear && voiceFailed && status === "ask" && (
-          <span className="pr-time wrap" role="status">No se oyó la voz: sube el volumen o saca el modo silencio</span>
+          <span className="pr-time wrap" role="status">No se oyó la voz: {silentHelp()}</span>
         )}
         {!hideProblem && <>
         {earMode && status !== "ask" && <span key={`eh${i}`} className="ear-heard">Lo que escuchaste</span>}

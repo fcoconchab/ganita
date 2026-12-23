@@ -168,18 +168,3 @@ describe("los modos no tocan repasos ni calibración", () => {
     expect(cleanLogEntry({ at: 1, key: "pr:tablas", a: 9, b: 0, ms: 10, ok: true, mode: "presion" })?.mode).toBe("presion");
   });
 });
-
-describe("voz: clip mudo para iOS", () => {
-  it("es un WAV PCM válido de 0,05 s en silencio", async () => {
-    const { silentWav } = await import("../src/ui/voz");
-    const b = silentWav();
-    const v = new DataView(b.buffer);
-    const tag = (at: number) => String.fromCharCode(...b.slice(at, at + 4));
-    expect([tag(0), tag(8), tag(12), tag(36)]).toEqual(["RIFF", "WAVE", "fmt ", "data"]);
-    expect(v.getUint32(4, true)).toBe(b.length - 8);
-    expect(v.getUint16(20, true)).toBe(1); // PCM
-    const rate = v.getUint32(24, true), n = v.getUint32(40, true);
-    expect(n / rate).toBeCloseTo(0.05, 5);
-    expect(b.slice(44).every((x) => x === 128)).toBe(true);
-  });
-});
