@@ -21,18 +21,18 @@ export interface RutaDef {
 export const RUTAS: RutaDef[] = [
   {
     id: "diario", label: "Día a día", icon: "$", line: "Propina, IVA, UF y dólar",
-    pitch: "La cuenta del restorán, el IVA, un arriendo en UF y una compra en dólares. Después, sumar la boleta y atajos para multiplicar, dividir y estimar.",
-    ids: ["a2", "pct", "div", "propina", "comp", "complemento", "iva", "siniva", "dist", "uf", "dolar", "izq", "casix", "lista", "frac", "x5", "div5", "x15", "base", "doblar", "x9", "x11", "bloques", "soltar", "dos", "casi", "tot", "r72", "suma10", "cal"],
+    pitch: "La cuenta del restorán, el IVA, un arriendo en UF y una compra en dólares. Después, sumar la boleta, descuentos sobre descuentos y atajos para multiplicar, dividir y estimar.",
+    ids: ["a2", "pct", "div", "propina", "comp", "complemento", "iva", "siniva", "dist", "uf", "dolar", "izq", "casix", "lista", "frac", "vuelta", "x5", "div5", "sucesivos", "x15", "base", "doblar", "volver", "x9", "x11", "puntos", "bloques", "soltar", "dos", "casi", "tot", "markup", "lineal", "r72", "suma10", "cal"],
   },
   {
     id: "entrevista", label: "Entrevista", icon: "10⁶", line: "Mini casos de punta a punta",
-    pitch: "Porcentajes, magnitudes y márgenes hasta resolver los 10 mini casos. Al final, cuentas más cortas y estimar con el error controlado.",
-    ids: ["a2", "pct", "div", "comp", "dist", "bloques", "mag", "be", "frac", "var", "tot", "mezcla", "meta", "elast", "ve", "dos", "r72", "cagr", "moic", "payback", "presente", "evpat", "cancela", "izq", "ajuste", "casi", "casix", "div5", "base", "div35", "cotas", "doblar", "lista", "x15", "filtro"],
+    pitch: "Porcentajes, magnitudes y márgenes hasta resolver los 10 mini casos. Después, alzas y bajas seguidas, precio y valor, cuentas más cortas y estimar con el error controlado.",
+    ids: ["a2", "pct", "div", "comp", "dist", "bloques", "mag", "be", "frac", "var", "tot", "mezcla", "meta", "elast", "ve", "dos", "r72", "cagr", "moic", "payback", "presente", "evpat", "vuelta", "sucesivos", "puntos", "volver", "markup", "cancela", "pe", "gordon", "lineal", "izq", "ajuste", "casi", "casix", "div5", "base", "div35", "cotas", "doblar", "lista", "raizap", "x15", "filtro"],
   },
   {
     id: "finanzas", label: "Finanzas", icon: "72", line: "Crecer, valorar y tasas",
-    pitch: "Variaciones, crecimiento, tasas y valoración: lo que se pregunta en una reunión de números, promedios de cabeza y cómo revisar la cuenta.",
-    ids: ["a2", "pct", "div", "comp", "dist", "frac", "var", "bloques", "mag", "r72", "cagr", "tasa", "real", "be", "tot", "mezcla", "meta", "payback", "presente", "moic", "evpat", "uf", "dolar", "elast", "ve", "base", "dos", "ajuste", "izq", "cancela", "div5", "lista", "casix", "div35", "nueve", "x15", "doblar"],
+    pitch: "Variaciones, crecimiento, tasas y valoración: lo que se pregunta en una reunión de números. Después, puntos o %, múltiplos, renta perpetua y cómo revisar la cuenta.",
+    ids: ["a2", "pct", "div", "comp", "dist", "frac", "var", "bloques", "mag", "r72", "cagr", "tasa", "real", "be", "tot", "mezcla", "meta", "payback", "presente", "moic", "evpat", "uf", "dolar", "elast", "ve", "puntos", "sucesivos", "volver", "pe", "gordon", "markup", "vuelta", "lineal", "base", "dos", "ajuste", "raizap", "izq", "cancela", "div5", "lista", "casix", "div35", "nueve", "x15", "doblar"],
   },
   {
     id: "shows", label: "Shows", icon: "✦", line: "Hazañas para hacer en vivo",

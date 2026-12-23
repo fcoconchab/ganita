@@ -23,7 +23,7 @@ ONSET_LEVEL = 0.03
 SAY = {
     "uf": "u efe", "iva": "iva", "ebitda": "ebitda", "cac": "cac", "ltv": "ele te uve", "tir": "tir", "lbo": "ele be o",
     "paper": "péiper", "software": "sófuer", "startup": "estartáp", "delivery": "delíveri", "notebook": "nóutbuk", "food truck": "fud trac",
-    "online": "onláin", "private equity": "práivet écuiti", "app": "ap", "billion": "bílion", "royalty": "róyalti", "amazon": "ámazon",
+    "online": "onláin", "private equity": "práivet écuiti", "app": "ap", "markup": "márkap", "billion": "bílion", "royalty": "róyalti", "amazon": "ámazon",
 }
 
 

@@ -123,6 +123,7 @@ export function spokenText(text: string, millions = false): string {
   });
   return tidy(
     replaced
+      .replace(/\bP\/E\b/g, "pe e")
       .replace(/\ben %/gi, "en porcentaje")
       .replace(/%/g, " por ciento")
       .replace(/×/g, " por ")

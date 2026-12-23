@@ -48,7 +48,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
 | S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | Publicado (PR 35) · falta iPhone y hacerlo ante una persona · ficha abajo |
 | R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
-| C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×). Van 64 de 142 | C·1: PR abierto · falta iPhone · ficha abajo |
+| C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación. Van 73 de 142 | C·1: PR 39 abierto · C·2: construido, va detrás del 39 · falta iPhone · ficha abajo |
 
 ### Ficha del hito C · Catálogo con lección
 
@@ -58,13 +58,13 @@ Lo pidió Francisco el 23-12-2026 ("avancemos en el catálogo de técnicas con l
 
 | Tanda | Contenido | Estado |
 |---|---|---|
-| **C·1 · Cuentas de todos los días** | Sumar desde la izquierda · parejas redondas · sumar con una base y promedios · ÷5, ÷25, ÷125 · divisor terminado en 5 · cancelar antes · doblar y dividir · ×15 y ×1,5 · multiplicar por casi redondo · mismas decenas que suman 10 | PR abierto |
-| C·2 · Finanzas cortas y estimación | x% de y al revés · cambios sucesivos · subir y bajar no es simétrico · margen y markup · pp y % · raíz aproximada · (1 + x)ⁿ | Propuesta |
+| **C·1 · Cuentas de todos los días** | Sumar desde la izquierda · parejas redondas · sumar con una base y promedios · ÷5, ÷25, ÷125 · divisor terminado en 5 · cancelar antes · doblar y dividir · ×15 y ×1,5 · multiplicar por casi redondo · mismas decenas que suman 10 | PR 39 abierto |
+| **C·2 · Finanzas cortas y estimación** | x% de y al revés · puntos o % · dos cambios seguidos · volver al punto de partida · markup y margen · P/E y rendimiento · renta perpetua (Gordon) · raíz cuadrada aproximada · crecer poco varios años | Construido, detrás del PR 39 |
 | C·3 · El resto de × y raíces | Factorización · decenas iguales en general · base 50 y 1.000 · raíz de cuadrado perfecto | Propuesta |
 
 **Qué trae cada lección:** los 6 pasos con 3 dibujos animados, Compara rutas, ficha y lugar en el árbol de Herramientas, repaso espaciado y un lugar en las rutas de Hoy donde sirve.
 
-**Listo cuando:** cada generador probado contra su respuesta y sus pasos, con test · cada problema tiene una ruta en Elige la ruta · los 10 jefes jugados · claro y oscuro · Francisco hace las lecciones en el iPhone.
+**Listo cuando:** cada generador probado contra su respuesta y sus pasos, con test · cada problema tiene una ruta en Elige la ruta · los jefes jugados · claro y oscuro · Francisco hace las lecciones en el iPhone.
 
 ### Ficha del hito R · Ruta con meta
 

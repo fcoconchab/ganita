@@ -24,7 +24,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
-| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, 64 de 142 técnicas con lección. PR abierto; falta iPhone | Thread "Completar lecciones del catálogo" |
+| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, PR 39 abierto. C·2 construido (23-12): 9 de finanzas cortas y estimación, 73 de 142 técnicas con lección, va detrás del 39. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
@@ -39,6 +39,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
+
+**Para cerrar la tanda C·2 del catálogo (Francisco, en el iPhone real)**
+- [ ] Hacer las 9 lecciones nuevas y pasar correcciones con capturas.
+- [ ] Oír "markup" y "P/E" en De oído: decir si suenan como los dices tú (hoy "márkap" y "pe e").
+- [ ] Calibrar metas del repaso: 5 s (dar vuelta el %), 6 s (P/E), 7 s (puntos o %), 8 s (dos cambios, volver, crecer poco), 9 s (markup) y 10 s (renta perpetua, raíz). Las puso Claude, sin tiempos reales.
 
 **Para cerrar la tanda C·1 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 10 lecciones nuevas y pasar correcciones con capturas; revisar que las listas de 5 números se lean bien en dos filas.
@@ -197,6 +202,23 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·2
+
+**Hecho**
+- 9 lecciones nuevas (64 → 73): dar vuelta el %, puntos o %, dos cambios seguidos, volver al punto de partida, markup y margen, del P/E al rendimiento, renta para siempre (perpetuidad y Gordon), raíz cuadrada aproximada y crecer poco varios años.
+- 27 dibujos animados: el rectángulo de 16 × 25 que gira, el cuadrado de 100 que crece y deja una esquina, el mismo bloque medido contra 4 y contra 5, el fondo que entrega 100 al año sin bajar, las dos franjas de la raíz.
+- Entraron a las rutas de Hoy (Día a día 36, Entrevista 44, Finanzas 46), a Elige la ruta, a Compara rutas y a De oído. En Entrevista y Finanzas van después de los 10 mini casos, para no atrasarlos.
+- Voz: 57 piezas nuevas con Dora y Alex (3 quedaron sin uso, unos 20 KB).
+
+**Verificado:** 528 tests (+13) y build. 3.000 problemas por dificultad contra la respuesta y cada igualdad de los pasos. La renta perpetua se comprueba sumando 4.000 años de flujos; volver al punto de partida, multiplicando el cambio y su vuelta. Los 9 jefes jugados en Chromium con 10 de 10, usando el método y no el exacto. Pantallas vistas en 320, 375 y 390 px, en oscuro y claro.
+
+**Decisiones**
+- Se sumaron P/E y renta perpetua a las 7 propuestas: son cortas y se preguntan en entrevistas de finanzas.
+- "16% de 25" pasa a ser de Dar vuelta el % aunque lo proponga la lección de bloques, y "de 20% a 25%" pasa a Puntos o %.
+- En la renta con crecimiento, el flujo es el del próximo año (así funciona la fórmula), y lo dice el enunciado.
+
+**Pendiente:** probar en el iPhone y calibrar metas. En 320 × 568, la práctica con ayuda queda apretada cuando el enunciado trae contexto y margen: el contexto toca la barra de arriba. Sigue C·3 (factorización, decenas iguales, base 50 y 1.000, raíz de cuadrado perfecto).
+
 ### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·1
 
 **Problema:** 88 de las 142 técnicas del catálogo no tenían lección. Francisco pidió avanzar con ellas mientras practica las que hay.

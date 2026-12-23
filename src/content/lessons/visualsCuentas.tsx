@@ -7,12 +7,12 @@ const COL = { display: "flex", flexDirection: "column", alignItems: "center" } a
 const SKY: CSSProperties = { color: "var(--sky)" };
 
 /** Trazo que se dibuja de punta a punta (largo aproximado `len`). */
-const draw = (go: boolean, len: number, d: number, dur = 0.6): CSSProperties => ({
+export const draw = (go: boolean, len: number, d: number, dur = 0.6): CSSProperties => ({
   strokeDasharray: len, strokeDashoffset: go ? 0 : len, transition: `stroke-dashoffset ${dur}s var(--ease) ${d}s`,
 });
 
 /** `on` pasa a true `ms` después de que parte la animación (para lo que se mueve). */
-function useLater(go: boolean, n: number, ms: number) {
+export function useLater(go: boolean, n: number, ms: number) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     setOn(false);
@@ -24,7 +24,7 @@ function useLater(go: boolean, n: number, ms: number) {
 }
 
 /** Marco común: título chico, contenido y "Repetir". */
-function Frame({ title, gap = 10, go, n, replay, children }: { title?: string; gap?: number; go: boolean; n: number; replay: () => void; children: ReactNode }) {
+export function Frame({ title, gap = 10, go, n, replay, children }: { title?: string; gap?: number; go: boolean; n: number; replay: () => void; children: ReactNode }) {
   return (
     <>
       <div key={n} className="num" style={{ ...COL, gap, width: "100%" }}>
@@ -37,7 +37,7 @@ function Frame({ title, gap = 10, go, n, replay, children }: { title?: string; g
 }
 
 /** Escalera de cuentas: el paso a la izquierda (acento) y lo que llevas a la derecha; la última en verde. */
-function Steps({ go, rows, at = 0.3, gap = 0.7 }: { go: boolean; rows: [string, string][]; at?: number; gap?: number }) {
+export function Steps({ go, rows, at = 0.3, gap = 0.7 }: { go: boolean; rows: [string, string][]; at?: number; gap?: number }) {
   return (
     <div className="ct-steps">
       {rows.map(([step, val], k) => (
@@ -137,7 +137,7 @@ function Tiles({ go, xs, pairs, units }: { go: boolean; xs: number[]; pairs: { a
   );
 }
 
-const Total = ({ go, d, left, right }: { go: boolean; d: number; left: string; right: string }) => (
+export const Total = ({ go, d, left, right }: { go: boolean; d: number; left: string; right: string }) => (
   <div className="ct-total" style={rise(go, d)}><span>{left}</span><span className="muted">=</span><b style={GOOD}>{right}</b></div>
 );
 
@@ -318,7 +318,7 @@ function Div5Why() {
 }
 
 /** Dos cuentas lado a lado, en filas: título, cuenta y resultado. */
-function Minis({ go, items }: { go: boolean; items: { t: string; mid: ReactNode; end: ReactNode }[] }) {
+export function Minis({ go, items }: { go: boolean; items: { t: string; mid: ReactNode; end: ReactNode }[] }) {
   return (
     <div className="ct-minis" style={{ ...COL, gap: 14, width: "100%" }}>
       {items.map((x, k) => (
