@@ -24,7 +24,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
-| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, 73 de 142 técnicas con lección, PR abierto. Falta iPhone | Thread "Completar lecciones del catálogo" |
+| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, PR abierto. C·3 construido (23-12): 8 de reuniones y vida diaria, 81 de 142 técnicas con lección. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
@@ -39,6 +39,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
+
+**Para cerrar la tanda C·3 del catálogo (Francisco, en el iPhone real)**
+- [ ] Hacer las 8 lecciones nuevas y pasar correcciones con capturas.
+- [ ] Oír en De oído una hora ("de las nueve cuarenta, a las trece cero cinco") y un mercado: decir si se entienden sin ver la pantalla.
+- [ ] Calibrar metas del repaso: 7 s (contar hacia arriba, % de un %, puntos base, redondear parejo), 9 s (por persona), 10 s (comparar fracciones), 11 s (velocidad media) y 14 s (mercado). Las puso Claude, sin tiempos reales.
 
 **Para cerrar la tanda C·2 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 9 lecciones nuevas y pasar correcciones con capturas.
@@ -202,6 +207,25 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·3
+
+**Hecho**
+- 8 lecciones nuevas (73 → 81): contar hacia arriba, porcentaje de un porcentaje, puntos base, por persona y al mes, velocidad media, comparar fracciones, redondear parejo y tamaño de un mercado.
+- 24 dibujos animados: los dos saltos del cajero, los 100 cuadritos con el 30% del 40%, la regla de 4% a 5% con sus 100 marcas, las cinco horas del viaje, la franja que se quita y la que se repone, el mismo mercado con 15, 20 y 25%.
+- Entraron a las rutas de Hoy (Día a día 42, Entrevista 52, Finanzas 52), a Elige la ruta (menos Por persona), a Compara rutas y a De oído (menos Comparar fracciones, que se responde con botones). En Entrevista y Finanzas van después de los 10 mini casos.
+- La voz ahora dice las horas ("trece cero cinco") y concuerda "doscientas llamadas". 46 piezas nuevas con Dora y Alex.
+- En 320 px los totales de los dibujos se achican, también en las tandas anteriores.
+
+**Verificado:** 542 tests (+14) y build. 3.000 problemas por dificultad contra la respuesta, leyendo solo lo que se ve en pantalla, y cada igualdad de los pasos. Por persona se rehace con todos los ceros; velocidad media, con distancia y tiempo. En Redondear parejo, subir los dos nunca pasa. Los 8 jefes jugados en Chromium con 10 de 10. Pantallas vistas en 320, 375 y 390 px, en oscuro y claro.
+
+**Decisiones**
+- Se eligió lo útil en reuniones, entrevistas y el día a día; lo de × con forma especial (factorización, base 50) pasa a C·4. Anualizar no se repite: ya está en Ceros y magnitudes.
+- Los mercados usan datos inventados y se responden en miles de millones, con 10% de margen: es lo que cuesta quedarse con una cifra.
+- En Redondear parejo sube el que está más cerca de su redondo de arriba y, si empatan, el menor: así hay una sola regla.
+- Una resta que pide prestado pasa a ser de Contar hacia arriba aunque la proponga Sumar desde la izquierda.
+
+**Pendiente:** probar en el iPhone y calibrar metas. En 320 × 568, la práctica con ayuda sigue apretada cuando hay pista y dos filas. Sigue C·4 (factorización, decenas iguales, base 50 y 1.000, raíz de cuadrado perfecto).
+
 ### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·2
 
 **Hecho**

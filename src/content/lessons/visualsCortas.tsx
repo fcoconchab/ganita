@@ -4,19 +4,19 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { ACC, GOOD, fade, rise, useReplay } from "./kit";
 import { Frame, Minis, Total, draw, useLater } from "./visualsCuentas";
 
-const SKY: CSSProperties = { color: "var(--sky)" };
-const BAD: CSSProperties = { color: "var(--bad)" };
-const Note = ({ go, d, children }: { go: boolean; d: number; children: ReactNode }) => <span className="ct-note" style={rise(go, d)}>{children}</span>;
+export const SKY: CSSProperties = { color: "var(--sky)" };
+export const BAD: CSSProperties = { color: "var(--bad)" };
+export const Note = ({ go, d, children }: { go: boolean; d: number; children: ReactNode }) => <span className="ct-note" style={rise(go, d)}>{children}</span>;
 
 // ---------------------------------------------------------------- piezas comunes
 
-interface Col { v: string; h: number; step?: string; tone?: "acc" | "good" | "bad"; base?: number }
+export interface Col { v: string; h: number; step?: string; tone?: "acc" | "good" | "bad"; base?: number }
 
 /**
  * Columnas a escala (h en unidades de valor, `max` arriba). `step` es el cambio que lleva a esa columna;
  * `base` pinta de color solo lo que pasa de ese valor; `line` marca el punto de partida.
  */
-function Cols({ go, cols, max, line, gap = 0.9, label }: { go: boolean; cols: Col[]; max: number; line?: number; gap?: number; label: string }) {
+export function Cols({ go, cols, max, line, gap = 0.9, label }: { go: boolean; cols: Col[]; max: number; line?: number; gap?: number; label: string }) {
   const W = 320, H = 136, floor = 172, w = 58, step = W / cols.length;
   const y = (v: number) => floor - (v / max) * H;
   const x = (k: number) => step * k + (step - w) / 2;
@@ -41,7 +41,7 @@ function Cols({ go, cols, max, line, gap = 0.9, label }: { go: boolean; cols: Co
 }
 
 /** Fila de bloques iguales: `a` grises y `b` de color, con una medida arriba y otra abajo. */
-function Blocks({ go, a, b, d = 0.2, top, bottom, aLabel, bLabel }: { go: boolean; a: number; b: number; d?: number; top?: ReactNode; bottom?: ReactNode; aLabel?: string; bLabel?: string }) {
+export function Blocks({ go, a, b, d = 0.2, top, bottom, aLabel, bLabel }: { go: boolean; a: number; b: number; d?: number; top?: ReactNode; bottom?: ReactNode; aLabel?: string; bLabel?: string }) {
   const t = a + b;
   return (
     <div className="fc-blocks" style={{ gridTemplateColumns: `repeat(${t}, minmax(0, 1fr))` }}>
@@ -55,7 +55,7 @@ function Blocks({ go, a, b, d = 0.2, top, bottom, aLabel, bLabel }: { go: boolea
 }
 
 /** Tabla de dos columnas con una flecha al medio; `key` destaca una fila. */
-function Pairs({ go, head, rows, hot }: { go: boolean; head: [string, string]; rows: [string, string][]; hot?: number }) {
+export function Pairs({ go, head, rows, hot }: { go: boolean; head: [string, string]; rows: [string, string][]; hot?: number }) {
   return (
     <div className="fc-pairs">
       <div className="fc-head" style={rise(go, 0)}><span>{head[0]}</span><i /><span>{head[1]}</span></div>

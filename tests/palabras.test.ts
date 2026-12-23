@@ -3,6 +3,7 @@ import { fractionWords, intWords, numberWords, phraseOf, spokenText } from "../s
 import { GENERATORS } from "../src/core/generators";
 import { LESSONS } from "../src/content/lessons";
 import { VERIFICAR_LESSONS } from "../src/core/verificar";
+import { DIARIAS_KEYED } from "../src/core/diarias";
 import { MAGICO_LESSONS } from "../src/core/magico";
 import { FACTS } from "../src/core/facts";
 import { rng } from "../src/core/session";
@@ -116,7 +117,7 @@ describe("enunciados como se dicen", () => {
     const r = rng(42);
     const bad = /[0-9$%×÷→=/+−]/;
     for (const l of LESSONS) {
-      if (VERIFICAR_LESSONS.includes(l.id) || MAGICO_LESSONS.includes(l.id)) continue; // no entran a De oído: el enunciado hay que verlo
+      if (VERIFICAR_LESSONS.includes(l.id) || MAGICO_LESSONS.includes(l.id) || DIARIAS_KEYED.includes(l.id)) continue; // no entran a De oído: el enunciado hay que verlo
       const g = GENERATORS[l.techniqueId];
       for (let k = 0; k < 150; k++) {
         const p = g(r);

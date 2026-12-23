@@ -11,6 +11,7 @@ import { VERIFICAR_GENERATORS } from "./verificar";
 import { MAGICO_GENERATORS, type MagicBoard } from "./magico";
 import { CUENTAS_GENERATORS } from "./cuentas";
 import { CORTAS_GENERATORS } from "./cortas";
+import { DIARIAS_GENERATORS } from "./diarias";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -1010,4 +1011,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...MAGICO_GENERATORS,
   ...CUENTAS_GENERATORS,
   ...CORTAS_GENERATORS,
+  ...DIARIAS_GENERATORS,
 };
