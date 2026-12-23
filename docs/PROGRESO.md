@@ -23,6 +23,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
+| R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. PR abierto; falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
@@ -37,6 +38,10 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
+
+**Para cerrar la Ruta con meta (Francisco, en el iPhone real)**
+- [ ] Elegir para qué entrenas en Hoy y seguir la ruta 3 días.
+- [ ] Decir si con 2 técnicas a la vez se juntan muchos repasos (se cambia en un número, `FIX_AT_ONCE`).
 
 **Para cerrar la lección Tablas del 11 al 19 (Francisco, en el iPhone real)**
 - [ ] Hacer la lección desde la tarjeta A2 del Arsenal y revisar las rejillas del "por qué" y de la regla.
@@ -186,6 +191,25 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-23 · Thread "Encontrar qué le falta a la app" · ruta con meta
+
+**Problema:** Francisco preguntó qué le falta a la app. No falta contenido, falta que llegue: Hoy sugería las 54 lecciones en un orden fijo y de a una. Siguiéndola, la propina llegaba el día 206 y los 10 mini casos el 169 (simulado). Además, responder rápido alargaba el repaso y atrasaba lo nuevo.
+
+**Hecho**
+- Hoy pregunta para qué entrenas: Día a día, Entrevista, Finanzas, Shows o Todo. La tarjeta muestra dónde vas, lo que se está fijando, lo que sigue y qué falta para el próximo logro.
+- Pantalla de la ruta: cambiar de meta, semanas que faltan y la lista con los mini casos, escenas y shows en el punto donde se abren.
+- Hasta 2 técnicas fijándose a la vez (antes, 1). Aprender y Mundo usan el mismo orden.
+- Toda técnica se fija en los días 0, 1 y 4, también si respondes rápido. Los hechos del Arsenal no cambian.
+- La ruta elegida se guarda en los ajustes (`goal`), sin cambio de versión; al reinstalar vuelve con el respaldo.
+
+**Verificado:** 499 tests (+13) y build. Un test simula el ritmo con el repaso real: mini casos el día 45, UF entre el 18 y el 23. Jugado en Chromium en 320, 390 y 430 px, en oscuro y claro. Capturas en `ruta-meta/`.
+
+**Decisiones**
+- "Hasta 2 a la vez" la eligió Francisco (tarjeta del 23-12) y reemplaza "lo nuevo de a uno" del hito D.
+- El orden de cada ruta lo puso Claude: primero lo que otras técnicas usan, después lo que abre un logro antes.
+
+**Pendiente:** probar en el iPhone y ver si 2 a la vez junta muchos repasos. Fuera de esta entrega: diagnóstico corto, fecha de entrevista y simulacro.
+
 ### 2026-12-22 · Thread "Escuchar la voz con el iPhone en silencio" · voz propia
 
 **Problema:** Francisco tiene el iPhone siempre en silencio y la voz no se oye. Además la lista mostraba Paulina y Mónica dos veces.

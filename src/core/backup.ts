@@ -123,7 +123,8 @@ export function mergeProgress(current: Progress, incoming: Progress): Progress {
       sessions: Math.max(current.stats.sessions, incoming.stats.sessions),
       answers: Math.max(current.stats.answers, incoming.stats.answers),
     },
-    settings: { ...current.settings },
+    // los ajustes son del teléfono; la ruta del respaldo vale solo si acá todavía no hay una (app recién instalada)
+    settings: { ...current.settings, ...(!current.settings.goal && incoming.settings.goal ? { goal: incoming.settings.goal } : {}) },
     log: mergeLog(current.log, incoming.log),
     meta: {
       createdAt: Math.min(current.meta.createdAt, incoming.meta.createdAt),

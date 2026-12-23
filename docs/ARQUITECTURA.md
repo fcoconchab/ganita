@@ -130,9 +130,19 @@ Las técnicas (lecciones) se miden con una escalera propia de 5 peldaños, calcu
 | Automática | Igual, con mediana bajo la meta |
 | Máquina | Automática con intervalo de 21 días o más, su ruta elegida bien las últimas 3 veces en Elige la ruta (3b·2) y, si la técnica sale en un mini caso, uno aprobado (3b·1) |
 
-En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo de a uno:** Hoy sugiere una técnica nueva solo cuando todas las aprendidas están Fijadas; Aprender nunca bloquea. Con menos de la mitad de las tablas del 2 al 9 consolidadas, Tablas del 11 al 19 no se sugiere primero (se apoya en ellas).
+En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo, hasta dos a la vez** (23-12; antes, de a uno): Hoy sugiere una técnica nueva mientras haya menos de 2 sin fijar (`FIX_AT_ONCE`); Aprender nunca bloquea. Con menos de la mitad de las tablas del 2 al 9 consolidadas, Tablas del 11 al 19 no se sugiere primero (se apoya en ellas).
 
-**Orden de Hoy (pulido del 21-12):** sesión, técnica nueva o la que se está fijando, Más práctica (Guarda y calcula, De oído, Bajo presión, Conversación, Elige la ruta y Mini caso como mosaicos iguales), avance y aviso de respaldo. Hay un solo botón de color: la sesión, y cuando ya está hecha, la técnica nueva. Sin diagnóstico, Hoy muestra solo el diagnóstico y qué viene después. **Aprender:** los tramos se abren y se cierran; parte abierto solo el tramo donde sigues. Cada pestaña recuerda su posición y sus filtros mientras la app está abierta (`src/ui/kept.ts`).
+### Ruta con meta (23-12)
+
+El orden en que llega lo nuevo lo decide para qué entrenas (`settings.goal`): Día a día (22 técnicas), Entrevista (26), Finanzas (28), Shows (17) o Todo (54). El orden y lo que se abre en el camino son datos (`src/content/rutas.ts`); la lógica es pura (`src/core/ruta.ts`). Después de la ruta siguen las demás, en el orden de siempre. Sin meta elegida, Hoy pregunta y el orden es el de siempre.
+
+| Pieza | Qué hace |
+|---|---|
+| Tarjeta en Hoy | La pregunta "¿Para qué entrenas?" o, ya elegida: un tramo por técnica del color de su peldaño, las que se están fijando, la que sigue y qué falta para el próximo logro |
+| Pantalla de la ruta | Cambiar de meta, semanas que faltan (2,1 días por técnica con práctica diaria, simulado), y la lista con los mini casos, escenas, shows y la Ronda Chile en el punto donde ya tienes todas sus técnicas |
+| Fijar | Hasta quedar Fijada, el repaso de una técnica tiene tope de 1 y 3 días (`reviewSkill`): días 0, 1 y 4 para todos. Antes, responder rápido la mandaba a los días 0, 2 y 6 y atrasaba lo nuevo. Los hechos del Arsenal no cambian |
+
+**Orden de Hoy (pulido del 21-12):** sesión, tarjeta de la ruta, Más práctica (Guarda y calcula, De oído, Bajo presión, Conversación, Elige la ruta y Mini caso como mosaicos iguales), avance y aviso de respaldo. Hay un solo botón de color: la sesión, y cuando ya está hecha, la técnica que sigue en la ruta. Sin diagnóstico, Hoy muestra solo el diagnóstico y qué viene después. **Aprender:** los tramos se abren y se cierran; parte abierto solo el tramo donde sigues. Cada pestaña recuerda su posición y sus filtros mientras la app está abierta (`src/ui/kept.ts`).
 
 Aprender tiene tres vistas: **Ruta** (las lecciones por tramo), **Herramientas** (¿qué técnica uso?, por operación) y **Mapa** (el catálogo completo de `techniques.json` rama por rama y nivel por nivel, con búsqueda; `src/core/catalog.ts`). En el Mapa, una técnica con lección abre su ficha con el anillo; una que se entrena en el Arsenal lleva al Arsenal; el resto abre una ficha de referencia con su ejemplo. Los textos del catálogo se muestran tal cual, así que usan punto de miles (lo verifica `tests/catalog-map.test.ts`).
 
@@ -260,6 +270,8 @@ ganita/
 │   │   ├── decidir.ts        generadores de márgenes y decisiones: total desde %, meta, mezcla, elasticidad, valor esperado
 │   │   ├── valorar.ts        generadores de valorar: payback y LTV/CAC, traer al presente, de EV a patrimonio
 │   │   ├── casos.ts          mini casos: generadores, calificación, caso del día
+│   │   ├── ladder.ts         escalera de una técnica, fijar y ritmo de lo nuevo
+│   │   ├── ruta.ts           ruta con meta: orden de lo nuevo y lo que se abre en el camino
 │   │   ├── route.ts          Elige la ruta: qué técnica corresponde a cada problema
 │   │   ├── papel.ts          Papel rápido: cuentas largas, metas y protocolo
 │   │   ├── palabras.ts       números y enunciados en palabras, en español de Chile (De oído)
@@ -296,7 +308,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
   items:    { "f:7x8": { interval, ease, due, reps, lapses, history: [{ok, ms, at}] }, ... },   // últimos 12 intentos
   lessons:  { "x11": { completedAt, bestBoss } },
   stats:    { days: ["2026-10-20", ...], sessions, answers },
-  settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro" },
+  settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro", goal? },   // goal = ruta elegida: diario, entrevista, finanzas, shows o todo
   log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel; "oido" = De oído; "presion" = Bajo presión; "conversa" = Conversación
   meta:     { createdAt, lastBackupAt }
 }
@@ -305,7 +317,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
 | Pieza | Archivo | Regla |
 |---|---|---|
 | Migración | `src/core/storage.ts` | Acepta cualquier versión anterior; descarta solo lo mal formado. La v1 recupera sus tiempos del historial como registro `previo` |
-| Respaldo | `src/core/backup.ts` | Exportar = archivo `.json` con el progreso completo. Importar **fusiona**: une intentos, registro, lecciones y días sin duplicar; el estado de repaso de cada ítem sale del lado con el intento más reciente; los ajustes del teléfono se mantienen. Importar dos veces el mismo archivo no cambia nada |
+| Respaldo | `src/core/backup.ts` | Exportar = archivo `.json` con el progreso completo. Importar **fusiona**: une intentos, registro, lecciones y días sin duplicar; el estado de repaso de cada ítem sale del lado con el intento más reciente; los ajustes del teléfono se mantienen (la ruta del respaldo solo entra si el teléfono no tiene una). Importar dos veces el mismo archivo no cambia nada |
 | Deshacer | `ganita:antes-de-importar` | Copia tomada justo antes de importar. Solo se ofrece si no se practicó después (si no, se perderían esas respuestas) |
 | Sesión a medias | `ganita:sesion-a-medias` | Día, cómo salió cada pregunta y el total. Solo para que Hoy diga dónde quedaste: no es parte del progreso ni del respaldo, y si se pierde no se pierde nada |
 | Conversación a medias | `ganita:conversacion-a-medias` | Escenas con sus cifras y lo respondido, para seguir hoy en la misma pregunta. Tampoco es parte del progreso: el puntaje ya está en el registro |

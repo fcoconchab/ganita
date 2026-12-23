@@ -1,6 +1,7 @@
 // Cómo se ordena Aprender (hito D): tramos de la ruta, metas, árboles "¿Qué técnica uso?"
 // y la comparación de rutas de cada lección. Todo son datos: cada ejemplo se verifica en tests/learn.test.ts.
 import { fmt, type TierId } from "../core/facts";
+import type { RouteGoal } from "../core/storage";
 import { DEFAULT_RATES } from "../core/indicadores";
 import { ivaAddSteps, ivaOutSteps, rateSteps, realSteps, ufToPesosSteps, usdToPesosSteps } from "../core/chile";
 import { beUnitsSteps, cagrSteps, moicSteps, r72Steps } from "../core/finanzas";
@@ -16,7 +17,7 @@ import {
   blocksSteps, nikhilamSteps, teensSteps, pctSteps, rootSteps, shortDivSteps, soltarSteps, sq5Steps, varSteps, x11Steps, x5Steps, x99Steps,
 } from "../core/generators";
 
-export type Goal = "diario" | "entrevista" | "finanzas" | "shows";
+export type Goal = Exclude<RouteGoal, "todo">;
 export type OpId = "suma" | "mult" | "div" | "pct" | "mag" | "raiz" | "plata" | "fin" | "dec" | "memo" | "est" | "ver";
 
 export const GOALS: { id: Goal | "todo"; label: string }[] = [
@@ -56,14 +57,14 @@ export interface LessonMeta {
 }
 
 export const META: Record<string, LessonMeta> = {
-  a2: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: decena + unidades, y desde 20", confuses: [] },
+  a2: { tramo: 1, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: decena + unidades, y desde 20", confuses: [] },
   x11: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Trachtenberg", confuses: ["x9"] },
   x5: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: ×25 es ÷4 y ×100", confuses: ["div"] },
   x9: { tramo: 1, op: "mult", goals: ["diario"], origin: "Trachtenberg", confuses: ["x11"] },
   sq5: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["dsq", "sq2"] },
   comp: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["complemento"] },
   complemento: { tramo: 2, op: "suma", goals: ["diario", "finanzas"], origin: "Védico, sutra Nikhilam (todos de 9, el último de 10)", confuses: ["comp"] },
-  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz"] },
+  dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas", "shows"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
   div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be", "casi"] },
   frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div"] },
@@ -85,7 +86,7 @@ export const META: Record<string, LessonMeta> = {
   casi: { tramo: 5, op: "est", goals: ["entrevista", "finanzas", "diario"], origin: "Clásico: si el divisor baja, el resultado sube", confuses: ["ajuste", "div"] },
   cotas: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Física de servilleta: Weinstein y Mahajan, la media geométrica de dos cotas", confuses: [] },
   filtro: { tramo: 5, op: "ver", goals: ["entrevista", "diario", "finanzas"], origin: "Clásico de las pruebas con alternativas: magnitud y último dígito", confuses: [] },
-  nueve: { tramo: 5, op: "ver", goals: ["finanzas", "diario", "entrevista"], origin: "India y mundo árabe, siglo X: sacar los nueves", confuses: ["once", "escondido"] },
+  nueve: { tramo: 5, op: "ver", goals: ["finanzas", "diario", "entrevista", "shows"], origin: "India y mundo árabe, siglo X: sacar los nueves", confuses: ["once", "escondido"] },
   once: { tramo: 5, op: "ver", goals: ["finanzas", "diario"], origin: "Nugmanov: suma alternada desde la derecha", confuses: ["nueve"] },
   escondido: { tramo: 5, op: "ver", goals: ["shows"], origin: "Show clásico con la prueba del 9", confuses: ["nueve"] },
   r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente"] },

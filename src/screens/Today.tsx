@@ -4,11 +4,10 @@ import { atLeast, rankOf } from "../core/mastery";
 import { tierProgress, unlockedTiers } from "../core/session";
 import { isDue } from "../core/srs";
 import type { OpenSession } from "../core/sesion";
-import { dayKey, streak, type Progress } from "../core/storage";
+import { dayKey, streak, type Progress, type RouteGoal } from "../core/storage";
 import { LESSONS } from "../content/lessons";
-import { FIX_DAYS, lessonLadder, lessonPacing } from "../core/ladder";
-import { Ring } from "../ui/Ring";
-import { LessonIcon } from "../ui/LessonIcon";
+import { routeIds } from "../content/rutas";
+import { lessonPacing } from "../core/ladder";
 import { guardaRecent } from "../core/guarda";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
@@ -18,6 +17,7 @@ import { earRecent } from "../core/oido";
 import { pressureBest } from "../core/presion";
 import { caseKey, caseOfDay, clock } from "../core/casos";
 import { routeReady, routeScore } from "../core/route";
+import { RutaCard } from "./Ruta";
 
 interface Props {
   progress: Progress;
@@ -34,7 +34,10 @@ interface Props {
   onArsenal: () => void;
   onGuarda: () => void;
   onCase: (id: string) => void;
+  /** el juego Elige la ruta */
   onRoute: () => void;
+  /** la ruta de técnicas de una meta */
+  onRuta: (goal: RouteGoal) => void;
   onEar: () => void;
   onPressure: () => void;
   onTalk: () => void;
@@ -63,7 +66,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onEar, onPressure, onTalk }: Props) {
+export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onEar, onPressure, onTalk }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -71,11 +74,8 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
   const tiers = unlockedTiers(items);
   const current = TIERS.find((t) => t.id === tiers[tiers.length - 1])!;
   const tp = tierProgress(items, current.id);
-  // lo nuevo de a uno: la siguiente técnica se sugiere cuando todas las aprendidas están Fijadas
-  const pace = lessonPacing(progress, LESSONS, now);
-  const nextLesson = pace.next;
-  const fixing = pace.fixing[0];
-  const fixState = fixing ? lessonLadder(progress, fixing, now) : null;
+  const goal = progress.settings.goal;
+  const pace = lessonPacing(progress, LESSONS, now, routeIds(goal));
   const days = streak(progress.stats.days, now);
   const doneToday = !open && progress.stats.days.includes(dayKey(now));
   // a medias: la fila de cuentas muestra lo respondido y los huecos que faltan
@@ -91,9 +91,9 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
   const casoToday = caso ? progress.log.filter((e) => e.key === caseKey(caso.id) && e.mode === "caso" && dayKey(e.at) === dayKey(now)) : [];
   const casoOk = casoToday.filter((e) => e.ok).map((e) => e.ms);
   const learned = (id: string) => !!progress.lessons[id];
-  // un solo botón fuerte: la sesión; cuando ya está hecha, la técnica nueva
+  // un solo botón fuerte: la sesión; cuando ya está hecha, la ruta (elegir meta o la técnica que sigue)
   const sessionDone = doneToday && due === 0;
-  const newIsMain = sessionDone && !!nextLesson && pace.ready;
+  const newIsMain = sessionDone && (!goal || (!!pace.next && pace.ready));
 
   return (
     <div className="screen">
@@ -119,7 +119,7 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
             <span className="eyebrow">Después, unos minutos al día</span>
             <ol>
               <li><span className="num">1</span><span><b>Sesión de hoy</b><span className="small muted">Un repaso corto y mezclado, con lo que te cuesta más.</span></span></li>
-              <li><span className="num">2</span><span><b>Una técnica nueva</b><span className="small muted">De a una: el truco, por qué funciona y práctica.</span></span></li>
+              <li><span className="num">2</span><span><b>Tu ruta de técnicas</b><span className="small muted">Eliges para qué entrenas y llegan en ese orden: el truco, por qué funciona y práctica.</span></span></li>
               <li><span className="num">3</span><span><b>Lo aprendido vuelve solo</b><span className="small muted">Cada técnica reaparece justo antes de que se te olvide.</span></span></li>
             </ol>
           </div>
@@ -154,39 +154,7 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
         </div>
       )}
 
-      {seen > 0 && nextLesson && !pace.ready && fixing && fixState && (
-        <div className="card fixing-card">
-          <button className="lesson-card" onClick={() => onTechnique(fixing.id)}>
-            <Ring level={fixState.level} icon={fixing.icon} size={52} />
-            <span className="lc-text">
-              <span className="eyebrow">Fijando{pace.fixing.length > 1 ? `, y ${pace.fixing.length - 1} más` : ""}</span>
-              <b className="card-title">{fixing.title}</b>
-              <span className="rung-days small muted">
-                {Array.from({ length: FIX_DAYS }, (_, d) => <i key={d} className={d < fixState.okDays ? "on" : ""} />)}
-                {fixState.okDays} de {FIX_DAYS} días bien
-              </span>
-            </span>
-            <IconChevron />
-          </button>
-          <p className="small muted">Lo nuevo va de a uno: {nextLesson.title} se abre acá cuando esta quede fijada, y de eso se encarga tu sesión.</p>
-          <button className="link small" style={{ alignSelf: "flex-start" }} onClick={() => onLesson(nextLesson.id)}>Empezar {nextLesson.title} igual</button>
-        </div>
-      )}
-
-      {seen > 0 && nextLesson && pace.ready && (
-        <div className={`card new-card${newIsMain ? " hero" : ""}`}>
-          <button className="lesson-card" onClick={() => onLesson(nextLesson.id)}>
-            <LessonIcon icon={nextLesson.icon} />
-            <span className="lc-text">
-              <span className="eyebrow">Nueva técnica, {nextLesson.minutes} min</span>
-              <b className="card-title">{nextLesson.title}</b>
-              <span className="small muted">{nextLesson.subtitle}</span>
-            </span>
-            {!newIsMain && <IconChevron />}
-          </button>
-          {newIsMain && <button className="btn block" onClick={() => onLesson(nextLesson.id)}>Aprender</button>}
-        </div>
-      )}
+      {seen > 0 && <RutaCard progress={progress} now={now} main={sessionDone} onLesson={onLesson} onTechnique={onTechnique} onRuta={onRuta} />}
 
       {seen > 0 && (() => {
         const g = guardaRecent(progress.log);

@@ -25,12 +25,18 @@ export const THEMES: Theme[] = ["sistema", "oscuro", "claro"];
 /** Largos de sesión ofrecidos en Ajustes (preguntas). */
 export const SESSION_LENGTHS = [10, 15, 25, 40] as const;
 
+/** Para qué entrenas: decide en qué orden sugiere Hoy lo nuevo (src/content/rutas.ts). */
+export type RouteGoal = "diario" | "entrevista" | "finanzas" | "shows" | "todo";
+export const ROUTE_GOALS: RouteGoal[] = ["diario", "entrevista", "finanzas", "shows", "todo"];
+
 export interface Settings {
   sessionLength: number;
   sound: boolean;
   /** vibración al teclear y responder (iPhone con iOS 18 o más; Android) */
   haptics: boolean;
   theme: Theme;
+  /** la ruta elegida; sin elegir, Hoy pregunta */
+  goal?: RouteGoal;
 }
 
 /** Modo en que se respondió. "previo": recuperado del historial de la versión 1 (sin modo conocido). */
@@ -150,6 +156,7 @@ function cleanSettings(x: unknown): Settings {
     sound: typeof x.sound === "boolean" ? x.sound : base.sound,
     haptics: typeof x.haptics === "boolean" ? x.haptics : base.haptics,
     theme: THEMES.includes(x.theme as Theme) ? (x.theme as Theme) : base.theme,
+    ...(ROUTE_GOALS.includes(x.goal as RouteGoal) ? { goal: x.goal as RouteGoal } : {}),
   };
 }
 

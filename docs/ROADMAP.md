@@ -47,6 +47,25 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
 | S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | PR 35 abierto · falta iPhone y hacerlo ante una persona · ficha abajo |
+| R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | PR abierto · falta iPhone y 3 días de uso · ficha abajo |
+
+### Ficha del hito R · Ruta con meta
+
+Lo eligió Francisco el 23-12-2026 ("Ruta con meta, 2 técnicas a la vez"), después de preguntar qué le falta a la app. Reemplaza "lo nuevo de a uno" (hito D).
+
+**Por qué:** hay 54 lecciones, pero Hoy las sugería en un solo orden fijo y de a una. Simulado con el repaso real (sesión de 25, 95% de aciertos, todos los días):
+
+| Se aprende el día | Antes | Ahora, con su ruta |
+|---|---|---|
+| Propina (Día a día) | 206 | 6 a 8 |
+| UF a pesos (Día a día) | 210 | 18 a 23 |
+| Todo lo de los 10 mini casos (Entrevista) | 169 | 45 |
+
+**Qué:** 5 rutas (Día a día 22, Entrevista 26, Finanzas 28, Shows 17, Todo 54) · tarjeta en Hoy · pantalla de la ruta con los logros en el camino · hasta 2 técnicas fijándose a la vez · toda técnica se fija en los días 0, 1 y 4.
+
+**Listo cuando:** cada ruta respeta sus prerrequisitos y completa sus logros, con test · el ritmo simulado con test · jugado en oscuro y claro · Francisco la usa 3 días en el iPhone sin que se le junten repasos.
+
+**Fuera:** diagnóstico corto por bloque y fecha de entrevista (`docs/CASOS.md` §2), y el simulacro de entrevista como final de la ruta.
 
 ### Ficha del show S · Cuadrado mágico
 
@@ -412,4 +431,4 @@ La investigación (`docs/INVESTIGACION_PROMPT.md`) puede reordenar los hitos 1c 
 |---|---|---|
 | iOS borra datos de sitios web sin uso por 7 días | No aplica a apps agregadas a inicio; además hay respaldo en Ajustes y un aviso en Hoy si pasan 14 días sin respaldar | Media-alta |
 | Umbrales de tiempo (1,5 s / 3 s) mal calibrados para ti | Registro de tiempos activo desde el hito 0.5; se revisan con 14 días y 300 respuestas (Ajustes → Tus tiempos) | Media |
-| Demasiadas lecciones nuevas a la vez | Máximo 1 técnica nueva cada 2-3 días; el Arsenal es diario | Alta |
+| Demasiadas lecciones nuevas a la vez | Hasta 2 técnicas fijándose a la vez: una nueva cada 2 días, más o menos; el Arsenal es diario | Alta |

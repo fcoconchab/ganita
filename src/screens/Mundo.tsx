@@ -4,6 +4,7 @@ import { fmt } from "../core/facts";
 import { dolarAnchor, ratesStatus, shortDate, ufAnchor, ufInDollars, type Quote, type Rates } from "../core/indicadores";
 import type { Progress } from "../core/storage";
 import { CHILE_LESSON_IDS, LESSONS } from "../content/lessons";
+import { routeIds } from "../content/rutas";
 import { lessonPacing } from "../core/ladder";
 import { IconLock, IconRefresh } from "../ui/icons";
 import type { RatesState } from "../ui/rates";
@@ -68,7 +69,7 @@ export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique
   const status = ratesStatus(rates, now, ratesState === "fallo");
   const ua = ufAnchor(rates.uf.value);
   const da = dolarAnchor(rates.dolar.value);
-  const next = lessonPacing(progress, LESSONS, now).next;
+  const next = lessonPacing(progress, LESSONS, now, routeIds(progress.settings.goal)).next;
   const cal = calSummary(progress.log);
   const firstNew = lessons.find((l) => !progress.lessons[l.id]);
 

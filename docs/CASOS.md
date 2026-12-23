@@ -105,6 +105,8 @@ Prioridad de las 8 técnicas nuevas: **alta** (lección de 6 pasos) `fin.total-d
 
 ## 2. Dos rutas en paralelo
 
+**Construido el 23-12 como Ruta con meta** (`docs/ROADMAP.md`, hito R): la pista de Entrevista ordena lo nuevo en Hoy, sin bloqueo y con el mismo repaso. En vez de alternar dos rutas, se elige una y las demás técnicas siguen detrás. No están construidos el diagnóstico corto, la fecha ni la mezcla por porcentajes de más abajo.
+
 ```
                     ┌──────────────── HOY ────────────────┐
                     │ calentamiento → repasos → nueva →    │
