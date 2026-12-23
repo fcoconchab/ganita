@@ -73,15 +73,23 @@ import { peLesson } from "./pe";
 import { gordonLesson } from "./gordon";
 import { raizapLesson } from "./raizap";
 import { linealLesson } from "./lineal";
+import { arribaLesson } from "./arriba";
+import { pctpctLesson } from "./pctpct";
+import { pbLesson } from "./pb";
+import { percapLesson } from "./percap";
+import { velmedLesson } from "./velmed";
+import { comparaLesson } from "./compara";
+import { sentidoLesson } from "./sentido";
+import { fermiLesson } from "./fermi";
 
 export const LESSONS: Lesson[] = [
   a2Lesson, x11Lesson, x5Lesson, x15Lesson, x9Lesson, sq5Lesson,
-  izqLesson, compLesson, complementLesson, listaLesson, baseLesson, distLesson, soltarLesson, doblarLesson, casixLesson,
+  izqLesson, compLesson, complementLesson, arribaLesson, listaLesson, baseLesson, distLesson, soltarLesson, doblarLesson, casixLesson,
   divLesson, div5Lesson, div35Lesson, cancelaLesson,
-  fracLesson, pctLesson, vueltaLesson, variationLesson, puntosLesson, sucesivosLesson, volverLesson, bloquesLesson, magLesson,
+  fracLesson, comparaLesson, pctLesson, vueltaLesson, pctpctLesson, variationLesson, puntosLesson, pbLesson, sucesivosLesson, volverLesson, bloquesLesson, magLesson, percapLesson, velmedLesson,
   cubicaLesson, quintaLesson, magicoLesson,
   nikLesson, suma10Lesson, dsqLesson, sq2Lesson,
-  dosLesson, ajusteLesson, casiLesson, cotasLesson, linealLesson, raizapLesson,
+  dosLesson, sentidoLesson, ajusteLesson, casiLesson, cotasLesson, fermiLesson, linealLesson, raizapLesson,
   filtroLesson, nueveLesson, onceLesson, escondidoLesson,
   r72Lesson, cagrLesson, moicLesson, beLesson,
   totLesson, markupLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
@@ -112,3 +120,5 @@ export const VERIFICAR_LESSON_IDS = ["filtro", "nueve", "once", "escondido"];
 export const CUENTAS_LESSON_IDS = ["izq", "lista", "base", "div5", "div35", "cancela", "doblar", "x15", "casix", "suma10"];
 /** Finanzas cortas y estimación (hito C·2): porcentajes, precio, valor y dos aproximaciones. Tramos 3, 5 y 6. */
 export const CORTAS_LESSON_IDS = ["vuelta", "puntos", "sucesivos", "volver", "markup", "pe", "gordon", "raizap", "lineal"];
+/** Reuniones y vida diaria (hito C·3): vueltos, puntos base, por persona, mercados y comparaciones. Tramos 2, 3 y 5. */
+export const DIARIAS_LESSON_IDS = ["arriba", "pctpct", "pb", "percap", "velmed", "compara", "sentido", "fermi"];

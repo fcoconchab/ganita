@@ -90,11 +90,15 @@ export function fractionWords(num: string, den: string): string {
 /** Palabras de escala que siguen a un número y piden "un"/"veintiún": "61 millones" → "sesenta y un millones". */
 const SCALE_WORD = /^(mil|mill[oó]n|millones|bill[oó]n|billones)\b/i;
 /** Sustantivos femeninos que siguen a una cifra: "cuatro mil doscientas unidades", "veintiuna personas". */
-const FEM_WORD = /^(unidades|personas|cuotas|tazas|horas|semanas|acciones|tiendas|empresas|cuentas|cajas|botellas)\b/i;
+const FEM_WORD = /^(unidades|personas|cuotas|tazas|horas|semanas|acciones|tiendas|empresas|cuentas|cajas|botellas|llamadas|visitas)\b/i;
 
 /** Pasa al femenino una cantidad dicha (antes de un sustantivo femenino): "doscientos un" → "doscientas una". */
 export const feminine = (w: string) =>
   /mill|bill/.test(w) ? w : w.replace(/ientos\b/g, "ientas").replace(/\bveintiún$/, "veintiuna").replace(/\b(un|uno)$/, "una");
+
+/** Una hora: "21:40" → "veintiuna cuarenta"; "13:05" → "trece cero cinco". */
+const CLOCK_RE = /(\d{1,2}):(\d\d)/g;
+const clockWords = (h: number, m: number) => `${feminine(intWords(h, true))} ${m < 10 ? "cero " : ""}${intWords(m)}`;
 
 // Un número dentro de un texto: prefijo de moneda o signo, cifras con punto de miles, coma y sufijo (% o x).
 const NUM_RE = /(US\$\s?|\$)?([+−-])?(×)?(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?(\s?%|x\b)?/g;
@@ -105,7 +109,7 @@ const NUM_RE = /(US\$\s?|\$)?([+−-])?(×)?(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?(\s?
  * `millions`: los montos ya están en millones (no se dice "pesos").
  */
 export function spokenText(text: string, millions = false): string {
-  const replaced = text.replace(NUM_RE, (m, cur: string | undefined, sign: string | undefined, times: string | undefined, int: string, dec: string | undefined, suf: string | undefined, offset: number, whole: string) => {
+  const replaced = text.replace(CLOCK_RE, (_, h: string, m: string) => ` ${clockWords(Number(h), Number(m))} `).replace(NUM_RE, (m, cur: string | undefined, sign: string | undefined, times: string | undefined, int: string, dec: string | undefined, suf: string | undefined, offset: number, whole: string) => {
     const after = whole.slice(offset + m.length).trimStart();
     const beforeScale = SCALE_WORD.test(after);
     const fem = !cur && !dec && FEM_WORD.test(after);
@@ -195,7 +199,9 @@ export function phraseOf(q: Speakable): string {
     // "61" seguido de {w: "millones"}: el número va con "un"
     if (typeof p === "string") {
       const scale = !!nx && typeof nx !== "string" && "w" in nx && SCALE_WORD.test(nx.w);
-      words.push(scale ? spokenScaled(p, millions) : partWords(p, millions));
+      // "200" seguido de {w: "llamadas"}: doscientas
+      const fem = /^[\d.]+$/.test(p) && !!nx && typeof nx !== "string" && "w" in nx && FEM_WORD.test(nx.w);
+      words.push(scale ? spokenScaled(p, millions) : fem ? feminine(numberWords(p, true)) : partWords(p, millions));
     } else if ("op" in p && p.op === "×" && typeof nx === "string") {
       words.push(timesWord("×", spokenText(nx, millions)));
     } else words.push(partWords(p, millions));

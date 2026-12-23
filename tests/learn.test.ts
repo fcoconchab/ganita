@@ -9,7 +9,7 @@ import { CHAIN, chainValues, evalExpr } from "./expr";
 const IDS = LESSONS.map((l) => l.id);
 
 /** Valor del lado derecho de "… = 37,5%", "= 14.400 millones", "= 67". */
-const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!.replace(/ (años|unidades|más volumen)$/, ""));
+const rhs = (s: string) => evalExpr(s.replace(/^= /, "").split(" = ").pop()!.replace(/ (años|unidades|más volumen|km\/h)$/, ""));
 
 /** "12 millones 40 mil 5" → 12.040.005 */
 function blocksOf(t: string) {
@@ -118,10 +118,10 @@ describe("Compara rutas", () => {
       if (c.answerWord) {
         expect(last(c.fast.steps), `${id} rápida`).toBe(`= ${c.answerWord}`);
         expect(last(c.slow.steps), `${id} larga`).toBe(`= ${c.answerWord}`);
-        expect((c.answerWord === "no pasa" ? PASS : WEEK)[c.answer].toLowerCase()).toBe(c.answerWord);
+        expect((c.answerWord === "no pasa" ? PASS : id === "compara" ? ["7/9", "11/14"] : WEEK)[c.answer].toLowerCase()).toBe(c.answerWord);
         continue;
       }
-      const ans = c.unit === "%" ? c.answer / 100 : c.unit === " millones" ? c.answer * 1e6 : c.answer;
+      const ans = c.unit === "%" ? c.answer / 100 : c.unit === " millones" ? c.answer * 1e6 : c.unit === " mil millones" ? c.answer * 1e9 : c.answer;
       expect(rhs(last(c.fast.steps)), `${id} rápida`).toBeCloseTo(ans, 9);
       expect(rhs(last(c.slow.steps)), `${id} larga`).toBeCloseTo(ans, 9);
     }
