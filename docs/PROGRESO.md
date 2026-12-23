@@ -24,7 +24,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
-| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, PR abierto. C·3 construido (23-12): 8 de reuniones y vida diaria, 81 de 142 técnicas con lección. Falta iPhone | Thread "Completar lecciones del catálogo" |
+| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, 81 de 142 técnicas con lección, PR abierto. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
