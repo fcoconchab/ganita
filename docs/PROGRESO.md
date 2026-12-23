@@ -18,7 +18,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 3 · Mundo real · Chile | Construido (pestaña Mundo, valores del día, respuesta aproximada, 7 lecciones); falta probar en iPhone y 3 días de uso | Thread "Construir hito 3 Mundo real Chile" |
 | 3b · Casos y matemática financiera | Publicado entero en 4 entregas (PR 14 a 17). 10 mini casos. Falta iPhone y 3 días de uso | Thread "Construir hito 3b Casos" |
 | A2 · Tablas del 11 al 19 | Publicado (lección y enlace desde el Arsenal, PR 20); falta probar en iPhone y 3 días de uso | Thread "Enseñar técnicas para 11-19 × 2-9" |
-| 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Falta iPhone (voz con silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
+| 4 · Modos | Publicado entero (4·1 y 4·2, PR 18 a 24). Voz propia que suena en silencio (22-12). Falta iPhone (oírla en silencio, una ronda de Conversación) y 3 días de uso | Thread "Construir hito 4" |
 | 5 · Avanzado | Partido en 5·1 y 5·2 (21-12). 5·1 Cuadrados grandes y 3 × 3 publicado (PR 25). 5·2 Código fonético y calendario publicado (3 lecciones y el show El día de cualquier fecha, PR 26). Falta iPhone y 3 días de uso | Thread "Construir hito 5 Avanzado" |
 | P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
@@ -110,7 +110,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 **Para cerrar el hito 4·1 (Francisco, en el iPhone real)**
 - [x] Aprobar la ficha del hito 4: en dos entregas (tarjeta del 21-12).
-- [ ] Abrir Hoy → Modos → De oído y tocar Probar: que la voz se oiga, con el interruptor de silencio puesto y sin él (confianza media). Si no hay voz en español, bajar una en Ajustes del iPhone › Accesibilidad › Contenido leído › Voces.
+- [ ] Con el iPhone en silencio, abrir Hoy → Modos → De oído y tocar Probar con Dora y con Alex: que se oigan y que los números se entiendan.
 - [ ] Jugar una Ronda de oído y una Guarda de oído: que la voz diga bien los números ("veintiún mil", "un millón") y que el reloj parta al terminar de hablar.
 - [ ] Jugar Bajo presión con Tablas y con Todo: que la barra se sienta exigente pero justa (parte en 2× la meta, −7% por acierto).
 - [ ] Usar 3 días sin bloqueos.
@@ -186,6 +186,24 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-22 · Thread "Escuchar la voz con el iPhone en silencio" · voz propia
+
+**Problema:** Francisco tiene el iPhone siempre en silencio y la voz no se oye. Además la lista mostraba Paulina y Mónica dos veces.
+
+**Causa**
+- La voz del sistema (`speechSynthesis`) obedece al interruptor de silencio. Los dos arreglos anteriores (sesión `playback`, PR 22, y clip mudo antes de cada frase, PR 23) no bastaron. Lo que sí suena en silencio es un elemento `<audio>`: lo dice un ingeniero de WebKit en el bug 252746.
+- Las repetidas son dos calidades de la misma voz (`compact` y `super-compact` en el identificador de Apple), con el mismo nombre. Confianza media-alta: visto en otro iPad, no en este iPhone.
+
+**Hecho**
+- Voz propia: Dora y Alex, 804 piezas cada una, español latinoamericano (Kokoro 82M, Apache 2.0). La app une las piezas y las toca en un `<audio>`. 5 MB por voz, una sola descarga, después funciona sin internet y sobrevive a las publicaciones.
+- De oído: selector Dora, Alex o Del iPhone. La lista del iPhone deja solo la mejor de las que se llaman igual. Quien tenía una voz elegida pasa a Dora y conserva la velocidad.
+- Conversación usa la misma voz. Se fue el clip mudo.
+- `scripts/voz/`: lista de piezas, grabación e instrucciones. Una lección nueva con palabras sin grabar hace fallar `tests/voz.test.ts`; mientras tanto esa frase la dice la voz del sistema.
+
+**Verificado:** 465 tests (+15) y build. Un transcriptor (Whisper) oyó 280 enunciados de cada voz y entendió 276 con cada una; los que falló son ambiguos de escribir o casos como "uno por uno". Con eso se corrigieron "menos setecientos" (se oía "menos de cien"), "ochocientos doce" y "quinientos uno". Jugado en Chromium como iPhone, 390 × 844, en oscuro y claro: De oído, Conversación, descarga lenta y sin descarga. Capturas y muestras de voz en `voz-silencio/`.
+
+**Pendiente:** oírla en el iPhone en silencio (es lo único que no se puede probar acá) y que a Francisco le guste cómo suenan Dora y Alex.
+
 ### 2026-12-22 · Thread "Guardar avance en Presión y Conversación" · ícono gigante en Conversación
 
 Francisco mandó dos capturas de su iPhone: el ícono junto a "Usa la voz y la velocidad de De oído" salía gigante y la pantalla se deslizaba hacia el lado.

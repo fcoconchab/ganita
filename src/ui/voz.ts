@@ -1,13 +1,18 @@
-// La voz del teléfono (hito 4·1, De oído): síntesis del navegador, sin archivos.
-// Las frases llegan ya escritas en palabras (src/core/palabras.ts). Las preferencias van en `ganita:voz`,
-// aparte del progreso: las voces cambian de un teléfono a otro.
+// La voz de De oído y Conversación. Por defecto habla la voz propia (Dora o Alex, src/ui/vozpropia.ts), que suena con
+// el iPhone en silencio. También se puede elegir una voz del sistema, que en silencio no suena; es además el respaldo
+// si la propia no se pudo bajar. Las frases llegan ya escritas en palabras (src/core/palabras.ts).
+// Las preferencias van en `ganita:voz`, aparte del progreso: las voces cambian de un teléfono a otro.
+import { VOICE_WORDS } from "../core/piezas";
+import { OWN_VOICES, loadOwn, ownBusy, ownReady, primeOwn, speakOwn, stopOwn, type OwnVoice } from "./vozpropia";
 
 const KEY = "ganita:voz";
 
 export interface VoicePrefs {
   /** velocidad: 0,9 pausada · 1 normal · 1,15 rápida */
   rate: number;
-  /** voiceURI elegida; sin ella se usa la mejor voz en español */
+  /** voz propia, o "sistema" */
+  who: OwnVoice | "sistema";
+  /** con "sistema": voiceURI elegida; sin ella se usa la mejor voz en español */
   voice?: string;
 }
 
@@ -21,9 +26,13 @@ export function loadVoicePrefs(): VoicePrefs {
   try {
     const raw = localStorage.getItem(KEY);
     const p = raw ? JSON.parse(raw) : null;
-    if (p && typeof p.rate === "number" && p.rate >= 0.5 && p.rate <= 2) return { rate: p.rate, ...(typeof p.voice === "string" ? { voice: p.voice } : {}) };
+    if (p && typeof p.rate === "number" && p.rate >= 0.5 && p.rate <= 2) {
+      // las preferencias de antes no traen `who`: pasan a la voz propia y conservan la velocidad
+      const who = p.who === "sistema" || OWN_VOICES.some((v) => v.id === p.who) ? p.who : "dora";
+      return { rate: p.rate, who, ...(typeof p.voice === "string" ? { voice: p.voice } : {}) };
+    }
   } catch { /* sin almacenamiento: valores por defecto */ }
-  return { rate: 1 };
+  return { rate: 1, who: "dora" };
 }
 
 export function saveVoicePrefs(p: VoicePrefs) {
@@ -33,7 +42,8 @@ export function saveVoicePrefs(p: VoicePrefs) {
 const synth = (): SpeechSynthesis | null =>
   typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined" ? window.speechSynthesis : null;
 
-export const voiceSupported = () => !!synth();
+export const voiceSupported = () => typeof Audio !== "undefined" || !!synth();
+export const systemVoiceSupported = () => !!synth();
 
 // Voces de broma de Apple que también aparecen en español: se dejan al final.
 const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|abuel/i;
@@ -47,11 +57,31 @@ function rank(v: SpeechSynthesisVoice): number {
   return r;
 }
 
-/** Las voces en español, la mejor primero. */
+/**
+ * Calidad según el identificador de Apple. El iPhone trae la misma voz dos veces con el mismo nombre:
+ * "com.apple.voice.compact.es-MX.Paulina" y "com.apple.voice.super-compact.es-MX.Paulina", que suena peor.
+ */
+function quality(v: Pick<SpeechSynthesisVoice, "voiceURI" | "name">): number {
+  const t = `${v.voiceURI} ${v.name}`;
+  return /premium/i.test(t) ? 0 : /enhanced|mejorad/i.test(t) ? 1 : /super-compact/i.test(t) ? 4 : /compact/i.test(t) ? 2 : 3;
+}
+
+/** De las voces que se ven iguales en la lista queda solo la mejor. */
+export function uniqueVoices<V extends Pick<SpeechSynthesisVoice, "voiceURI" | "name" | "lang">>(vs: V[]): V[] {
+  const best = new Map<string, V>();
+  for (const v of vs) {
+    const label = voiceLabel(v);
+    const old = best.get(label);
+    if (!old || quality(v) < quality(old)) best.set(label, v);
+  }
+  return vs.filter((v) => best.get(voiceLabel(v)) === v);
+}
+
+/** Las voces del sistema en español, sin repetidas, la mejor primero. */
 export function spanishVoices(): SpeechSynthesisVoice[] {
   const s = synth();
   if (!s) return [];
-  return s.getVoices().filter((v) => /^es([-_]|$)/i.test(v.lang)).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  return uniqueVoices(s.getVoices().filter((v) => /^es([-_]|$)/i.test(v.lang))).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 }
 
 /** Avisa cuando el teléfono termina de cargar sus voces (llegan tarde en Safari y Chrome). */
@@ -69,7 +99,7 @@ export function pickVoice(prefs: VoicePrefs): SpeechSynthesisVoice | null {
 }
 
 /** "Paulina · México" */
-export function voiceLabel(v: SpeechSynthesisVoice | null): string {
+export function voiceLabel(v: Pick<SpeechSynthesisVoice, "name" | "lang"> | null): string {
   if (!v) return "Voz del sistema";
   const region: Record<string, string> = {
     "es-CL": "Chile", "es-MX": "México", "es-US": "EE. UU.", "es-ES": "España", "es-AR": "Argentina", "es-CO": "Colombia", "es-419": "Latinoamérica",
@@ -82,9 +112,8 @@ export function voiceLabel(v: SpeechSynthesisVoice | null): string {
 const live = new Set<SpeechSynthesisUtterance>();
 
 /**
- * iOS trata el audio de la página como "ambiente" y lo calla con el interruptor de silencio.
- * Mientras se usa De oído se pide sesión de reproducción (Safari 17 o más), como un video; al salir se devuelve.
- * Por sí sola no basta para la voz: falta el clip mudo de primeMedia.
+ * Mientras se usa De oído o Conversación se pide sesión de reproducción (Safari 17 o más), como un video; al salir se
+ * devuelve. Con la voz propia, el <audio> ya basta; así los sonidos de acierto no la vuelven a bajar a "ambiente".
  */
 type AudioSessionNav = Navigator & { audioSession?: { type: string } };
 export function voiceSession(on: boolean) {
@@ -92,7 +121,6 @@ export function voiceSession(on: boolean) {
     const as = (navigator as AudioSessionNav).audioSession;
     if (as) as.type = on ? "playback" : "auto";
   } catch { /* nada */ }
-  if (!on && clip) { try { clip.pause(); } catch { /* nada */ } }
 }
 
 /** iPhone o iPad (el iPad nuevo dice ser Mac, pero tiene pantalla táctil). */
@@ -101,57 +129,26 @@ export function isIOS(): boolean {
   return /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 }
 
-/** Un WAV mudo de 0,05 s (8 kHz, 8 bits, mono) armado en memoria: 400 muestras en el punto medio (128). */
-export function silentWav(samples = 400): Uint8Array {
-  const b = new Uint8Array(44 + samples);
-  const v = new DataView(b.buffer);
-  const tag = (at: number, t: string) => { for (let i = 0; i < 4; i++) b[at + i] = t.charCodeAt(i); };
-  tag(0, "RIFF"); v.setUint32(4, 36 + samples, true); tag(8, "WAVE");
-  tag(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
-  tag(36, "data"); v.setUint32(40, samples, true);
-  b.fill(128, 44);
-  return b;
+/** Baja la voz elegida antes de que haga falta. Resuelve en true si quedó lista. */
+export function preloadVoice(prefs: VoicePrefs = loadVoicePrefs()): Promise<boolean> {
+  return prefs.who === "sistema" ? Promise.resolve(true) : loadOwn(prefs.who).then(() => true, () => false);
 }
+export const voiceReady = (prefs: VoicePrefs) => prefs.who === "sistema" || ownReady(prefs.who);
 
-let clip: HTMLAudioElement | null = null;
-/**
- * En iOS, la voz del navegador obedece al interruptor de silencio aunque se pida sesión de reproducción.
- * Lo que la hace sonar es que un elemento de audio de la página suene primero: se toca un clip mudo justo antes
- * de cada frase. El primero tiene que ir dentro de un toque; después iOS deja repetir el mismo elemento.
- */
-function primeMedia() {
-  if (!isIOS() || typeof Audio === "undefined") return;
-  try {
-    if (!clip) {
-      const url = URL.createObjectURL(new Blob([silentWav()], { type: "audio/wav" }));
-      clip = new Audio(url);
-      clip.setAttribute("x-webkit-airplay", "deny");
-      clip.preload = "auto";
-    }
-    clip.currentTime = 0;
-    void clip.play().catch(() => { /* sin toque previo: la voz suena igual sin silencio */ });
-  } catch { /* nada */ }
-}
+/** Qué revisar cuando no se oyó la voz. */
+export const silentHelp = () => (loadVoicePrefs().who === "sistema" ? "sube el volumen o saca el modo silencio" : "sube el volumen");
 
 /**
  * iOS solo deja hablar después de un toque. Se llama dentro del toque de "Empezar": dice "Escucha" y desde ahí
- * las frases siguientes suenan solas. Antes era una frase muda, pero iOS la descarta y no queda desbloqueado.
+ * las frases siguientes suenan solas.
  */
-export function unlockVoice(text = "Escucha.") {
-  const s = synth();
-  if (!s) return;
-  voiceSession(true);
-  primeMedia();
-  try {
-    s.resume();
-    const u = utterance(text, loadVoicePrefs());
-    s.speak(u);
-  } catch { /* nada */ }
+export function unlockVoice(text: string = VOICE_WORDS[0]) {
+  void speak(text);
 }
 
 /** Corta lo que esté sonando (solo si algo suena: en iOS, cancelar sin necesidad puede botar la frase siguiente). */
 export function stopVoice() {
+  stopOwn();
   try {
     const s = synth();
     if (s && (s.speaking || s.pending)) s.cancel();
@@ -177,11 +174,24 @@ function utterance(text: string, prefs: VoicePrefs, withVoice = true): SpeechSyn
 export type SpeakResult = "end" | "error" | "silent" | "none";
 
 /**
- * Dice una frase. No corta lo que esté sonando (en iOS, cortar y hablar al tiro hace que la frase nueva se pierda):
+ * Dice una frase con la voz elegida. Va dentro de un toque o después de uno. Si la voz propia no se pudo bajar
+ * (primera vez sin internet) o le falta una pieza, habla la del sistema.
+ */
+export async function speak(text: string, prefs: VoicePrefs = loadVoicePrefs(), opts: { interrupt?: boolean } = {}): Promise<SpeakResult> {
+  voiceSession(true);
+  if (prefs.who === "sistema") return speakSystem(text, prefs, opts);
+  if (opts.interrupt) stopVoice();
+  if (!ownBusy()) primeOwn();
+  const r = await speakOwn(prefs.who, text, prefs.rate);
+  return r === "missing" ? speakSystem(text, prefs, opts) : r;
+}
+
+/**
+ * La voz del sistema. No corta lo que esté sonando (en iOS, cortar y hablar al tiro hace que la frase nueva se pierda):
  * la pone en fila. Con `interrupt` corta primero y espera un momento. Resuelve cuando termina; si el navegador nunca
  * avisa el final, resuelve igual por tiempo estimado. Si la voz elegida falla, reintenta con la del sistema.
  */
-export function speak(text: string, prefs: VoicePrefs = loadVoicePrefs(), opts: { interrupt?: boolean } = {}): Promise<SpeakResult> {
+function speakSystem(text: string, prefs: VoicePrefs, opts: { interrupt?: boolean }): Promise<SpeakResult> {
   const s = synth();
   if (!s) return Promise.resolve("none");
   return new Promise((resolve) => {
@@ -209,8 +219,6 @@ export function speak(text: string, prefs: VoicePrefs = loadVoicePrefs(), opts: 
         finish("none");
       }
     };
-    voiceSession(true);
-    primeMedia();
     if (opts.interrupt && (s.speaking || s.pending)) {
       s.cancel();
       setTimeout(() => go(true), 150);

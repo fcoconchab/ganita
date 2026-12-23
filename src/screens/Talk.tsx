@@ -15,7 +15,7 @@ import { IconCheck, IconClose, IconTalk } from "../ui/icons";
 import { Keypad } from "../ui/Keypad";
 import { sfx } from "../ui/sound";
 import { useVisibility } from "../ui/useVisibility";
-import { isIOS, speak, stopVoice, unlockVoice, voiceSession, voiceSupported } from "../ui/voz";
+import { isIOS, loadVoicePrefs, preloadVoice, silentHelp, speak, stopVoice, unlockVoice, voiceSession, voiceSupported } from "../ui/voz";
 
 interface Props {
   progress: Progress;
@@ -88,6 +88,9 @@ export function Talk({ progress, learned, lastIds, open, onAnswer, onRound, onEx
   const available = scenesFor(learned);
   const last = talkLast(progress.log);
   const setSt = (s: Status) => { statusRef.current = s; setStatus(s); };
+
+  // la voz se baja mientras se lee la portada
+  useEffect(() => { void preloadVoice(); }, []);
 
   // al salir, el audio vuelve a obedecer el interruptor de silencio
   useEffect(() => () => { if (nextStep.current) clearTimeout(nextStep.current.id); token.current++; stopVoice(); voiceSession(false); }, []);
@@ -333,7 +336,7 @@ export function Talk({ progress, learned, lastIds, open, onAnswer, onRound, onEx
           {isIOS() && (
             <span className="voice-tip small">
               <IconTalk />
-              <span>Usa la voz y la velocidad de <b>De oído</b>. Si no oyes nada, revisa el interruptor de silencio.</span>
+              <span>Usa la voz y la velocidad de <b>De oído</b>. {loadVoicePrefs().who === "sistema" ? "Si no oyes nada, revisa el interruptor de silencio." : "Suena aunque el iPhone esté en silencio."}</span>
             </span>
           )}
           <p className="small muted">Es práctica: no cambia la fecha de tus repasos.</p>
@@ -430,7 +433,7 @@ export function Talk({ progress, learned, lastIds, open, onAnswer, onRound, onEx
             </div>
           )
         ))}
-        {voiceFailed && <span className="pr-time wrap talk-warn">No se oyó la voz: sube el volumen o saca el modo silencio. Mientras, la pregunta va escrita.</span>}
+        {voiceFailed && <span className="pr-time wrap talk-warn">No se oyó la voz: {silentHelp()}. Mientras, la pregunta va escrita.</span>}
       </div>
       {paused ? (
         <div className="talk-pause" role="status">

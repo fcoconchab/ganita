@@ -30,6 +30,8 @@ function versionServiceWorker(): Plugin {
 export default defineConfig({
   base: "./",
   plugins: [react(), versionServiceWorker()],
+  // las voces grabadas (src/content/voz)
+  assetsInclude: ["**/*.bin"],
   // los tests que recorren todo el rango tardan 2 s solos y más de 5 s en el runner de 2 núcleos de GitHub, en paralelo
   test: { environment: "node", include: ["tests/**/*.test.ts"], testTimeout: 20_000 },
 });
