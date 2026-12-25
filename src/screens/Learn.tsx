@@ -12,6 +12,7 @@ import { IconCheck, IconChevron } from "../ui/icons";
 import { useKept } from "../ui/kept";
 import { Ring, STEP_COLOR } from "../ui/Ring";
 import { CatalogMap } from "./CatalogMap";
+import { CuentaEntry } from "../ui/CuentaEntry";
 import { CAL_CONF, calSummary } from "../core/calibra";
 import { CASES, bestCaseMs, casePassed, clock } from "../core/casos";
 
@@ -27,6 +28,7 @@ interface Props {
   onPaper: () => void;
   onCalibra: () => void;
   onRuta: (goal: RouteGoal) => void;
+  onCuenta: () => void;
 }
 
 type Lens = "ruta" | "herramientas" | "mapa";
@@ -79,7 +81,7 @@ function Fold({ open, onToggle, mark, markClass = "", title, subtitle, done, tot
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra, onRuta }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra, onRuta, onCuenta }: Props) {
   const [lens, setLens] = useKept<Lens>("aprender.lente", "ruta");
   const [goal, setGoal] = useKept<Goal | "todo">("aprender.meta", "todo");
   const [op, setOp] = useKept<OpId>("aprender.op", "mult")
@@ -265,6 +267,8 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
         <CatalogMap progress={progress} now={now} onTechnique={onTechnique} onArsenal={onArsenal} />
       ) : (
         <>
+          <CuentaEntry onTap={onCuenta} />
+
           <div className="op-grid">
             {OPS.map((o) => (
               <button key={o.id} className="op-tile" aria-pressed={op === o.id} onClick={() => setOp(o.id)}>

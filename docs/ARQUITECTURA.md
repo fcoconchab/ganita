@@ -224,6 +224,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Calibración (hito 7):** juego fuera de la sesión diaria. Banco en `src/content/datos.ts` (valor, año, fuente y enlace), lógica en `src/core/calibra.ts` (escala, elección de datos, binomial) y pantalla en `Calibra.tsx`. Registra con modo `calibra` y clave `cal:<dato>` (a = piso, b = techo, answer = dato); no toca el repaso.
 
+**Tu cuenta (hito T):** entrada en Hoy ("Más práctica") y en Herramientas. Escribes una cuenta de dos números (+ − × ÷ % ²) y `resolver` (`src/core/tucuenta.ts`) devuelve el resultado, las rutas de la más corta a la más larga y, si cuesta, una aproximación con su error. Reglas: (1) la cuenta se hace sin ceros ni coma y al final vuelven; las sumas de montos redondos, en miles o millones; (2) cada ruta es una lección y usa los pasos que esa lección ya enseña; (3) el esfuerzo cuenta operaciones de una cifra (con reservas y préstamos) más las cifras que hay que guardar mientras se calcula otra cosa: es un conteo, no segundos; (4) desde 24 puntos la app aconseja estimar primero. El porqué viaja como datos (`Pic`: área, franjas, corte, mordida, saltos, barra, cadena) y se dibuja en `src/ui/CuentaPic.tsx`. No registra respuestas ni toca el repaso. **Una lección nueva de cálculo se suma acá con su ruta en `tucuenta.ts`.**
+
 ## 9. Fases
 
 | Fase | Contenido | Estado |
@@ -292,6 +294,7 @@ ganita/
 │   │   ├── calibra.ts        Calibración: escala de ceros, rangos y veredictos
 │   │   ├── verificar.ts      Verificar: alternativas, pruebas del 9 y del 11 y el dígito escondido
 │   │   ├── magico.ts         Cuadrado mágico de 4 × 4: recorrido, reparto y revisión de líneas
+│   │   ├── tucuenta.ts       Tu cuenta: rutas para una cuenta cualquiera, esfuerzo y teclado
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
 │   │   └── timing.ts         análisis del registro de tiempos
@@ -299,7 +302,7 @@ ganita/
 │   │   ├── techniques.json   catálogo completo de técnicas
 │   │   └── lessons/          una lección por archivo
 │   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla, voz)
-│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Papel rápido, De oído, Bajo presión, Ajustes, Tiempos)
+│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Papel rápido, De oído, Bajo presión, Tu cuenta, Ajustes, Tiempos)
 │   └── styles/               tokens de diseño y estilos
 └── tests/                    pruebas de la lógica
 ```

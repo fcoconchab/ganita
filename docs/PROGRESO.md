@@ -23,6 +23,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
+| T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. PR abierto; falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
 | C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, 89 de 142 técnicas con lección, PR abierto. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
@@ -39,6 +40,10 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
+
+**Para cerrar Tu cuenta (Francisco, en el iPhone real)**
+- [ ] Usarla 3 días con cuentas propias y pasar las que tengan una ruta que tú no harías: con eso se ajusta el esfuerzo, que hoy es un conteo de Claude sin tiempos reales.
+- [ ] Decidir si se agrega sumar varios montos.
 
 **Para cerrar la tanda C·4 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 8 lecciones nuevas y pasar correcciones con capturas.
@@ -212,6 +217,24 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-25 · Thread "Construir Tu cuenta" · hito T
+
+**Hecho**
+- Pantalla Tu cuenta, con entrada en Hoy ("Más práctica") y en Aprender → Herramientas. Teclado propio con operaciones, 000, coma y %; también sirve el teclado del computador.
+- `src/core/tucuenta.ts`: prueba las lecciones que sirven para esa cuenta, cuenta el esfuerzo de cada una y las ordena.
+- 7 tipos de dibujo animado con los números de la cuenta (`src/ui/CuentaPic.tsx`).
+- Botón a la lección (o a la ficha de la tabla) y vuelta a la misma cuenta.
+
+**Verificado:** 606 tests (+54) y build. Unas 93.000 cuentas: cada ruta contra el resultado y cada igualdad de los pasos evaluada con código (todos los productos hasta 99 × 99, sumas y restas de hasta 3 cifras, divisiones por 1 a 99, porcentajes y 30.000 al azar con decimales y ceros). Unas 35 cuentas vistas en Chromium en 375 y 390 px, en oscuro y claro.
+
+**Decisiones**
+- El esfuerzo es un conteo de pasos, no segundos, y la pantalla lo dice.
+- La ruta más corta contada difiere del árbol "¿Qué técnica uso?" en cerca de 4 de cada 10 productos de 2 × 2 cifras, casi siempre por 1 o 2 pasos: el árbol es una regla rápida, esto cuenta. No se tocó el árbol.
+- La compensación en × es la más corta en 1 de cada 6 productos de 2 × 2 cifras.
+- No registra respuestas ni mueve el repaso. Las últimas cuentas no se guardan al cerrar la app.
+
+**Pendiente:** probar en el iPhone; sumar varios montos; las lecciones de C·5 (PR 43) todavía no entran como rutas.
+
 ### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·4
 
 **Hecho**
