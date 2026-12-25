@@ -49,9 +49,14 @@ describe("rutas por meta", () => {
     expect(CASES.length).toBe(10);
     expect(kinds("entrevista", "caso")).toBe(10);
     expect(kinds("finanzas", "caso")).toBe(10);
+    for (const g of ["entrevista", "finanzas"] as const) {
+      const at = openingsAt(RUTA_BY_ID[g].ids, OPENINGS);
+      const sim = at.find((x) => x.opening.kind === "simulacro")!;
+      expect(sim.at).toBe(Math.max(...at.filter((x) => x.opening.kind === "caso").map((x) => x.at)));
+    }
     expect(kinds("shows", "show")).toBe(SHOWS.length + 3);
     expect(kinds("diario", "ronda")).toBe(1);
-    expect(kinds("todo", "caso") + kinds("todo", "show") + kinds("todo", "ronda") + kinds("todo", "escena")).toBe(OPENINGS.length);
+    expect(kinds("todo", "caso") + kinds("todo", "show") + kinds("todo", "ronda") + kinds("todo", "escena") + kinds("todo", "simulacro")).toBe(OPENINGS.length);
   });
   it("después de la ruta siguen todas las demás: ninguna se pierde", () => {
     for (const r of RUTAS) {

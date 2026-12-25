@@ -13,6 +13,8 @@ import { useKept } from "../ui/kept";
 import { Ring, STEP_COLOR } from "../ui/Ring";
 import { CatalogMap } from "./CatalogMap";
 import { CuentaEntry } from "../ui/CuentaEntry";
+import type { Sim } from "../core/simulacro";
+import { SimEntry } from "./Simulacro";
 import { CAL_CONF, calSummary } from "../core/calibra";
 import { CASES, bestCaseMs, casePassed, clock } from "../core/casos";
 
@@ -29,6 +31,8 @@ interface Props {
   onCalibra: () => void;
   onRuta: (goal: RouteGoal) => void;
   onCuenta: () => void;
+  simOpen: Sim | null;
+  onSim: () => void;
 }
 
 type Lens = "ruta" | "herramientas" | "mapa";
@@ -81,7 +85,7 @@ function Fold({ open, onToggle, mark, markClass = "", title, subtitle, done, tot
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra, onRuta, onCuenta }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra, onRuta, onCuenta, simOpen, onSim }: Props) {
   const [lens, setLens] = useKept<Lens>("aprender.lente", "ruta");
   const [goal, setGoal] = useKept<Goal | "todo">("aprender.meta", "todo");
   const [op, setOp] = useKept<OpId>("aprender.op", "mult")
@@ -228,6 +232,7 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
                       </span>
                       <IconChevron />
                     </button>
+                    <SimEntry log={progress.log} open={simOpen} onTap={onSim} />
                   </div>
                 )}
               </Fold>

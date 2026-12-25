@@ -6,6 +6,10 @@ import { pressureKey, pressureReady, type PressureDeps, type PressureSet } from 
 import { EarIntro } from "./screens/EarIntro";
 import { Pressure } from "./screens/Pressure";
 import { Talk } from "./screens/Talk";
+import { Simulacro } from "./screens/Simulacro";
+import { SIM_KEY, SIM_ON_TIME_MS, buildSim, estKey, estOff, estTotal, loadSim, openSimToday, saveSim, type Sim } from "./core/simulacro";
+import { verdictOk } from "./core/conversa";
+import { RUTA_BY_ID } from "./content/rutas";
 import { Calibra } from "./screens/Calibra";
 import { calEntry } from "./core/calibra";
 import { TALK_ROUND_KEY, loadTalk, openTalkToday, saveTalk, talkLastIds, talkScore } from "./core/conversa";
@@ -34,7 +38,7 @@ import { MAGICO_LESSONS, PATH_KEY, PATH_MAX_MISS } from "./core/magico";
 import { REHEARSAL_COUNT, SHOW_BY_ID, showGoal, showKey, showMeta, showUnit, type ShowId } from "./core/shows";
 import { Arsenal } from "./screens/Arsenal";
 import { CasePlayer } from "./screens/CasePlayer";
-import { CASE_BY_ID, bestCaseMs, caseKey } from "./core/casos";
+import { CASE_BY_ID, bestCaseMs, caseKey, type CaseDef, type CaseGrade } from "./core/casos";
 import { Mundo, ROUND_COUNT } from "./screens/Mundo";
 import { useRates } from "./ui/rates";
 import { FactSheet, type FactPractice } from "./screens/FactSheet";
@@ -52,7 +56,7 @@ import { Summary } from "./screens/Summary";
 import { Times } from "./screens/Times";
 import { Today } from "./screens/Today";
 import { TuCuenta } from "./screens/TuCuenta";
-import { Drill, markOf, type DrillMode, type DrillQuestion, type DrillResult } from "./ui/Drill";
+import { Drill, earDrill, markOf, type DrillMode, type DrillQuestion, type DrillResult } from "./ui/Drill";
 import { IconCheck, IconCoin, IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
 import { setHaptics } from "./ui/haptics";
 import { setSound } from "./ui/sound";
@@ -60,7 +64,9 @@ import { applyTheme, onSystemThemeChange } from "./ui/theme";
 
 type Tab = "hoy" | "arsenal" | "aprender" | "shows" | "mundo";
 type SummaryView = Extract<View, { type: "summary" }>;
-type FactView = { type: "fact"; id: string; was?: { ok: boolean; ms: number }; practice?: FactPractice; from: SummaryView | { type: "tabs" } | { type: "cuenta" } };
+/** el simulacro de entrevista; con `done` se vuelve a la evaluación de uno terminado */
+type SimView = { type: "simulacro"; done?: Sim };
+type FactView = { type: "fact"; id: string; was?: { ok: boolean; ms: number }; practice?: FactPractice; from: SummaryView | { type: "tabs" } | { type: "cuenta" } | SimView };
 /** La sesión del día: lo que ya venía respondido (si se sigue una a medias) y el total de preguntas. */
 type Daily = { prev: SessionMark[]; total: number };
 type View =
@@ -82,6 +88,7 @@ type View =
   | { type: "ear" }
   | { type: "pressure" }
   | { type: "talk" }
+  | SimView
   /** juego de calibración; al salir se vuelve a la pestaña o ficha desde donde se abrió */
   | { type: "calibra"; back?: View }
   /** Tu cuenta: la ruta más corta para una cuenta que escribes; recuerda lo escrito al volver de una ficha */
@@ -154,6 +161,10 @@ export default function App() {
   const [talkRaw, setTalk] = useState(() => loadTalk());
   const talkOpen = openTalkToday(talkRaw, now);
   useEffect(() => saveTalk(talkRaw), [talkRaw]);
+  // el simulacro de entrevista a medias, por partes terminadas
+  const [simRaw, setSim] = useState(() => loadSim());
+  const simOpen = openSimToday(simRaw, now);
+  useEffect(() => saveSim(simRaw), [simRaw]);
   const [saved, setSaved] = useState<{ title: string; sub: string } | null>(null);
   useEffect(() => {
     if (!saved) return;
@@ -223,6 +234,16 @@ export default function App() {
     setOpen((o) => (done ? (o?.marks.length ? o : null) : nextOpen(o, today, dayDone)));
     return at;
   };
+
+  /** Un mini caso calificado. Dentro del simulacro la sesión la cuenta el simulacro. */
+  const keepCase = (def: CaseDef, g: CaseGrade, paper: boolean, sessions = 1) => setProgress((p) => {
+    const at = Date.now();
+    return {
+      ...p,
+      log: appendLog(p.log, { at, key: caseKey(def.id, paper), a: g.stepsOk, b: g.total, ms: g.ms, ok: g.passed, mode: "caso" }),
+      stats: { ...p.stats, days: withDay(p.stats.days, dayKey(at)), sessions: p.stats.sessions + sessions },
+    };
+  });
 
   const changeSettings = (s: Partial<SettingsT>) => setProgress((p) => ({ ...p, settings: { ...p.settings, ...s } }));
 
@@ -413,11 +434,7 @@ export default function App() {
     const qs: DrillQuestion[] = earRound({
       facts: m.facts, lessons: m.lessons, factSteps,
       generate: (id, r) => GENERATORS[lessonById(id).techniqueId](r), title: (id) => lessonById(id).title,
-    }, rand).map((q) => ({
-      key: q.key, a: q.a, b: q.b, answer: q.answer, op: q.op, steps: q.steps, stepsTitle: q.stepsTitle,
-      ...(q.display ? { display: q.display } : {}), ...(q.comma ? { comma: true } : {}), ...(q.tol ? { tol: q.tol } : {}), ...(q.approx !== undefined ? { approx: q.approx } : {}),
-      ear: { text: q.phrase },
-    }));
+    }, rand).map(earDrill);
     setView({
       type: "drill", title: `De oído · ${EAR_ROUND} problemas`, mode: "oido", questions: qs, fastMs: 2500, before: progress.items,
       note: "Práctica de oído: no cambia la fecha de tus repasos. Al fallar se ve lo que se dijo.",
@@ -556,6 +573,54 @@ export default function App() {
     );
   }
 
+  if (view.type === "simulacro") {
+    const m = modeMaterial();
+    const route = RUTA_BY_ID.entrevista.ids;
+    // habladas: lo aprendido de la ruta que se responde en una pausa; si todavía no hay, cualquier técnica aprendida
+    const quick = m.lessons.filter((id) => lessonById(id).targetMs <= SIM_ON_TIME_MS);
+    const own = quick.filter((id) => route.includes(id));
+    return (
+      <div className="app">
+        <Simulacro
+          progress={progress}
+          learned={(id) => !!progress.lessons[id]}
+          order={route}
+          day={() => dayKey(Date.now())}
+          build={() => buildSim({
+            facts: m.facts, lessons: own.length ? own : quick, factSteps,
+            generate: (id, r) => GENERATORS[lessonById(id).techniqueId](r), title: (id) => lessonById(id).title,
+          }, (id) => !!progress.lessons[id], progress.log, rng(Date.now()))}
+          open={simOpen}
+          done={view.done ?? null}
+          onAnswer={onAnswer}
+          onEst={(e, r) => {
+            const at = Date.now();
+            setProgress((p) => ({ ...p, log: appendLog(p.log, { at, key: estKey(e.id), a: Math.round(estOff(e, r.picks) * 100) / 100, b: 0, answer: estTotal(e, r.picks), ms: r.ms, ok: verdictOk(r.verdict), mode: "simulacro", ...(r.typed === null ? { skip: true } : {}) }) }));
+          }}
+          onCase={(def, g, paper) => keepCase(def, g, paper, 0)}
+          onPart={(s, rep) => {
+            setSim(rep ? null : s);
+            if (rep) { keepRound({ key: SIM_KEY, a: rep.ok, b: rep.onTime, answer: rep.counted, ms: rep.ms, ok: rep.passed, mode: "simulacro" }, null, true); return; }
+            const today = dayKey(Date.now());
+            const dayDone = progress.stats.days.includes(today);
+            setProgress((p) => ({ ...p, stats: { ...p.stats, days: withDay(p.stats.days, today) } }));
+            setOpen((o) => nextOpen(o, today, dayDone));
+          }}
+          onNext={(n, s) => {
+            const back: SimView = { type: "simulacro", done: s };
+            if (n.kind === "tabla") setView({ type: "fact", id: n.id, from: back });
+            else if (n.kind === "caso") setView({ type: "case", id: n.id, from: tab, back });
+            else setView({ type: "technique", id: n.id, back });
+          }}
+          onExit={(parts) => {
+            if (parts) setSaved({ title: parts === 1 ? "Primera parte lista" : "Dos partes listas", sub: "Hoy puedes seguir donde quedaste" });
+            setView({ type: "tabs" });
+          }}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "calibra") {
     return (
       <div className="app">
@@ -590,15 +655,7 @@ export default function App() {
           def={def}
           bestOf={(paper) => bestCaseMs(progress.log, def.id, paper)}
           onAnswer={onAnswer}
-          onGraded={(g, paper) => setProgress((p) => {
-            const at = Date.now();
-            const today = dayKey(at);
-            return {
-              ...p,
-              log: appendLog(p.log, { at, key: caseKey(def.id, paper), a: g.stepsOk, b: g.total, ms: g.ms, ok: g.passed, mode: "caso" }),
-              stats: { ...p.stats, days: p.stats.days.includes(today) ? p.stats.days : [...p.stats.days, today].slice(-400), sessions: p.stats.sessions + 1 },
-            };
-          })}
+          onGraded={(g, paper) => keepCase(def, g, paper)}
           onExit={() => { setView(view.back ?? { type: "tabs" }); setTab(view.from); }}
         />
       </div>
@@ -681,6 +738,7 @@ export default function App() {
           onOpening={(o) => {
             if (o.kind === "caso") setView({ type: "case", id: o.id, from: tab, back: view });
             else if (o.kind === "escena") setView({ type: "talk" });
+            else if (o.kind === "simulacro") setView({ type: "simulacro" });
             else { setView({ type: "tabs" }); setTab(o.kind === "show" ? "shows" : "mundo"); }
           }}
           onBack={() => setView({ type: "tabs" })}
@@ -780,7 +838,7 @@ export default function App() {
     <div className="app">
       {tab === "hoy" && (
         <Today
-          progress={progress} now={now} open={open} talkOpen={talkOpen}
+          progress={progress} now={now} open={open} talkOpen={talkOpen} simOpen={simOpen}
           onDiagnostic={() => startDiagnostic("A1")}
           onSession={startDaily}
           onLesson={(id) => setView({ type: "lesson", id, from: "tabs" })}
@@ -795,6 +853,7 @@ export default function App() {
           onPressure={() => setView({ type: "pressure" })}
           onTalk={() => setView({ type: "talk" })}
           onCuenta={() => setView({ type: "cuenta" })}
+          onSim={() => setView({ type: "simulacro" })}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} onTechnique={(id) => setView({ type: "technique", id })} onFact={(id) => setView({ type: "fact", id, from: { type: "tabs" } })} />}
@@ -811,6 +870,8 @@ export default function App() {
           onCalibra={() => setView({ type: "calibra" })}
           onRuta={(goal) => setView({ type: "ruta", goal })}
           onCuenta={() => setView({ type: "cuenta" })}
+          simOpen={simOpen}
+          onSim={() => setView({ type: "simulacro" })}
         />
       )}
       {tab === "shows" && (

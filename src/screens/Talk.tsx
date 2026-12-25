@@ -14,6 +14,7 @@ import { haptic } from "../ui/haptics";
 import { IconCheck, IconClose, IconTalk } from "../ui/icons";
 import { Keypad } from "../ui/Keypad";
 import { sfx } from "../ui/sound";
+import { Speaker } from "../ui/Speaker";
 import { useVisibility } from "../ui/useVisibility";
 import { isIOS, loadVoicePrefs, preloadVoice, silentHelp, speak, stopVoice, unlockVoice, voiceSession, voiceSupported } from "../ui/voz";
 
@@ -40,18 +41,6 @@ const typedText = (s: string) => {
   const head = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return dec === undefined ? head : `${head},${dec}`;
 };
-const initials = (name: string) => name.slice(0, 1).toUpperCase();
-
-/** La persona que habla: inicial en un círculo, con anillos que laten mientras habla. */
-function Speaker({ name, talking, size = 56 }: { name: string; talking: boolean; size?: number }) {
-  return (
-    <span className={`talk-avatar${talking ? " on" : ""}`} style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">
-      <i /><i />
-      <b>{initials(name)}</b>
-    </span>
-  );
-}
-
 const VERDICT_MARK: Record<Verdict, Mark> = { exact: "fast", close: "ok", zeros: "bad", bad: "bad", skip: "skip" };
 
 export function Talk({ progress, learned, lastIds, open, onAnswer, onRound, onExit }: Props) {

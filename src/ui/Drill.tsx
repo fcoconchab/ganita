@@ -1,5 +1,7 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { clock } from "../core/casos";
 import { fmt } from "../core/facts";
+import type { EarQuestion } from "../core/oido";
 import { answerText, tolText, typedNumber, withinTol, zerosOff, type Display, type Op, type Part, type PromptPart, type Tol } from "../core/generators";
 import { resumeClock } from "../core/sesion";
 import { requeueIndex } from "../core/session";
@@ -8,6 +10,7 @@ import { IconCheck, IconClose } from "./icons";
 import { ChoicePad, Keypad } from "./Keypad";
 import { MagicBoardView, type BoardFill } from "./MagicGrid";
 import { sfx } from "./sound";
+import { Speaker } from "./Speaker";
 import { silentHelp, speak, stopVoice, voiceSession, voiceSupported } from "./voz";
 
 export interface DrillQuestion {
@@ -84,8 +87,16 @@ export interface DrillResult {
  * "show": ensayo de un show, con reloj y sin reintentos, como el jefe. "guarda": Guarda y calcula, sin reintentos pero con los pasos.
  * "caso": paso de un mini caso, sin reintentos (el caso se califica entero) y con el camino al fallar.
  * "oido": De oído (4·1), sin reintentos y con el camino al fallar. "presion": Bajo presión (su propia pantalla, solo para el registro).
+ * "simulacro": las preguntas habladas del simulacro de entrevista, con reloj y sin pasos (se ven en la evaluación).
  */
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion" | "conversa";
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion" | "conversa" | "simulacro";
+
+/** Una pregunta de De oído (o hablada del simulacro) para el Drill. */
+export const earDrill = (q: EarQuestion): DrillQuestion => ({
+  key: q.key, a: q.a, b: q.b, answer: q.answer, op: q.op, steps: q.steps, stepsTitle: q.stepsTitle,
+  ...(q.display ? { display: q.display } : {}), ...(q.comma ? { comma: true } : {}), ...(q.tol ? { tol: q.tol } : {}), ...(q.approx !== undefined ? { approx: q.approx } : {}),
+  ear: { text: q.phrase },
+});
 
 /** Cómo salió cada pregunta: se dibuja como una cuenta en la fila de arriba (y en el resumen). */
 export type Mark = "fast" | "ok" | "bad" | "skip";
@@ -103,6 +114,10 @@ interface Props {
   onExit: (results: DrillResult[]) => void;
   /** milisegundos que se consideran "rápido" (sonido y color especial) */
   fastMs?: number;
+  /** quién pregunta (simulacro de entrevista): su inicial reemplaza a las ondas de De oído */
+  host?: string;
+  /** muestra arriba el tiempo total de la ronda contra esta meta, en vez de "2/4" */
+  goalMs?: number;
 }
 
 const MAX_REQUEUE = 2;
@@ -213,7 +228,7 @@ export function Beads({ marks, current }: { marks: (Mark | null)[]; current?: nu
   );
 }
 
-export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 1500 }: Props) {
+export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 1500, host, goalMs }: Props) {
   const [queue, setQueue] = useState<DrillQuestion[]>(questions);
   const [marks, setMarks] = useState<(Mark | null)[]>(() => questions.map(() => null));
   const [i, setI] = useState(0);
@@ -258,8 +273,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
 
   const q = queue[i];
   const target = q ? answerText(q.answer) : "";
-  const quiet = mode === "diagnostic" || mode === "boss" || mode === "show"; // sin reintentos ni pasos
-  const timed = mode === "boss" || mode === "show";
+  const quiet = mode === "diagnostic" || mode === "boss" || mode === "show" || mode === "simulacro"; // sin reintentos ni pasos
+  const timed = mode === "boss" || mode === "show" || mode === "simulacro";
+  const ticking = timed || goalMs !== undefined;
   // el reloj se gana: en la guiada y la libre no se muestra el tiempo
   const showTime = mode !== "guided" && mode !== "practice";
   // repaso con ruta: al acertar se queda mostrando la ruta hasta que toques
@@ -307,10 +323,10 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   useEffect(() => {
     t0.current = performance.now();
     setElapsed(0);
-    if (!timed) return;
+    if (!ticking) return;
     const id = setInterval(() => setElapsed(performance.now() - t0.current), 100);
     return () => clearInterval(id);
-  }, [i, timed]);
+  }, [i, ticking]);
 
   // cambiar de app o bloquear el teléfono detiene el reloj: una pausa no puede calificar como respuesta lenta
   useEffect(() => {
@@ -482,6 +498,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
   const earMode = !!q.ear && voiceSupported() && !voiceFailed;
   const hideProblem = earMode && status === "ask" && !(q.ear?.showDisplay && !listening);
   const board = hasBoard(q);
+  const spent = goalMs === undefined ? 0 : results.current.reduce((t, r) => t + r.ms, 0) + (status === "ask" ? elapsed : 0);
   const writingPart = !!pz && pz.level <= 2 && partIdx < pz.parts.length && status === "ask";
 
   return (
@@ -489,7 +506,9 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
       <div className="drill-top">
         <button className="close" onClick={() => onExit(results.current)} aria-label="Salir"><IconClose /></button>
         <Beads marks={marks} current={i} />
-        <span className="drill-count">{Math.min(i + 1, queue.length)}/{queue.length}</span>
+        {goalMs === undefined
+          ? <span className="drill-count">{Math.min(i + 1, queue.length)}/{queue.length}</span>
+          : <span className={`drill-count drill-clock num${spent > goalMs ? " over" : ""}`}>{clock(spent)}<small> / {clock(goalMs)}</small></span>}
       </div>
 
       <div className={`stage${status === "bad" ? " bad" : ""}`} onClick={() => tapToGo && !whyOpen && next()}>
@@ -511,8 +530,8 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
         ) : (<>
         {earMode && status === "ask" && (
           <div key={`ear${i}`} className={`ear${listening ? " on" : ""}`}>
-            <EarWaves on={listening} />
-            <span className="eyebrow">{listening ? "Escucha" : q.ear?.showDisplay ? "Guárdala y opera" : "¿Cuánto da?"}</span>
+            {host ? <Speaker name={host} talking={listening} size={96} /> : <EarWaves on={listening} />}
+            <span className="eyebrow">{listening ? (host ? `${host} pregunta` : "Escucha") : q.ear?.showDisplay ? "Guárdala y opera" : "¿Cuánto da?"}</span>
             <button
               className="ear-again"
               disabled={listening}
@@ -585,7 +604,7 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
           {status === "ok" && showTime && <span key={`t${i}`} className={`time-chip${fast ? " fast" : ""}`}>{sec(lastMs)} s</span>}
           {zeros && <span key={`z${i}`} className="zeros-chip">Dígitos bien, ceros mal</span>}
           {off && !zeros && <span key={`x${i}`} className={`exact-chip${status === "bad" ? " bad" : ""}`}>exacto {unit === "US$" ? `US$ ${fmt(q.answer)}` : `${fmt(q.answer)}${unit === "%" ? "%" : unit && unit.length <= 3 ? ` ${unit}` : ""}`}{off.endsWith("%") && Number(off.slice(2, -1).replace(",", ".")) > 25 ? "" : ` · ${off}`}</span>}
-          {timed && status === "ask" && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
+          {timed && status === "ask" && !listening && <span className="timer num">{(elapsed / 1000).toFixed(1).replace(".", ",")} s</span>}
           {(q.comma || q.tol) && status === "ask" && <button className="skip-link" onPointerDown={(e) => { e.preventDefault(); onSkip(); }}>{q.skipLabel ?? "No sé"}</button>}
         </div>
         </>}
