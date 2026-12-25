@@ -47,8 +47,9 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
 | S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | Publicado (PR 35) · falta iPhone y hacerlo ante una persona · ficha abajo |
+| T | **Tu cuenta** (25-12) | Escribes una cuenta real y ves la ruta más corta de cabeza · el porqué dibujado con tus números · las otras rutas comparadas · enlace a la lección · si cuesta, la aproximación con su error | Construido, PR 44 abierto · falta iPhone y 3 días de uso · ficha abajo |
 | R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
-| C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma · C·5: 7 de anclas y crecimiento, y 18 enlazadas a la lección que las enseña. Quedan 96 de 142 con lección propia | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: publicado (PR 42) · C·5: PR abierto · con ella se cierra el catálogo · falta iPhone · ficha abajo |
+| C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma · C·5: 7 de anclas y crecimiento, y 18 enlazadas a la lección que las enseña. Quedan 96 de 142 con lección propia | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: publicado (PR 42) · C·5: publicado (PR 43) · con ella se cierra el catálogo · falta iPhone · ficha abajo |
 
 ### Ficha del hito C · Catálogo con lección
 
@@ -62,7 +63,7 @@ Lo pidió Francisco el 23-12-2026 ("avancemos en el catálogo de técnicas con l
 | **C·2 · Finanzas cortas y estimación** | x% de y al revés · puntos o % · dos cambios seguidos · volver al punto de partida · markup y margen · P/E y rendimiento · renta perpetua (Gordon) · raíz cuadrada aproximada · crecer poco varios años | Publicado (PR 40) |
 | **C·3 · Reuniones y vida diaria** | Contar hacia arriba (vueltos y horas) · % de un % · puntos base · por persona y al mes · velocidad media y trabajo en conjunto · tamaño de un mercado · comparar fracciones · redondear parejo | Publicado (PR 41) |
 | **C·4 · Números con forma** | Factorizar · base 50, 200 o 1.000 · mismas decenas · cuadrados cerca de 50 y de 100 · raíz cuadrada exacta · divisibilidad · séptimos | Publicado (PR 42) |
-| **C·5 · Anclas y crecimiento** | ×12 y ×75 · recíprocos de 1/11 a 1/19 · potencias de 2 · 2¹⁰ ≈ 10³ · interpolar · crecimiento compuesto · UF a dólares · las 18 que ya se enseñan en otra lección llevan a ella desde el Mapa | PR abierto |
+| **C·5 · Anclas y crecimiento** | ×12 y ×75 · recíprocos de 1/11 a 1/19 · potencias de 2 · 2¹⁰ ≈ 10³ · interpolar · crecimiento compuesto · UF a dólares · las 18 que ya se enseñan en otra lección llevan a ella desde el Mapa | Publicado (PR 43) |
 
 **Con C·5 se cierra el catálogo.** Francisco lo decidió el 25-12 ("Una tanda más y cerramos").
 
@@ -79,6 +80,18 @@ Lo pidió Francisco el 23-12-2026 ("avancemos en el catálogo de técnicas con l
 **Qué trae cada lección:** los 6 pasos con 3 dibujos animados, Compara rutas, ficha y lugar en el árbol de Herramientas, repaso espaciado y un lugar en las rutas de Hoy donde sirve.
 
 **Listo cuando:** cada generador probado contra su respuesta y sus pasos, con test · cada problema tiene una ruta en Elige la ruta · los jefes jugados · claro y oscuro · Francisco hace las lecciones en el iPhone.
+
+### Ficha del hito T · Tu cuenta
+
+Idea ofrecida el 23-12-2026 y construida el 25-12, cuando Francisco pidió seguir avanzando. La elección fue de Claude: él todavía no la valida.
+
+**Por qué:** la app enseña técnicas con problemas suyos. Faltaba el camino inverso: tienes una cuenta en la mano y quieres saber cómo se hace.
+
+**Qué:** dos números con + − × ÷ % o al cuadrado, hasta 9 cifras y 3 decimales · resultado y ruta más corta, con sus pasos · dibujo animado con tus números · hasta 4 rutas comparadas por esfuerzo, marcando la que ya sabes · botón a la lección, o al hecho del Arsenal si es una tabla · "Si basta el tamaño" con el error real · las últimas 4 cuentas mientras la app está abierta.
+
+**Listo cuando:** toda ruta llega al resultado y cada igualdad de sus pasos es cierta, con test · jugado en oscuro y claro · Francisco la usa 3 días con cuentas suyas y dice si la ruta elegida es la que haría.
+
+**Fuera:** sumar varios montos, cuentas encadenadas y raíces.
 
 ### Ficha del hito R · Ruta con meta
 

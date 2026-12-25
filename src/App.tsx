@@ -51,6 +51,7 @@ import { Shows } from "./screens/Shows";
 import { Summary } from "./screens/Summary";
 import { Times } from "./screens/Times";
 import { Today } from "./screens/Today";
+import { TuCuenta } from "./screens/TuCuenta";
 import { Drill, markOf, type DrillMode, type DrillQuestion, type DrillResult } from "./ui/Drill";
 import { IconCheck, IconCoin, IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
 import { setHaptics } from "./ui/haptics";
@@ -59,7 +60,7 @@ import { applyTheme, onSystemThemeChange } from "./ui/theme";
 
 type Tab = "hoy" | "arsenal" | "aprender" | "shows" | "mundo";
 type SummaryView = Extract<View, { type: "summary" }>;
-type FactView = { type: "fact"; id: string; was?: { ok: boolean; ms: number }; practice?: FactPractice; from: SummaryView | { type: "tabs" } };
+type FactView = { type: "fact"; id: string; was?: { ok: boolean; ms: number }; practice?: FactPractice; from: SummaryView | { type: "tabs" } | { type: "cuenta" } };
 /** La sesión del día: lo que ya venía respondido (si se sigue una a medias) y el total de preguntas. */
 type Daily = { prev: SessionMark[]; total: number };
 type View =
@@ -83,6 +84,8 @@ type View =
   | { type: "talk" }
   /** juego de calibración; al salir se vuelve a la pestaña o ficha desde donde se abrió */
   | { type: "calibra"; back?: View }
+  /** Tu cuenta: la ruta más corta para una cuenta que escribes; recuerda lo escrito al volver de una ficha */
+  | { type: "cuenta" }
   | { type: "settings" }
   | { type: "times" };
 
@@ -686,6 +689,19 @@ export default function App() {
     );
   }
 
+  if (view.type === "cuenta") {
+    return (
+      <div className="app">
+        <TuCuenta
+          progress={progress} now={now}
+          onBack={() => setView({ type: "tabs" })}
+          onTechnique={(id) => setView({ type: "technique", id, back: view })}
+          onFact={(id) => setView({ type: "fact", id, from: view })}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "technique") {
     return (
       <div className="app">
@@ -778,6 +794,7 @@ export default function App() {
           onEar={() => setView({ type: "ear" })}
           onPressure={() => setView({ type: "pressure" })}
           onTalk={() => setView({ type: "talk" })}
+          onCuenta={() => setView({ type: "cuenta" })}
         />
       )}
       {tab === "arsenal" && <Arsenal progress={progress} now={now} onPracticeTier={practiceTier} onDiagnostic={startDiagnostic} onTechnique={(id) => setView({ type: "technique", id })} onFact={(id) => setView({ type: "fact", id, from: { type: "tabs" } })} />}
@@ -793,6 +810,7 @@ export default function App() {
           onPaper={() => setView({ type: "paper" })}
           onCalibra={() => setView({ type: "calibra" })}
           onRuta={(goal) => setView({ type: "ruta", goal })}
+          onCuenta={() => setView({ type: "cuenta" })}
         />
       )}
       {tab === "shows" && (

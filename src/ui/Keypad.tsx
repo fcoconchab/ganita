@@ -24,7 +24,7 @@ interface Props {
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /** Una tecla: se hunde al tocarla (el :active de iOS no es confiable con preventDefault). */
-function Key({ label, className = "key", onPress, children, disabled }: { label: string; className?: string; onPress: () => void; children: ReactNode; disabled?: boolean }) {
+export function Key({ label, className = "key", onPress, children, disabled }: { label: string; className?: string; onPress: () => void; children: ReactNode; disabled?: boolean }) {
   const [down, setDown] = useState(false);
   return (
     <button

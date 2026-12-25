@@ -18,6 +18,7 @@ import { pressureBest } from "../core/presion";
 import { caseKey, caseOfDay, clock } from "../core/casos";
 import { routeReady, routeScore } from "../core/route";
 import { RutaCard } from "./Ruta";
+import { CuentaEntry } from "../ui/CuentaEntry";
 
 interface Props {
   progress: Progress;
@@ -41,6 +42,7 @@ interface Props {
   onEar: () => void;
   onPressure: () => void;
   onTalk: () => void;
+  onCuenta: () => void;
 }
 
 const BACKUP_NUDGE_DAYS = 14;
@@ -66,7 +68,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onEar, onPressure, onTalk }: Props) {
+export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onEar, onPressure, onTalk, onCuenta }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -182,6 +184,7 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
                 </button>
               ))}
             </div>
+            <CuentaEntry onTap={onCuenta} />
           </section>
         );
       })()}
