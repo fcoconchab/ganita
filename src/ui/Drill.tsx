@@ -135,6 +135,7 @@ function Part({ p, fill }: { p: PromptPart; fill?: BoardFill }) {
   if ("w" in p) return <span className="w">{p.w}</span>;
   if ("br" in p) return <i className="br" />;
   if ("rad" in p) return <Radical n={p.n}>{p.rad}</Radical>;
+  if ("pow" in p) return <span>{p.pow[0]}<sup className="pow in">{p.pow[1]}</sup></span>;
   if ("board" in p) return <MagicBoardView board={p.board} fill={fill} />;
   return <span className="frac"><span>{p.frac[0]}</span><i /><span>{p.frac[1]}</span></span>;
 }
@@ -162,7 +163,7 @@ const partsOf = (q: PromptQ): PromptPart[] =>
 const hasBoard = (q: PromptQ) => !!q.display?.parts.some((p) => typeof p !== "string" && "board" in p);
 
 const partLen = (p: PromptPart) =>
-  typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : "br" in p || "board" in p ? 0 : "rad" in p ? p.rad.length + 1.3 : Math.max(p.frac[0].length, p.frac[1].length);
+  typeof p === "string" ? p.length : "op" in p ? 1.6 : "w" in p ? p.w.length * 0.5 + 0.6 : "br" in p || "board" in p ? 0 : "rad" in p ? p.rad.length + 1.3 : "pow" in p ? p.pow[0].length + p.pow[1].length * 0.6 : Math.max(p.frac[0].length, p.frac[1].length);
 
 /** Ancho aproximado del enunciado, en cifras (de su línea más larga): sirve para achicar los largos (10.000 − 3.740). */
 export const promptLen = (q: PromptQ) => {

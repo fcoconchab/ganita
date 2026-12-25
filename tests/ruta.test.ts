@@ -24,7 +24,7 @@ const all = () => true;
 /** Lo que una técnica puede ceder a otra que va antes en su árbol (y es más corta para ese problema). */
 const YIELDS: Record<string, string[]> = {
   dsq: ["nik", "x5", "x9", "x11", "suma10"],
-  dist: ["x5", "x9", "x11", "a2", "soltar", "nik", "dsq", "x15", "suma10", "doblar", "casix", "factores", "base50", "misma"],
+  dist: ["x5", "x9", "x11", "a2", "soltar", "nik", "dsq", "x15", "suma10", "doblar", "casix", "factores", "base50", "misma", "ancla"],
   div: ["div5", "div35"],
   a2: ["x5", "x9", "x11"],
   soltar: ["x5", "x9", "casix"],
@@ -38,9 +38,12 @@ const YIELDS: Record<string, string[]> = {
   izq: ["arriba"],
   sentido: ["ajuste", "casi"],
   base50: ["doblar"],
-  casix: ["base50", "misma"],
+  casix: ["base50", "misma", "ancla"],
+  doblar: ["ancla"],
+  factores: ["ancla"],
+  ancla: ["suma10", "dsq", "x11", "x9"],
   cruz: ["base50"],
-  misma: ["doblar"],
+  misma: ["doblar", "ancla"],
   sq2: ["cua50", "cua100"],
   sq3: ["cua50", "cua100"],
   sq4: ["cua100"],

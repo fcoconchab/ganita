@@ -89,25 +89,37 @@ import { cua100Lesson } from "./cua100";
 import { raiz2Lesson } from "./raiz2";
 import { diviLesson } from "./divi";
 import { septimosLesson } from "./septimos";
+import { anclaLesson } from "./ancla";
+import { recipLesson } from "./recip";
+import { pot2Lesson } from "./pot2";
+import { dosdiezLesson } from "./dosdiez";
+import { interpLesson } from "./interp";
+import { binomLesson } from "./binom";
+import { ufusdLesson } from "./ufusd";
 
 export const LESSONS: Lesson[] = [
-  a2Lesson, x11Lesson, x5Lesson, x15Lesson, x9Lesson, sq5Lesson,
+  a2Lesson, x11Lesson, x5Lesson, x15Lesson, anclaLesson, x9Lesson, sq5Lesson,
   izqLesson, compLesson, complementLesson, arribaLesson, listaLesson, baseLesson, distLesson, soltarLesson, doblarLesson, casixLesson, factoresLesson,
   divLesson, div5Lesson, div35Lesson, diviLesson, cancelaLesson,
-  fracLesson, septimosLesson, comparaLesson, pctLesson, vueltaLesson, pctpctLesson, variationLesson, puntosLesson, pbLesson, sucesivosLesson, volverLesson, bloquesLesson, magLesson, percapLesson, velmedLesson,
+  fracLesson, septimosLesson, recipLesson, comparaLesson, pctLesson, vueltaLesson, pctpctLesson, variationLesson, puntosLesson, pbLesson, sucesivosLesson, volverLesson, bloquesLesson, magLesson, percapLesson, velmedLesson,
   raiz2Lesson, cubicaLesson, quintaLesson, magicoLesson,
-  nikLesson, base50Lesson, suma10Lesson, mismaLesson, dsqLesson, sq2Lesson, cua50Lesson, cua100Lesson,
-  dosLesson, sentidoLesson, ajusteLesson, casiLesson, cotasLesson, fermiLesson, linealLesson, raizapLesson,
+  nikLesson, base50Lesson, suma10Lesson, mismaLesson, dsqLesson, sq2Lesson, cua50Lesson, cua100Lesson, pot2Lesson,
+  dosLesson, sentidoLesson, ajusteLesson, casiLesson, cotasLesson, fermiLesson, linealLesson, raizapLesson, dosdiezLesson, interpLesson,
   filtroLesson, nueveLesson, onceLesson, escondidoLesson,
-  r72Lesson, cagrLesson, moicLesson, beLesson,
+  r72Lesson, binomLesson, cagrLesson, moicLesson, beLesson,
   totLesson, markupLesson, metaLesson, mezclaLesson, elastLesson, veLesson,
   paybackLesson, presenteLesson, gordonLesson, peLesson, evpatLesson,
   sq3Lesson, sq4Lesson, cruzLesson, fonLesson, calLesson, calanoLesson,
-  ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, tasaLesson, realLesson,
+  ivaLesson, sinivaLesson, propinaLesson, ufLesson, dolarLesson, ufusdLesson, tasaLesson, realLesson,
 ];
 
 /** Lecciones de Mundo real · Chile (hito 3), en el orden de la pestaña Mundo. */
-export const CHILE_LESSON_IDS = ["iva", "siniva", "propina", "uf", "dolar", "tasa", "real"];
+export const CHILE_GROUPS: { title: string; note: string; icon: string; ids: string[] }[] = [
+  { title: "Compras", note: "IVA y la cuenta del restorán", icon: "IVA", ids: ["iva", "siniva", "propina"] },
+  { title: "UF y dólar", note: "Con el valor de hoy", icon: "UF", ids: ["uf", "dolar", "ufusd"] },
+  { title: "Rentabilidades", note: "Créditos, depósitos e inflación", icon: "%", ids: ["tasa", "real"] },
+];
+export const CHILE_LESSON_IDS = CHILE_GROUPS.flatMap((g) => g.ids);
 
 /** Lecciones de Finanzas y casos (hito 3b·1), tramo 6 de la ruta. */
 export const FINANZAS_LESSON_IDS = ["r72", "cagr", "moic", "be"];
@@ -132,3 +144,5 @@ export const CORTAS_LESSON_IDS = ["vuelta", "puntos", "sucesivos", "volver", "ma
 export const DIARIAS_LESSON_IDS = ["arriba", "pctpct", "pb", "percap", "velmed", "compara", "sentido", "fermi"];
 /** Números con forma (hito C·4): atajos de × y de cuadrados, raíz exacta, divisibilidad y séptimos. Tramos 2, 3 y 4, y Shows. */
 export const FORMA_LESSON_IDS = ["factores", "base50", "misma", "cua50", "cua100", "raiz2", "divi", "septimos"];
+/** Anclas y crecimiento (hito C·5): ×12 y ×75, recíprocos, dobles, interpolar, compuesto y UF a dólares. Tramos 1, 3, 4, 5 y 6, y Mundo real. */
+export const ANCLAS_LESSON_IDS = ["ancla", "recip", "pot2", "dosdiez", "interp", "binom", "ufusd"];
