@@ -1,3 +1,4 @@
+import { half, whole } from "../src/core/forma";
 import { describe, expect, it } from "vitest";
 import { fmt } from "../src/core/facts";
 import {
@@ -213,7 +214,9 @@ describe("Grandes ligas en Elige la ruta", () => {
       for (let k = 0; k < 300; k++) {
         const p = GENERATORS[tech](r);
         const first = rows.findIndex((row) => row.lesson && rowApplies(row, p, id));
-        expect(rows[first].lesson, `${id}: ${p.a} ${p.op} ${p.b}`).toBe(id);
+        // cerca de 50, 100, 500 o 1.000 hay un atajo más corto (hito C·4)
+        const short = p.op === "²" && (half(p.a) ? "cua50" : whole(p.a) ? "cua100" : null);
+        expect(rows[first].lesson, `${id}: ${p.a} ${p.op} ${p.b}`).toBe(short || id);
       }
     }
   });

@@ -24,7 +24,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
-| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, 81 de 142 técnicas con lección, PR abierto. Falta iPhone | Thread "Completar lecciones del catálogo" |
+| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, 89 de 142 técnicas con lección, PR abierto. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
@@ -39,6 +39,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Respaldo: que Exportar abra la hoja de compartir y que Importar deje elegir el .json desde Archivos (en el computador solo se probó la descarga).
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
+
+**Para cerrar la tanda C·4 del catálogo (Francisco, en el iPhone real)**
+- [ ] Hacer las 8 lecciones nuevas y pasar correcciones con capturas.
+- [ ] Decidir hasta dónde llegar con las 53 que quedan (tabla en la ficha del hito C de `docs/ROADMAP.md`).
+- [ ] Calibrar metas del repaso: 6 s (cuadrados cerca de 50 y de 100), 7 s (séptimos), 8 s (raíz exacta) y 9 s (factorizar, base 50, mismas decenas, divisibilidad). Las puso Claude, sin tiempos reales.
 
 **Para cerrar la tanda C·3 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 8 lecciones nuevas y pasar correcciones con capturas.
@@ -207,6 +212,26 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·4
+
+**Hecho**
+- 8 lecciones nuevas (81 → 89): factorizar, base 50 (también 200 y 1.000), mismas decenas, cuadrados cerca de 50, cuadrados cerca de 100, raíz cuadrada exacta, divisibilidad (por 3, 4, 6, 7, 8, 9 y 11) y séptimos.
+- 24 dibujos animados: los tres pisos de 301, la franja de 60 × 8 que cambia de lado, el cuadrado que crece y suma 3 centenas justas, el 75 que parte el tramo, los nueves que se van de 711, la rueda 142857 con sus restos.
+- Entraron a las rutas de Hoy (Día a día 45, Entrevista 56, Finanzas 54, Shows 24), a los árboles de Herramientas, a Compara rutas y a De oído (menos divisibilidad, que se responde con botones). "Base 50 y base 1.000" ya no sale como próximamente.
+- Tres opciones ahora van en una sola fila de botones, y el margen dice "puntos" solo cuando la respuesta va en %.
+- Clasificadas las 53 técnicas que siguen sin lección propia: tabla en el ROADMAP.
+- 4 palabras nuevas grabadas con Dora y Alex.
+
+**Verificado:** 552 tests (+10) y build. Cada regla de divisibilidad, en todos los números de 100 a 9.999 (la del 7, hasta 999); las raíces, de 21 a 199; los cuadrados, en todos los números de la lección; la rueda, contra la división real. Los 8 jefes jugados en Chromium con 10 de 10. Pantallas vistas en 320, 375 y 390 px, en oscuro y claro.
+
+**Decisiones**
+- 3 dígitos terminados en 5 no lleva lección: Cuadrados en 5 ya llega a 195². Close-together queda cubierta entre Base cercana y Base 50.
+- En Factorizar se multiplica primero por el factor que deja menos reservas: 37 × 24 es 222 × 4.
+- 47 × 48 pasa a Base 50 y 61 × 68 a Mismas decenas, aunque Casi redondo también sirve. 35 × 32 sigue siendo de Doblar y dividir.
+- Los cuadrados terminados en 5 no salen en las lecciones nuevas: tienen su propia regla.
+
+**Pendiente:** probar en el iPhone y calibrar metas.
+
 ### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·3
 
 **Hecho**
@@ -224,7 +249,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - En Redondear parejo sube el que está más cerca de su redondo de arriba y, si empatan, el menor: así hay una sola regla.
 - Una resta que pide prestado pasa a ser de Contar hacia arriba aunque la proponga Sumar desde la izquierda.
 
-**Pendiente:** probar en el iPhone y calibrar metas. En 320 × 568, la práctica con ayuda sigue apretada cuando hay pista y dos filas. Sigue C·4 (factorización, decenas iguales, base 50 y 1.000, raíz de cuadrado perfecto).
+**Pendiente:** probar en el iPhone y calibrar metas. En 320 × 568, la práctica con ayuda sigue apretada cuando hay pista y dos filas.
 
 ### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·2
 

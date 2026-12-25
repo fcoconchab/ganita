@@ -22,22 +22,22 @@ export const RUTAS: RutaDef[] = [
   {
     id: "diario", label: "Día a día", icon: "$", line: "Propina, IVA, UF y dólar",
     pitch: "La cuenta del restorán, el IVA, un arriendo en UF y una compra en dólares. Después, dar el vuelto, sumar la boleta, descuentos sobre descuentos y atajos para multiplicar, dividir y estimar.",
-    ids: ["a2", "pct", "div", "propina", "comp", "complemento", "iva", "siniva", "dist", "uf", "dolar", "izq", "arriba", "casix", "lista", "frac", "vuelta", "x5", "div5", "sucesivos", "pctpct", "x15", "base", "velmed", "doblar", "volver", "x9", "x11", "puntos", "compara", "bloques", "percap", "soltar", "dos", "sentido", "casi", "tot", "markup", "lineal", "r72", "suma10", "cal"],
+    ids: ["a2", "pct", "div", "propina", "comp", "complemento", "iva", "siniva", "dist", "uf", "dolar", "izq", "arriba", "casix", "lista", "frac", "vuelta", "x5", "div5", "sucesivos", "pctpct", "x15", "base", "velmed", "doblar", "volver", "x9", "x11", "puntos", "compara", "bloques", "percap", "soltar", "factores", "divi", "dos", "sentido", "casi", "tot", "markup", "lineal", "r72", "suma10", "misma", "cal"],
   },
   {
     id: "entrevista", label: "Entrevista", icon: "10⁶", line: "Mini casos de punta a punta",
     pitch: "Porcentajes, magnitudes y márgenes hasta resolver los 10 mini casos. Después, el tamaño de un mercado, alzas y bajas seguidas, precio y valor, y estimar con el error controlado.",
-    ids: ["a2", "pct", "div", "comp", "dist", "bloques", "mag", "be", "frac", "var", "tot", "mezcla", "meta", "elast", "ve", "dos", "r72", "cagr", "moic", "payback", "presente", "evpat", "percap", "fermi", "vuelta", "pctpct", "sucesivos", "puntos", "volver", "markup", "cancela", "compara", "pe", "gordon", "pb", "velmed", "lineal", "izq", "arriba", "sentido", "ajuste", "casi", "casix", "div5", "base", "div35", "cotas", "doblar", "lista", "raizap", "x15", "filtro"],
+    ids: ["a2", "pct", "div", "comp", "dist", "bloques", "mag", "be", "frac", "var", "tot", "mezcla", "meta", "elast", "ve", "dos", "r72", "cagr", "moic", "payback", "presente", "evpat", "percap", "fermi", "vuelta", "pctpct", "sucesivos", "puntos", "volver", "markup", "cancela", "compara", "pe", "gordon", "pb", "velmed", "lineal", "izq", "arriba", "sentido", "ajuste", "casi", "casix", "div5", "base", "div35", "cotas", "doblar", "lista", "raizap", "x15", "factores", "divi", "septimos", "misma", "filtro"],
   },
   {
     id: "finanzas", label: "Finanzas", icon: "72", line: "Crecer, valorar y tasas",
     pitch: "Variaciones, crecimiento, tasas y valoración: lo que se pregunta en una reunión de números. Después, puntos base, cifras por persona, múltiplos, renta perpetua y cómo revisar la cuenta.",
-    ids: ["a2", "pct", "div", "comp", "dist", "frac", "var", "bloques", "mag", "r72", "cagr", "tasa", "real", "be", "tot", "mezcla", "meta", "payback", "presente", "moic", "evpat", "uf", "dolar", "elast", "ve", "puntos", "pb", "percap", "sucesivos", "pctpct", "volver", "pe", "gordon", "markup", "vuelta", "lineal", "base", "dos", "fermi", "sentido", "ajuste", "raizap", "izq", "compara", "cancela", "div5", "lista", "casix", "div35", "nueve", "x15", "doblar"],
+    ids: ["a2", "pct", "div", "comp", "dist", "frac", "var", "bloques", "mag", "r72", "cagr", "tasa", "real", "be", "tot", "mezcla", "meta", "payback", "presente", "moic", "evpat", "uf", "dolar", "elast", "ve", "puntos", "pb", "percap", "sucesivos", "pctpct", "volver", "pe", "gordon", "markup", "vuelta", "lineal", "base", "dos", "fermi", "sentido", "ajuste", "raizap", "izq", "compara", "cancela", "div5", "lista", "casix", "div35", "nueve", "x15", "doblar", "factores", "septimos"],
   },
   {
     id: "shows", label: "Shows", icon: "✦", line: "Hazañas para hacer en vivo",
-    pitch: "Un show listo cada pocas técnicas, partiendo por el cuadrado mágico. Al final, los cuadrados grandes y el 3 × 3.",
-    ids: ["magico", "x11", "cubica", "sq5", "cal", "calano", "nueve", "escondido", "quinta", "sq2", "suma10", "dsq", "nik", "sq3", "dist", "cruz", "sq4", "fon"],
+    pitch: "Un show listo cada pocas técnicas, partiendo por el cuadrado mágico. Después, cuadrados y raíces de una mirada. Al final, los cuadrados grandes y el 3 × 3.",
+    ids: ["magico", "x11", "cubica", "sq5", "cal", "calano", "nueve", "escondido", "raiz2", "quinta", "septimos", "sq2", "cua50", "suma10", "misma", "dsq", "nik", "cua100", "base50", "sq3", "dist", "cruz", "sq4", "fon"],
   },
   {
     id: "todo", label: "Todo", icon: "∞", line: "Todas, en orden",

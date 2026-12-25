@@ -3,6 +3,7 @@
 import { LESSONS } from "../../src/content/lessons";
 import { CLOSE, SCENES, reaction, spoken } from "../../src/core/conversa";
 import { DIARIAS_KEYED } from "../../src/core/diarias";
+import { FORMA_KEYED } from "../../src/core/forma";
 import { FACTS } from "../../src/core/facts";
 import { GENERATORS } from "../../src/core/generators";
 import { guardaRound } from "../../src/core/guarda";
@@ -14,7 +15,7 @@ import { VOICE_SAMPLE, VOICE_WORDS } from "../../src/core/piezas";
 import { rng } from "../../src/core/session";
 import { VERIFICAR_LESSONS } from "../../src/core/verificar";
 
-const SILENT = [...KEYED_LESSONS, ...VERIFICAR_LESSONS, ...MAGICO_LESSONS, ...DIARIAS_KEYED];
+const SILENT = [...KEYED_LESSONS, ...VERIFICAR_LESSONS, ...MAGICO_LESSONS, ...DIARIAS_KEYED, ...FORMA_KEYED];
 /** Las lecciones que entran a De oído (las mismas que filtra App.tsx). */
 export const EAR_LESSONS = LESSONS.filter((l) => GENERATORS[l.techniqueId] && !SILENT.includes(l.id));
 

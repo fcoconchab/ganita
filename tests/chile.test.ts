@@ -55,6 +55,7 @@ describe("margen de respuesta", () => {
     expect(tolText({ rel: 0.01 })).toBe("± 1%");
     expect(tolText({ rel: 0.005 })).toBe("± 0,5%");
     expect(tolText({ abs: 0.1 })).toBe("± 0,1 puntos");
+    expect(tolText({ abs: 0.01 }, "")).toBe("± 0,01");
     expect(offText(1456000, 1454531, { rel: 0.01 })).toBe("a 0,1%");
     expect(offText(1454531, 1454531, { rel: 0.01 })).toBe("exacto");
     expect(offText(3.8, 3.85, { abs: 0.1 })).toBe("a 0,05 puntos");
