@@ -24,6 +24,7 @@ const BEFORE: [string, string][] = [
   ["pct", "vuelta"], ["var", "puntos"], ["pct", "sucesivos"], ["sucesivos", "volver"], ["tot", "markup"], ["presente", "gordon"], ["dos", "raizap"],
   ["comp", "arriba"], ["pct", "pctpct"], ["puntos", "pb"], ["mag", "percap"], ["mag", "fermi"], ["pct", "fermi"], ["dos", "sentido"], ["frac", "compara"], ["div", "velmed"],
   ["dist", "factores"], ["frac", "septimos"], ["div", "divi"], ["suma10", "misma"], ["nik", "cua100"], ["cua50", "cua100"], ["nik", "base50"], ["sq5", "raiz2"],
+  ["x15", "ancla"], ["frac", "recip"], ["pot2", "dosdiez"], ["lineal", "binom"], ["uf", "ufusd"], ["dolar", "ufusd"],
 ];
 
 describe("rutas por meta", () => {
