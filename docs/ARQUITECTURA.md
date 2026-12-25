@@ -226,6 +226,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 
 **Calibración (hito 7):** juego fuera de la sesión diaria. Banco en `src/content/datos.ts` (valor, año, fuente y enlace), lógica en `src/core/calibra.ts` (escala, elección de datos, binomial) y pantalla en `Calibra.tsx`. Registra con modo `calibra` y clave `cal:<dato>` (a = piso, b = techo, answer = dato); no toca el repaso.
 
+**Simulacro de entrevista (hito E):** tres partes seguidas con la misma persona (`HOSTS`, según la voz elegida): 6 cuentas habladas (`spokenRound`), una estimación (`EstDef`, `src/content/estimaciones.ts`) y un mini caso (`pickCase`). La lógica está en `src/core/simulacro.ts` y las pantallas en `src/screens/Simulacro.tsx`; reutiliza `Drill` (modo `simulacro`: sin corrección paso a paso), las piezas de `CasePlayer` y el juicio de Conversación. Reglas: (1) una técnica no aprendida nunca resta: cuenta solo si sale bien y si no queda en `spared`; (2) el ritmo mira solo las respuestas buenas, y con menos de la mitad buena no llega a Firme; (3) el total de cada estimación es un dato del banco de Calibración con su fuente, los supuestos no; (4) nada mueve el repaso espaciado. Se guarda por partes terminadas y se retoma el mismo día.
+
 **Tu cuenta (hito T):** entrada en Hoy ("Más práctica") y en Herramientas. Escribes una cuenta de dos números (+ − × ÷ % ²) y `resolver` (`src/core/tucuenta.ts`) devuelve el resultado, las rutas de la más corta a la más larga y, si cuesta, una aproximación con su error. Reglas: (1) la cuenta se hace sin ceros ni coma y al final vuelven; las sumas de montos redondos, en miles o millones; (2) cada ruta es una lección y usa los pasos que esa lección ya enseña; (3) el esfuerzo cuenta operaciones de una cifra (con reservas y préstamos) más las cifras que hay que guardar mientras se calcula otra cosa: es un conteo, no segundos; (4) desde 24 puntos la app aconseja estimar primero. El porqué viaja como datos (`Pic`: área, franjas, corte, mordida, saltos, barra, cadena) y se dibuja en `src/ui/CuentaPic.tsx`. No registra respuestas ni toca el repaso. **Una lección nueva de cálculo se suma acá con su ruta en `tucuenta.ts`.**
 
 ## 9. Fases
@@ -296,6 +298,7 @@ ganita/
 │   │   ├── calibra.ts        Calibración: escala de ceros, rangos y veredictos
 │   │   ├── verificar.ts      Verificar: alternativas, pruebas del 9 y del 11 y el dígito escondido
 │   │   ├── magico.ts         Cuadrado mágico de 4 × 4: recorrido, reparto y revisión de líneas
+│   │   ├── simulacro.ts      Simulacro de entrevista: armado, estimación, evaluación y guardado
 │   │   ├── tucuenta.ts       Tu cuenta: rutas para una cuenta cualquiera, esfuerzo y teclado
 │   │   ├── storage.ts        guarda, carga y migra el progreso
 │   │   ├── backup.ts         exportar, importar y fusionar respaldos
@@ -304,7 +307,7 @@ ganita/
 │   │   ├── techniques.json   catálogo completo de técnicas
 │   │   └── lessons/          una lección por archivo
 │   ├── ui/                   piezas visuales (teclado, tarjeta de problema, grilla, voz)
-│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Papel rápido, De oído, Bajo presión, Tu cuenta, Ajustes, Tiempos)
+│   ├── screens/              pantallas (Hoy, Arsenal, Aprender, Shows, Mundo, modo público, Lección, Sesión, Mini caso, Papel rápido, De oído, Bajo presión, Simulacro, Tu cuenta, Ajustes, Tiempos)
 │   └── styles/               tokens de diseño y estilos
 └── tests/                    pruebas de la lógica
 ```
@@ -322,7 +325,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
   lessons:  { "x11": { completedAt, bestBoss } },
   stats:    { days: ["2026-10-20", ...], sessions, answers },
   settings: { sessionLength, sound, theme: "sistema" | "oscuro" | "claro", goal? },   // goal = ruta elegida: diario, entrevista, finanzas, shows o todo
-  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel; "oido" = De oído; "presion" = Bajo presión; "conversa" = Conversación
+  log:      [{ at, key, a, b, ms, ok, mode, answer?, retry?, skip? }, ...],                   // registro de tiempos, máx. 20.000; mode "show" = ensayo de un show; "caso" = mini caso; "ruta" = elección de técnica; "papel" = cuenta con papel; "oido" = De oído; "presion" = Bajo presión; "conversa" = Conversación; "simulacro" = Simulacro de entrevista (`sm:o:…` cada hablada, `sm:e:<dato>` la estimación, `sm` el total)
   meta:     { createdAt, lastBackupAt }
 }
 ```
@@ -334,6 +337,7 @@ Un solo objeto versionado en `localStorage` (`ganita:v2`). La clave `ganita:v1` 
 | Deshacer | `ganita:antes-de-importar` | Copia tomada justo antes de importar. Solo se ofrece si no se practicó después (si no, se perderían esas respuestas) |
 | Sesión a medias | `ganita:sesion-a-medias` | Día, cómo salió cada pregunta y el total. Solo para que Hoy diga dónde quedaste: no es parte del progreso ni del respaldo, y si se pierde no se pierde nada |
 | Conversación a medias | `ganita:conversacion-a-medias` | Escenas con sus cifras y lo respondido, para seguir hoy en la misma pregunta. Tampoco es parte del progreso: el puntaje ya está en el registro |
+| Simulacro a medias | `ganita:simulacro-a-medias` | Plan del simulacro y las partes terminadas, solo para el mismo día. Tampoco es parte del progreso |
 | Registro de tiempos | `src/core/timing.ts` | Cada respuesta con su modo. Para calibrar cuentan solo primeros intentos de hechos (sin reintentos, sin "No sé", sin `previo`). Se revisan los umbrales con 14 días y 300 respuestas. Exporta planilla `.csv` separada por punto y coma |
 
 ---

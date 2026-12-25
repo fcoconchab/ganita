@@ -2,6 +2,7 @@
 // El resto de las lecciones sigue detrás, en el orden de siempre (src/core/ruta.ts).
 import { CASES } from "../core/casos";
 import { SCENES } from "../core/conversa";
+import { caseNeeds } from "../core/simulacro";
 import type { Opening } from "../core/ruta";
 import { DATE_SHOW, HIDDEN_SHOW, MAGIC_SHOW, SHOWS } from "../core/shows";
 import type { RouteGoal } from "../core/storage";
@@ -26,7 +27,7 @@ export const RUTAS: RutaDef[] = [
   },
   {
     id: "entrevista", label: "Entrevista", icon: "10⁶", line: "Mini casos de punta a punta",
-    pitch: "Porcentajes, magnitudes y márgenes hasta resolver los 10 mini casos. Después, el tamaño de un mercado, alzas y bajas seguidas, precio y valor, y estimar con el error controlado.",
+    pitch: "Porcentajes, magnitudes y márgenes hasta resolver los 10 mini casos y llegar entero al simulacro. Después, el tamaño de un mercado, alzas y bajas seguidas, precio y valor, y estimar con el error controlado.",
     ids: ["a2", "pct", "div", "comp", "dist", "bloques", "mag", "be", "frac", "var", "tot", "mezcla", "meta", "elast", "ve", "dos", "r72", "cagr", "moic", "payback", "presente", "evpat", "percap", "fermi", "vuelta", "pctpct", "sucesivos", "puntos", "volver", "markup", "cancela", "compara", "pe", "gordon", "pb", "velmed", "lineal", "binom", "izq", "arriba", "sentido", "ajuste", "casi", "casix", "div5", "base", "div35", "cotas", "interp", "doblar", "lista", "raizap", "x15", "ancla", "factores", "divi", "septimos", "recip", "pot2", "dosdiez", "misma", "filtro"],
   },
   {
@@ -57,9 +58,11 @@ export const OPENINGS: Opening[] = [
   ...CASES.map((c): Opening => ({ id: c.id, kind: "caso", title: c.title, icon: c.icon, needs: [...new Set([c.after, ...c.uses])] })),
   ...SCENES.filter((s) => s.needs?.length).map((s): Opening => ({ id: s.id, kind: "escena", title: s.place, icon: s.who.charAt(0), needs: s.needs! })),
   ...SHOWS.map((s): Opening => ({ id: s.id, kind: "show", title: s.title, icon: s.power === 3 ? "∛" : "⁵√", needs: [s.lessonId] })),
+  // el simulacro se puede hacer cuando quieras; acá va donde los 10 mini casos ya tienen todo aprendido
+  { id: "simulacro", kind: "simulacro", title: "Simulacro de entrevista", icon: "3", needs: [...new Set(CASES.flatMap(caseNeeds))] },
   { id: "fecha", kind: "show", title: DATE_SHOW.title, icon: "31", needs: ["cal", DATE_SHOW.lessonId] },
   { id: "escondido", kind: "show", title: HIDDEN_SHOW.title, icon: "?", needs: ["nueve", HIDDEN_SHOW.lessonId] },
   { id: "magico", kind: "show", title: MAGIC_SHOW.title, icon: "4×4", needs: [MAGIC_SHOW.lessonId] },
 ];
 
-export const OPENING_KIND: Record<Opening["kind"], string> = { caso: "Mini caso", escena: "Escena de Conversación", show: "Show", ronda: "Práctica" };
+export const OPENING_KIND: Record<Opening["kind"], string> = { caso: "Mini caso", escena: "Escena de Conversación", show: "Show", ronda: "Práctica", simulacro: "Final de la ruta" };

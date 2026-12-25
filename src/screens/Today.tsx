@@ -19,6 +19,8 @@ import { caseKey, caseOfDay, clock } from "../core/casos";
 import { routeReady, routeScore } from "../core/route";
 import { RutaCard } from "./Ruta";
 import { CuentaEntry } from "../ui/CuentaEntry";
+import type { Sim } from "../core/simulacro";
+import { SimEntry } from "./Simulacro";
 
 interface Props {
   progress: Progress;
@@ -43,6 +45,8 @@ interface Props {
   onPressure: () => void;
   onTalk: () => void;
   onCuenta: () => void;
+  simOpen: Sim | null;
+  onSim: () => void;
 }
 
 const BACKUP_NUDGE_DAYS = 14;
@@ -68,7 +72,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onEar, onPressure, onTalk, onCuenta }: Props) {
+export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onEar, onPressure, onTalk, onCuenta, simOpen, onSim }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -184,6 +188,7 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
                 </button>
               ))}
             </div>
+            {(goal === "entrevista" || goal === "finanzas" || goal === "todo" || simOpen) && <SimEntry log={progress.log} open={simOpen} onTap={onSim} />}
             <CuentaEntry onTap={onCuenta} />
           </section>
         );

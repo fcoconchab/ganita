@@ -107,6 +107,8 @@ Prioridad de las 8 técnicas nuevas: **alta** (lección de 6 pasos) `fin.total-d
 
 **Construido el 23-12 como Ruta con meta** (`docs/ROADMAP.md`, hito R): la pista de Entrevista ordena lo nuevo en Hoy, sin bloqueo y con el mismo repaso. En vez de alternar dos rutas, se elige una y las demás técnicas siguen detrás. No están construidos el diagnóstico corto, la fecha ni la mezcla por porcentajes de más abajo.
 
+**Construido el 25-12 el Simulacro de entrevista** (hito E): cierra la pista con preguntas habladas, una estimación y un mini caso, con reloj y evaluación.
+
 ```
                     ┌──────────────── HOY ────────────────┐
                     │ calentamiento → repasos → nueva →    │

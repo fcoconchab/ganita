@@ -101,7 +101,7 @@ const localStamp = (t: number) => {
 };
 
 const MODE_LABEL: Record<LogEntry["mode"], string> = {
-  review: "sesion", diagnostic: "diagnostico", guided: "guiada", practice: "practica", boss: "jefe", show: "ensayo", guarda: "guarda", caso: "caso", ruta: "ruta", papel: "papel", oido: "oido", presion: "presion", conversa: "conversacion", calibra: "calibracion", previo: "previo",
+  review: "sesion", diagnostic: "diagnostico", guided: "guiada", practice: "practica", boss: "jefe", show: "ensayo", guarda: "guarda", caso: "caso", ruta: "ruta", papel: "papel", oido: "oido", presion: "presion", conversa: "conversacion", calibra: "calibracion", simulacro: "simulacro", previo: "previo",
 };
 
 /**

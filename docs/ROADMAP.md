@@ -49,6 +49,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | Publicado (PR 35) · falta iPhone y hacerlo ante una persona · ficha abajo |
 | T | **Tu cuenta** (25-12) | Escribes una cuenta real y ves la ruta más corta de cabeza · el porqué dibujado con tus números · las otras rutas comparadas · enlace a la lección · si cuesta, la aproximación con su error | Construido, PR 44 abierto · falta iPhone y 3 días de uso · ficha abajo |
 | R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
+| E | **Simulacro de entrevista** (25-12) | Una persona te entrevista de principio a fin: 6 cuentas habladas, una estimación contra un dato real y un mini caso con reloj · evaluación en 3 criterios · lo que no has aprendido no resta, queda anotado | Construido, PR abierto · falta iPhone y calibrar metas · ficha abajo |
 | C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma · C·5: 7 de anclas y crecimiento, y 18 enlazadas a la lección que las enseña. Quedan 96 de 142 con lección propia | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: publicado (PR 42) · C·5: publicado (PR 43) · con ella se cierra el catálogo · falta iPhone · ficha abajo |
 
 ### Ficha del hito C · Catálogo con lección
@@ -92,6 +93,28 @@ Idea ofrecida el 23-12-2026 y construida el 25-12, cuando Francisco pidió segui
 **Listo cuando:** toda ruta llega al resultado y cada igualdad de sus pasos es cierta, con test · jugado en oscuro y claro · Francisco la usa 3 días con cuentas suyas y dice si la ruta elegida es la que haría.
 
 **Fuera:** sumar varios montos, cuentas encadenadas y raíces.
+
+### Ficha del hito E · Simulacro de entrevista
+
+**Qué:** el final de la ruta Entrevista. Junta lo que ya se entrena suelto (De oído, estimar, mini casos) en una sola pasada, con reloj y con evaluación, como una entrevista de consultoría o finanzas. Cumple la parte "en voz alta" del modo entrevista de `docs/CASOS.md`.
+
+| Parte | Qué es | Meta |
+|---|---|---|
+| 1 · Preguntas habladas | 6 cuentas que solo se oyen: 2 tablas y 4 técnicas aprendidas de la ruta Entrevista con meta de hasta 10 s. Sin técnicas aprendidas, solo tablas. Si fallas ves la respuesta; los pasos, al final | 10 s cada una |
+| 2 · Estimación | Eliges un supuesto por línea entre 3 y sacas el total (±10%). Después aparece el dato real con su fuente en una regla de ceros: la franja verde es "a menos de 2 veces". Ejemplo: 18 millones de personas ÷ 3 por hogar × 1 auto = 6 millones; el dato es 7 millones | 2:00 |
+| 3 · Mini caso | Uno de los 10, el que menos técnicas sin aprender pide y que no salió la última vez. Termina con "¿Y eso qué significa?" | la del caso, 1:15 a 2:00 |
+
+| Criterio | Firme | En camino |
+|---|---|---|
+| Cálculo | 85% de las cuentas bien | 60% |
+| Ritmo | 75% de las buenas a tiempo, y al menos la mitad buena | 40% |
+| Criterio | Estimación a menos de 2 veces y conclusión correcta | Una de las dos |
+
+**Lo que todavía no aprendes no resta:** si sale bien, suma; si sale mal, no cuenta y aparece como "Aprender" en lo que sigue. Por eso se puede hacer desde el primer día. "Pasas a la siguiente ronda" exige los 3 criterios firmes y nada perdonado.
+
+**Qué es dato y qué no:** el total de las 8 estimaciones viene del banco de calibración, con fuente. Los supuestos del medio son un camino razonable armado por Claude, y la app lo dice.
+
+**Listo cuando:** cada estimación recalculada por test y su camino bueno a menos de 2 veces del dato; evaluación probada en sus casos borde; jugado entero en oscuro y claro, 390 × 844, 375 × 667 y 320; hecho en el iPhone con la voz; 3 simulacros reales y metas ajustadas con esos tiempos.
 
 ### Ficha del hito R · Ruta con meta
 

@@ -25,6 +25,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
 | T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. PR 44 abierto; falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
+| E · Simulacro de entrevista | Construido (25-12): preguntas habladas, estimación y mini caso con evaluación. PR abierto; falta iPhone y calibrar metas | Thread "Construir simulacro de entrevista" |
 | C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, Publicado (PR 42). C·5 construido (25-12): 7 de anclas y crecimiento y 18 enlazadas, 96 de 142 técnicas con lección, Publicado (PR 43); con ella se cierra el catálogo. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
@@ -44,6 +45,10 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 **Para cerrar Tu cuenta (Francisco, en el iPhone real)**
 - [ ] Usarla 3 días con cuentas propias y pasar las que tengan una ruta que tú no harías: con eso se ajusta el esfuerzo, que hoy es un conteo de Claude sin tiempos reales.
 - [ ] Decidir si se agrega sumar varios montos.
+
+**Para cerrar el Simulacro de entrevista (Francisco, en el iPhone real)**
+- [ ] Hacer uno entero con la voz y decir si se siente como una entrevista.
+- [ ] Hacer 3 y calibrar: 10 s por pregunta hablada, 2:00 la estimación y los cortes de la evaluación. Los puso Claude, sin tiempos reales.
 
 **Para cerrar la tanda C·5 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 7 lecciones nuevas y pasar correcciones con capturas.
@@ -222,6 +227,28 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-25 · Thread "Construir simulacro de entrevista" · hito E
+
+**Hecho**
+- Simulacro completo: portada, 6 preguntas habladas, estimación contra un dato real, mini caso con reloj y evaluación en 3 criterios (Cálculo, Ritmo, Criterio) con hasta 3 pasos siguientes que abren la ficha y vuelven a la evaluación.
+- Una sola persona de principio a fin: Javiera con la voz de Dora, Tomás con la de Alex. Frases nuevas grabadas en las dos voces (solo lo que faltaba).
+- 8 estimaciones (`src/content/estimaciones.ts`) sobre datos con fuente que ya estaban en Calibración.
+- Se abre desde Hoy (metas Entrevista, Finanzas y Todo), al final de los mini casos en Aprender y como cierre de la ruta Entrevista. Se retoma el mismo día por partes terminadas.
+
+**Verificado**
+- `npm test` y `npm run build` sin errores. Cada estimación recalculada por test.
+- Jugado entero en Chromium en oscuro y claro, en 390 × 844, 375 × 667 y 320 × 568, y con identificación de iPhone: pasando, fallando la mitad, sin nada aprendido y retomando a medias. La voz grabada parte y termina. No probado en un iPhone real.
+
+**Decisiones (de Claude, se pueden cambiar)**
+- Lo que no has aprendido no resta: suma si sale bien; si no, queda como "Aprender".
+- "Pasas" pide 85% de cuentas bien, 75% de las buenas a tiempo, estimación a menos de 2 veces y conclusión correcta. Son umbrales puestos sin datos reales.
+- Las cuentas habladas son solo de técnicas con meta de hasta 10 s. El enunciado del caso se lee, no se dicta.
+- Sin cambio de formato en `ganita:v2`: modo de registro nuevo `simulacro`. El caso jugado acá cuenta como mini caso.
+
+**Pendiente**
+- Hacerlo en el iPhone con la voz y calibrar las metas con 3 simulacros reales.
+- Del modo entrevista de `docs/CASOS.md` siguen sin construir el diagnóstico corto y la fecha.
+
 ### 2026-12-25 · Thread "Construir Tu cuenta" · hito T
 
 **Hecho**

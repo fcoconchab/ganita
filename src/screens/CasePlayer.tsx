@@ -1,7 +1,7 @@
 // Mini caso (hito 3b·1): enunciado con datos → pasos encadenados con reloj total → "¿y eso significa que…?" → resultado.
 // La única pantalla nueva del tipo Caso: los casos son datos (src/core/casos.ts) y los pasos usan el mismo Drill.
 import { useMemo, useRef, useState } from "react";
-import { caseStepKey, clock, gradeCase, type CaseDef, type CaseGrade, type StepResult } from "../core/casos";
+import { caseStepKey, clock, gradeCase, type CaseDef, type CaseGrade, type CaseRun, type StepResult } from "../core/casos";
 import { fmt } from "../core/facts";
 import { rng } from "../core/session";
 import { Beads, Drill, markOf, type DrillQuestion, type DrillResult } from "../ui/Drill";
@@ -27,6 +27,68 @@ type Phase = "brief" | "steps" | "conclusion" | "result";
 /** Espacios duros alrededor de ×, ÷, − y + para que una fórmula no se corte entre líneas. */
 const keepTogether = (t: string) => t.replace(/ ([×÷−+=→]) /g, "\u00a0$1\u00a0");
 
+/** Los pasos de un caso como preguntas del Drill. */
+export const caseQuestions = (def: CaseDef, run: CaseRun, paper: boolean): DrillQuestion[] => run.steps.map((s, k) => {
+  const p = s.problem;
+  return {
+    key: caseStepKey(def.id, k, paper), a: p.a, b: p.b, answer: p.answer, op: p.op, steps: p.steps, stepsTitle: s.title,
+    display: { ...p.display!, lead: `Paso ${k + 1} de ${run.steps.length} · ${s.title}${paper ? " · con papel" : ""}` },
+    ...(p.comma ? { comma: true } : {}), ...(p.tol ? { tol: p.tol } : {}),
+    scaffold: <span className="case-formula">{keepTogether(s.formula)}</span>,
+  };
+});
+
+/** El enunciado, los datos y el plan. */
+export function CaseSheet({ run }: { run: CaseRun }) {
+  return (
+    <>
+      <p className="case-text">{keepTogether(run.brief)}</p>
+      <div className="case-facts">
+        {run.facts.map((f) => (
+          <div key={f.label}>
+            <small>{f.label}</small>
+            <b className="num">{f.value}</b>
+          </div>
+        ))}
+      </div>
+      <ol className="case-plan">
+        {run.steps.map((s, k) => (
+          <li key={k}><span className="num">{k + 1}</span><span><b>{s.title}</b><small>{keepTogether(s.formula)}</small></span></li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+/** Las tres conclusiones; al elegir se marca la correcta. */
+export function CaseOptions({ run, picked, onPick }: { run: CaseRun; picked: number | null; onPick: (k: number) => void }) {
+  return (
+    <div className="case-options">
+      {run.conclusion.options.map((o, k) => {
+        const state = picked === null ? "" : k === run.conclusion.correct ? " right" : k === picked ? " wrong" : " dim";
+        return (
+          <button key={k} className={`case-option${state}`} onClick={() => onPick(k)} disabled={picked !== null}>
+            <span>{o}</span>
+            {picked !== null && k === run.conclusion.correct && <IconCheck />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function PaperSwitch({ on, onChange, text }: { on: boolean; onChange: (on: boolean) => void; text: string }) {
+  return (
+    <button className={`paper-switch${on ? " on" : ""}`} role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      <span className="paper-knob" aria-hidden="true" />
+      <span className="node-text">
+        <b>Con papel</b>
+        <span className="small muted">{text}</span>
+      </span>
+    </button>
+  );
+}
+
 export function CasePlayer({ def, bestOf, onAnswer, onGraded, onExit }: Props) {
   const [paper, setPaper] = useState(false);
   const best = bestOf(paper);
@@ -40,15 +102,7 @@ export function CasePlayer({ def, bestOf, onAnswer, onGraded, onExit }: Props) {
   const [grade, setGrade] = useState<CaseGrade | null>(null);
   const graded = useRef(false);
 
-  const questions = useMemo<DrillQuestion[]>(() => run.steps.map((s, k) => {
-    const p = s.problem;
-    return {
-      key: caseStepKey(def.id, k, paper), a: p.a, b: p.b, answer: p.answer, op: p.op, steps: p.steps, stepsTitle: s.title,
-      display: { ...p.display!, lead: `Paso ${k + 1} de ${run.steps.length} · ${s.title}${paper ? " · con papel" : ""}` },
-      ...(p.comma ? { comma: true } : {}), ...(p.tol ? { tol: p.tol } : {}),
-      scaffold: <span className="case-formula">{keepTogether(s.formula)}</span>,
-    };
-  }), [run, def.id, paper]);
+  const questions = useMemo(() => caseQuestions(def, run, paper), [def, run, paper]);
 
   const pick = (k: number) => {
     if (picked !== null) return;
@@ -104,28 +158,9 @@ export function CasePlayer({ def, bestOf, onAnswer, onGraded, onExit }: Props) {
               <h2 className="title-xl" style={{ fontSize: 30 }}>{def.title}</h2>
             </span>
           </div>
-          <p className="case-text">{keepTogether(run.brief)}</p>
-          <div className="case-facts">
-            {run.facts.map((f) => (
-              <div key={f.label}>
-                <small>{f.label}</small>
-                <b className="num">{f.value}</b>
-              </div>
-            ))}
-          </div>
-          <ol className="case-plan">
-            {run.steps.map((s, k) => (
-              <li key={k}><span className="num">{k + 1}</span><span><b>{s.title}</b><small>{keepTogether(s.formula)}</small></span></li>
-            ))}
-          </ol>
+          <CaseSheet run={run} />
           <p className="small muted">Antes de los números, la ecuación en palabras. Cada paso parte del resultado correcto del anterior y al final eliges la conclusión. Un cero de más cuenta como error.</p>
-          <button className={`paper-switch${paper ? " on" : ""}`} role="switch" aria-checked={paper} onClick={() => setPaper((v) => !v)}>
-            <span className="paper-knob" aria-hidden="true" />
-            <span className="node-text">
-              <b>Con papel</b>
-              <span className="small muted">{paper ? "Escribe en la hoja y teclea solo el resultado. Récord aparte; no cuenta para Máquina." : "De cabeza. Cuenta para el peldaño Máquina."}</span>
-            </span>
-          </button>
+          <PaperSwitch on={paper} onChange={setPaper} text={paper ? "Escribe en la hoja y teclea solo el resultado. Récord aparte; no cuenta para Máquina." : "De cabeza. Cuenta para el peldaño Máquina."} />
         </div>
         <div className="lesson-foot">
           <button className="btn block" onClick={() => { bestBefore.current = best; setPhase("steps"); }}>Empezar · el reloj parte</button>
@@ -145,17 +180,7 @@ export function CasePlayer({ def, bestOf, onAnswer, onGraded, onExit }: Props) {
           <Beads marks={marks} />
           <span className="eyebrow">{def.title} · {clock(totalMs)}</span>
           <h2 className="title-xl" style={{ fontSize: 30 }}>¿Y eso significa que…?</h2>
-          <div className="case-options">
-            {run.conclusion.options.map((o, k) => {
-              const state = picked === null ? "" : k === run.conclusion.correct ? " right" : k === picked ? " wrong" : " dim";
-              return (
-                <button key={k} className={`case-option${state}`} onClick={() => pick(k)} disabled={picked !== null}>
-                  <span>{o}</span>
-                  {picked !== null && k === run.conclusion.correct && <IconCheck />}
-                </button>
-              );
-            })}
-          </div>
+          <CaseOptions run={run} picked={picked} onPick={pick} />
           <p className="small muted">En una entrevista el número solo no basta: hay que decir qué significa.</p>
         </div>
       </div>

@@ -1,10 +1,10 @@
 // Ruta con meta: para qué entrenas decide en qué orden llega lo nuevo. Ver docs/ARQUITECTURA.md §6.
 // Lógica pura: el orden de cada ruta y lo que se abre en el camino son datos (src/content/rutas.ts).
 
-/** Lo que se logra al juntar varias técnicas: un mini caso, una escena, un show o la Ronda Chile. */
+/** Lo que se logra al juntar varias técnicas: un mini caso, una escena, un show, la Ronda Chile o el simulacro. */
 export interface Opening {
   id: string;
-  kind: "caso" | "escena" | "show" | "ronda";
+  kind: "caso" | "escena" | "show" | "ronda" | "simulacro";
   title: string;
   icon: string;
   /** lecciones que hacen falta */
