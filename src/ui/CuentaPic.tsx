@@ -30,6 +30,7 @@ function Area({ p, go }: { p: Of<"area"> } & Go) {
   const xs = starts(ws, X), ys = starts(hs, Y);
   const both = p.cols.some((c) => c.minus) && p.rows.some((r) => r.minus);
   let k = 0;
+  const f = (x: number) => fmt(Number(x.toPrecision(12))); // sin el ruido de 17 × 0,4
   const head = (s: Seg) => `${s.minus ? "−" : ""}${fmt(s.v)}`;
   return (
     <svg className="tc-svg" viewBox={`0 0 340 ${Y + H + 6}`} role="img" aria-label={`Rectángulo de ${p.cols.map(head).join(" y ")} por ${p.rows.map(head).join(" y ")}`}>
@@ -37,7 +38,7 @@ function Area({ p, go }: { p: Of<"area"> } & Go) {
       {p.rows.map((r, i) => <text key={i} x={X - 8} y={ys[i] + hs[i] / 2 + 6} textAnchor="end" className={`tc-side${r.minus ? " minus" : ""}`} style={fade(go, 0.1 + i * 0.25)}>{head(r)}</text>)}
       {p.rows.map((r, j) => p.cols.map((c, i) => {
         const minus = !!c.minus !== !!r.minus, back = !!c.minus && !!r.minus, main = both && !c.minus && !r.minus;
-        const t = main ? `${fmt(c.v)} × ${fmt(r.v)}` : `${minus ? "−" : back ? "+" : ""}${fmt(both && minus ? c.v * r.v + (c.minus ? p.rows : p.cols).reduce((s, x) => s + (x.minus ? x.v : 0), 0) * (c.minus ? c.v : r.v) : c.v * r.v)}`;
+        const t = main ? `${fmt(c.v)} × ${fmt(r.v)}` : `${minus ? "−" : back ? "+" : ""}${f(both && minus ? c.v * r.v + (c.minus ? p.rows : p.cols).reduce((s, x) => s + (x.minus ? x.v : 0), 0) * (c.minus ? c.v : r.v) : c.v * r.v)}`;
         const d = 0.25 + 0.35 * k++;
         return (
           <g key={`${i}-${j}`} className={`tc-cell ${minus ? "minus" : back ? "c" : toneOf(i, j, one || p.cols.length === 1)}`} style={fade(go, d)}>
@@ -63,13 +64,13 @@ function Strips({ p, go }: { p: Of<"strips"> } & Go) {
     </div>
   );
   return (
-    <div className="tc-cols" role="img" aria-label={`${p.whole} en ${p.k} partes iguales de ${p.each}`}>
+    <div className={`tc-cols${p.k > 10 ? " many" : ""}`} role="img" aria-label={`${p.whole} en ${p.k} partes iguales de ${p.each}`}>
       <span className="tc-cap" style={fade(go, 0)}>{p.whole}</span>
       <div className="tc-brace" style={fade(go, 0.1)} />
       <div className="tc-strips">
-        {Array.from({ length: p.k }, (_, i) => <i key={i} className={i < p.lit ? "on" : ""} style={rise(go, 0.3 + i * 0.1)} />)}
+        {Array.from({ length: p.k }, (_, i) => <i key={i} className={i < p.lit ? "on" : ""} style={rise(go, 0.3 + (i * Math.min(1, 8 / p.k)) / 10)} />)}
       </div>
-      <div className="tc-under" style={{ ...fade(go, 0.5 + p.k * 0.1), width: `${Math.max(34, (p.lit / p.k) * 100)}%` }}>
+      <div className="tc-under" style={{ ...fade(go, 0.5 + Math.min(8, p.k) * 0.1), width: p.k > 10 ? "auto" : `${Math.max(34, (p.lit / p.k) * 100)}%` }}>
         <b>{p.lit > 1 ? p.total : p.each}</b>
         <small>{p.lit > 1 ? `${p.lit} de ${p.k}, ${p.each} cada una` : `1 de ${p.k} partes`}</small>
       </div>
@@ -191,6 +192,28 @@ function Bar({ p, go }: { p: Of<"bar"> } & Go) {
   );
 }
 
+// ---------------------------------------------------------------- dobles: 2ᵖ · 2ᵠ
+
+function Dobles({ p, go }: { p: Of<"dobles"> } & Go) {
+  const total = p.minus ? p.p : p.p + p.q, left = p.minus ? p.p - p.q : total;
+  const tone = (i: number) => (p.minus ? (i < left ? "a" : "gone") : i < p.p ? "a" : "b");
+  const rows = Array.from({ length: Math.ceil(total / 10) }, (_, r) => Array.from({ length: Math.min(10, total - r * 10) }, (_, i) => r * 10 + i));
+  return (
+    <div className="tc-dobles" role="img" aria-label={p.minus ? `${p.p} dobles menos ${p.q}: quedan ${left}` : `${p.p} dobles y ${p.q} más: ${total}`}>
+      <div className="tc-key">
+        <span style={rise(go, 0.1)}><i className="a" /><small>{p.p} dobles</small><b>{fmt(2 ** p.p)}</b></span>
+        <span style={rise(go, 0.4)}><i className={p.minus ? "minus" : "b"} /><small>{p.minus ? `quitas ${p.q}` : `${p.q} dobles`}</small><b>{p.minus ? "÷ " : ""}{fmt(2 ** p.q)}</b></span>
+      </div>
+      {rows.map((r, k) => (
+        <div key={k} className="tc-drow">
+          {r.map((i) => <i key={i} className={tone(i)} style={fade(go, 0.3 + i * 0.09)}>×2</i>)}
+        </div>
+      ))}
+      <b className="tc-cap" style={fade(go, 0.5 + total * 0.09)}>{left} {left === 1 ? "doble" : "dobles"} = {left > 10 ? `1.024 × ${fmt(2 ** (left - 10))}` : fmt(2 ** left)}</b>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- cadena
 
 function Chain({ p, go }: { p: Of<"chain"> } & Go) {
@@ -217,6 +240,7 @@ export function CuentaPic({ pic }: { pic: Pic }) {
       case "bite": return <Bite p={pic} go={go} />;
       case "jumps": return <Jumps p={pic} go={go} />;
       case "bar": return <Bar p={pic} go={go} />;
+      case "dobles": return <Dobles p={pic} go={go} />;
       case "chain": return <Chain p={pic} go={go} />;
     }
   };
