@@ -225,11 +225,11 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - 7 tipos de dibujo animado con los números de la cuenta (`src/ui/CuentaPic.tsx`).
 - Botón a la lección (o a la ficha de la tabla) y vuelta a la misma cuenta.
 
-**Verificado:** 606 tests (+54) y build. Unas 93.000 cuentas: cada ruta contra el resultado y cada igualdad de los pasos evaluada con código (todos los productos hasta 99 × 99, sumas y restas de hasta 3 cifras, divisiones por 1 a 99, porcentajes y 30.000 al azar con decimales y ceros). Unas 35 cuentas vistas en Chromium en 375 y 390 px, en oscuro y claro.
+**Verificado:** 606 tests (+54) y build. Unas 93.000 cuentas: cada ruta contra el resultado y cada igualdad de los pasos evaluada con código (todos los productos hasta 99 × 99; muestras de sumas y restas de hasta 3 cifras, divisiones por 1 a 99 y porcentajes; 30.000 al azar con decimales y ceros). Unas 35 cuentas vistas en Chromium en 375 y 390 px, en oscuro y claro.
 
 **Decisiones**
 - El esfuerzo es un conteo de pasos, no segundos, y la pantalla lo dice.
-- La ruta más corta contada difiere del árbol "¿Qué técnica uso?" en cerca de 4 de cada 10 productos de 2 × 2 cifras, casi siempre por 1 o 2 pasos: el árbol es una regla rápida, esto cuenta. No se tocó el árbol.
+- La ruta más corta contada difiere del árbol "¿Qué técnica uso?" en cerca de 4 de cada 10 productos de 2 × 2 cifras, muchas veces por 1 o 2 pasos: el árbol es una regla rápida, esto cuenta. No se tocó el árbol.
 - La compensación en × es la más corta en 1 de cada 6 productos de 2 × 2 cifras.
 - No registra respuestas ni mueve el repaso. Las últimas cuentas no se guardan al cerrar la app.
 
