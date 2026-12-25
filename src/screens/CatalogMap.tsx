@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import catalogJson from "../content/techniques.json";
 import { LESSONS } from "../content/lessons";
 import type { Lesson } from "../content/lessons/types";
-import { ARSENAL_OF, BRANCH_ICON } from "../content/learn";
+import { ARSENAL_OF, BRANCH_ICON, TAUGHT_IN } from "../content/learn";
 import { LEVEL_NAME, catalogSections, exampleLines, levelCounts, type Catalog, type CatalogTechnique } from "../core/catalog";
 import { tierOf } from "../core/facts";
 import { tierProgress } from "../core/session";
@@ -16,6 +16,8 @@ import { Ring } from "../ui/Ring";
 
 const CATALOG = catalogJson as Catalog;
 const LESSON_OF = new Map<string, Lesson>(LESSONS.map((l) => [l.techniqueId, l]));
+/** La lección de otra técnica donde ya se aprende esta. */
+const insideOf = (id: string): Lesson | undefined => { const x = TAUGHT_IN[id]; return x && LESSONS.find((l) => l.id === x.lesson); };
 
 interface Props {
   progress: Progress;
@@ -38,6 +40,7 @@ export function CatalogMap({ progress, now, onTechnique, onArsenal }: Props) {
   const total = CATALOG.techniques.length;
   const withLesson = LESSON_OF.size;
   const learned = LESSONS.filter((l) => progress.lessons[l.id]).length;
+  const elsewhere = new Set([...Object.keys(TAUGHT_IN), ...Object.keys(ARSENAL_OF)].filter((id) => !LESSON_OF.has(id))).size;
 
   const toggle = (code: string) => {
     const n = new Set(open);
@@ -63,11 +66,13 @@ export function CatalogMap({ progress, now, onTechnique, onArsenal }: Props) {
         <div className="map-bar" aria-hidden="true">
           <i className="m-learned" style={{ width: `${(learned / total) * 100}%` }} />
           <i className="m-lesson" style={{ width: `${((withLesson - learned) / total) * 100}%` }} />
+          <i className="m-inside" style={{ width: `${(elsewhere / total) * 100}%` }} />
         </div>
         <div className="legend">
           <span><i className="m-learned" />{learned} aprendidas</span>
           <span><i className="m-lesson" />{withLesson - learned} con lección</span>
-          <span><i className="m-ref" />{total - withLesson} para leer</span>
+          <span><i className="m-inside" />{elsewhere} dentro de otra</span>
+          <span><i className="m-ref" />{total - withLesson - elsewhere} para leer</span>
         </div>
       </div>
 
@@ -153,6 +158,10 @@ export function CatalogMap({ progress, now, onTechnique, onArsenal }: Props) {
           t={ref}
           progress={progress}
           onClose={() => setRef(null)}
+          onLesson={(id) => {
+            setRef(null);
+            onTechnique(id);
+          }}
           onArsenal={() => {
             setRef(null);
             onArsenal();
@@ -178,6 +187,7 @@ function TechRow({ t, progress, now, onTap }: { t: CatalogTechnique; progress: P
     tag = "Arsenal";
   } else {
     lead = <span className="lvl-badge num">N{t.level}</span>;
+    if (insideOf(t.id)) tag = "Incluida";
   }
   return (
     <button className={`tech-row${l || tier ? "" : " ref"}`} onClick={onTap}>
@@ -194,10 +204,11 @@ function TechRow({ t, progress, now, onTap }: { t: CatalogTechnique; progress: P
   );
 }
 
-function RefSheet({ t, progress, onClose, onArsenal }: { t: CatalogTechnique; progress: Progress; onClose: () => void; onArsenal: () => void }) {
+function RefSheet({ t, progress, onClose, onLesson, onArsenal }: { t: CatalogTechnique; progress: Progress; onClose: () => void; onLesson: (id: string) => void; onArsenal: () => void }) {
   const branch = CATALOG.branches.find((b) => b.code === t.branch)!;
   const tier = ARSENAL_OF[t.id];
   const share = tier ? tierProgress(progress.items, tier).share : 0;
+  const inside = insideOf(t.id);
   return (
     <>
       <div className="sheet-bg" onClick={onClose} />
@@ -224,8 +235,16 @@ function RefSheet({ t, progress, onClose, onArsenal }: { t: CatalogTechnique; pr
             <p className="small muted">Se entrena como hechos en el Arsenal: {tierOf(tier).name}, {Math.round(share * 100)}% consolidado.</p>
             <button className="btn block" onClick={onArsenal}>Practicar en el Arsenal</button>
           </>
+        ) : inside ? (
+          <>
+            <div className="ref-inside">
+              <span className="num">{inside.icon}</span>
+              <span><small>Se aprende en</small><b>{inside.title}</b><em>{TAUGHT_IN[t.id].note}</em></span>
+            </div>
+            <button className="btn block" onClick={() => onLesson(inside.id)}>Ir a la lección</button>
+          </>
         ) : (
-          <p className="small muted ref-status">Todavía sin lección. Por ahora es una ficha para leer y probar a mano: el ejemplo está verificado.</p>
+          <p className="small muted ref-status">Ficha para leer y probar a mano: el ejemplo está verificado. No tiene lección porque en la vida diaria casi no se usa de cabeza.</p>
         )}
         <button className="btn block ghost" onClick={onClose}>Cerrar</button>
       </div>

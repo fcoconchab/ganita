@@ -983,6 +983,7 @@ p { margin: 0; }
 .map-bar i { display: block; height: 100%; }
 .m-learned { background: var(--r-fluido); }
 .m-lesson { background: var(--accent); opacity: .55; }
+.m-inside { background: color-mix(in srgb, var(--sky) 55%, var(--surface)); }
 .m-ref { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); }
 .map-summary .legend i.m-lesson { opacity: .55; }
 
@@ -1036,6 +1037,12 @@ p { margin: 0; }
 .ref-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .ref-tags .pill { align-self: auto; }
 .ref-note, .ref-status { line-height: 1.45; }
+.ref-inside { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+.ref-inside > .num { display: grid; place-items: center; height: 52px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 32%, var(--surface)); font-size: 18px; font-weight: 600; white-space: nowrap; }
+.ref-inside > span + span { display: grid; gap: 2px; }
+.ref-inside small { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.ref-inside b { font-size: 17px; line-height: 1.25; }
+.ref-inside em { font-style: normal; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
 .rama-icon.one { font-size: 24px; }
 /* qué enseña cada lección: hasta 2 líneas, sin cortar con "…" en la primera */
 .node-text .node-what { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
@@ -2685,3 +2692,77 @@ button.hd-tile:disabled { opacity: .35; }
 .fm-order small { font-size: 14px; color: var(--ink-2); }
 .fm-order .on small { color: var(--ink); }
 .fm-order b { font-size: 26px; font-weight: 550; line-height: 1.2; }
+
+/* ---------- anclas y crecimiento (hito C·5) ---------- */
+.problem .pow.in { margin-left: 0; vertical-align: super; line-height: 0; }
+.fm-big.an-mid { font-size: 27px; }
+.an-sup { font-size: .62em; line-height: 0; vertical-align: .55em; }
+.an-exp { font-size: 11px; }
+.an-skyt { fill: var(--sky); font-weight: 600; }
+.nline .an-thick { stroke-width: 3; }
+/* cuatro cuartos: uno se va */
+.an-quarters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 320px; }
+.an-quarters > div { display: grid; justify-items: center; gap: 8px; padding: 12px 6px 8px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+.an-quarters > .off { background: none; box-shadow: inset 0 0 0 2px var(--bad); }
+.an-quarters > .off b { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 2px; }
+.an-quarters > .off i { background: var(--bad-soft); }
+.an-quarters span { display: grid; grid-template-columns: repeat(3, 11px); gap: 5px; }
+.an-quarters i { height: 11px; border-radius: 99px; background: var(--accent); transition: background .4s; }
+.an-quarters b { font-size: 30px; font-weight: 500; line-height: 1.1; }
+/* mitades de mitades */
+.an-bars { display: grid; gap: 9px; width: 100%; max-width: 330px; }
+.an-bars > div { display: grid; grid-template-columns: 48px minmax(0, 1fr) 68px; align-items: center; gap: 10px; }
+.an-bars b { font-size: 21px; font-weight: 550; text-align: right; }
+.an-bars span { height: 26px; border-radius: 8px; background: var(--bg-2); overflow: hidden; }
+.an-bars i { display: block; height: 100%; border-radius: 8px; background: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+.an-bars em { font-style: normal; font-size: 20px; color: var(--ink-2); }
+.an-bars .on i { background: var(--accent); }
+.an-bars .on em { color: var(--accent); font-weight: 600; }
+.an-tile { fill: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.an-tile.dim { fill: color-mix(in srgb, var(--ink-3) 34%, var(--surface)); }
+.an-over { fill: var(--bad); }
+.an-goal { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+.an-pairs { display: grid; gap: 7px; width: 100%; max-width: 320px; }
+.an-pairs > div { display: grid; grid-template-columns: minmax(0, 1fr) min(40px, 9.5vw) minmax(0, 1fr); align-items: center; }
+.an-pairs span, .an-pairs b { display: flex; justify-content: space-between; align-items: baseline; padding: 7px min(12px, 2.4vw); border-radius: 12px; font-size: min(22px, 5.6vw); font-weight: 500; }
+.an-pairs span { background: var(--surface-2); }
+.an-pairs b { background: color-mix(in srgb, var(--accent) 32%, var(--surface)); }
+.an-pairs small { font-size: min(15px, 3.9vw); color: var(--ink-2); }
+.an-pairs b small { color: var(--ink); }
+.an-pairs i { text-align: center; font-style: normal; font-size: 15px; color: var(--ink-2); }
+/* dobles */
+.an-dot.acc { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+.an-dot.sky { fill: color-mix(in srgb, var(--sky) 45%, var(--surface)); }
+.an-x2 { fill: var(--ink); font-family: var(--display); font-size: 12px; font-weight: 650; }
+.an-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 310px; }
+.an-cells > span { display: grid; justify-items: center; padding: 8px 4px 7px; border-radius: 13px; background: var(--surface-2); }
+.an-cells > .on { background: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+.an-cells small { font-size: 16px; color: var(--ink-2); }
+.an-cells .on small { color: var(--ink); }
+.an-cells b { font-size: 26px; font-weight: 550; line-height: 1.2; }
+.an-ladder { display: grid; gap: 7px; width: 100%; max-width: 330px; }
+.an-ladder > div { display: grid; grid-template-columns: min(58px, 13.5vw) minmax(0, 1fr) auto; align-items: center; gap: min(10px, 2vw); padding: 8px min(14px, 2.8vw); border-radius: 13px; background: var(--surface-2); }
+.an-ladder b { font-size: 26px; font-weight: 550; color: var(--accent); }
+.an-ladder span { font-size: min(21px, 4.9vw); white-space: nowrap; }
+.an-ladder em { font-style: normal; font-family: var(--body); font-size: min(13px, 3.4vw); font-weight: 750; color: var(--ink-2); white-space: nowrap; }
+/* crecimiento compuesto */
+.an-terms { display: grid; gap: 12px; width: 100%; max-width: 320px; }
+.an-terms > div { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; align-items: baseline; gap: 5px 10px; }
+.an-terms small { font-family: var(--body); font-size: 13.5px; font-weight: 750; color: var(--ink-2); }
+.an-terms em { font-style: normal; font-size: 18px; color: var(--ink-2); white-space: nowrap; }
+.an-terms b { font-size: 25px; font-weight: 550; }
+.an-terms span { grid-column: 1 / -1; height: 14px; border-radius: 6px; background: var(--bg-2); overflow: hidden; }
+.an-terms i { display: block; height: 100%; min-width: 0; border-radius: 6px; background: var(--accent); }
+.an-terms i.sky { background: var(--sky); }
+.an-terms i.good { background: var(--good); }
+.an-year { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+.an-table { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 300px; text-align: center; }
+.an-table small { font-family: var(--body); font-size: 13px; font-weight: 750; color: var(--ink-2); }
+.an-table b, .an-table span { padding: 5px 0; border-radius: 10px; font-size: 23px; font-weight: 550; line-height: 1.25; }
+.an-table b { background: var(--surface-2); }
+.an-table .sky { background: color-mix(in srgb, var(--sky) 28%, var(--surface)); }
+.an-table .good { background: color-mix(in srgb, var(--good) 28%, var(--surface)); }
+/* una UF, de a un dólar */
+.an-tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 310px; }
+.an-tiles i { display: grid; place-items: center; height: 27px; border-radius: 7px; background: color-mix(in srgb, var(--good) 40%, var(--surface)); font-style: normal; font-size: 15px; font-weight: 600; }
+.an-tiles .part { width: 60%; background: var(--accent); }

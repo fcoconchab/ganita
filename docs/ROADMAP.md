@@ -47,9 +47,9 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | D | **Aprender y dominio** | Aprender con Ruta en 7 tramos, lente Herramientas por operación y filtros de meta · ficha de técnica con escalera de 5 peldaños (Aprendida, Fijada, Fluida, Automática, Máquina) · Hoy intercala sin etiqueta y muestra la ruta más corta · lo nuevo de a uno · paso Compara rutas · reloj que se gana | Construido · Aprender por tramos y herramientas, ficha de técnica, escalera, repaso intercalado con ruta, Compara rutas; falta probar en iPhone y 3 días de uso · ficha abajo |
 | M | **Retener números** | Lecciones Decir y soltar y Bloques de 3 cifras · modo Pizarra que se borra · ejercicio Guarda y calcula | Construido · 2 lecciones, Pizarra que se borra y Guarda y calcula; falta probar en iPhone y 3 días de uso · ficha abajo |
 | S | **Show del cuadrado mágico** (22-12) | El público da un número del 34 al 999 y armas un 4 × 4 donde todo suma ese número · recorrido del 1 al 16 en 3 vueltas · lección de 6 pasos · ensayo con récord · con público, en pantalla o en papel | Publicado (PR 35) · falta iPhone y hacerlo ante una persona · ficha abajo |
-| T | **Tu cuenta** (25-12) | Escribes una cuenta real y ves la ruta más corta de cabeza · el porqué dibujado con tus números · las otras rutas comparadas · enlace a la lección · si cuesta, la aproximación con su error | Construido, PR abierto · falta iPhone y 3 días de uso · ficha abajo |
+| T | **Tu cuenta** (25-12) | Escribes una cuenta real y ves la ruta más corta de cabeza · el porqué dibujado con tus números · las otras rutas comparadas · enlace a la lección · si cuesta, la aproximación con su error | Construido, PR 44 abierto · falta iPhone y 3 días de uso · ficha abajo |
 | R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
-| C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma. Van 89 de 142 | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: PR abierto · falta iPhone · ficha abajo |
+| C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma · C·5: 7 de anclas y crecimiento, y 18 enlazadas a la lección que las enseña. Quedan 96 de 142 con lección propia | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: publicado (PR 42) · C·5: publicado (PR 43) · con ella se cierra el catálogo · falta iPhone · ficha abajo |
 
 ### Ficha del hito C · Catálogo con lección
 
@@ -62,16 +62,17 @@ Lo pidió Francisco el 23-12-2026 ("avancemos en el catálogo de técnicas con l
 | **C·1 · Cuentas de todos los días** | Sumar desde la izquierda · parejas redondas · sumar con una base y promedios · ÷5, ÷25, ÷125 · divisor terminado en 5 · cancelar antes · doblar y dividir · ×15 y ×1,5 · multiplicar por casi redondo · mismas decenas que suman 10 | Publicado (PR 39) |
 | **C·2 · Finanzas cortas y estimación** | x% de y al revés · puntos o % · dos cambios seguidos · volver al punto de partida · markup y margen · P/E y rendimiento · renta perpetua (Gordon) · raíz cuadrada aproximada · crecer poco varios años | Publicado (PR 40) |
 | **C·3 · Reuniones y vida diaria** | Contar hacia arriba (vueltos y horas) · % de un % · puntos base · por persona y al mes · velocidad media y trabajo en conjunto · tamaño de un mercado · comparar fracciones · redondear parejo | Publicado (PR 41) |
-| **C·4 · Números con forma** | Factorizar · base 50, 200 o 1.000 · mismas decenas · cuadrados cerca de 50 y de 100 · raíz cuadrada exacta · divisibilidad · séptimos | PR abierto |
-| C·5 · Última tanda útil | Recíprocos hasta 1/20 · potencias de 2 y 2¹⁰ ≈ 10³ · crecimiento compuesto binomial · interpolación · UF a dólares · múltiplos ancla · enlazar las 18 que ya se enseñan en otra lección | Propuesta, decide Francisco |
+| **C·4 · Números con forma** | Factorizar · base 50, 200 o 1.000 · mismas decenas · cuadrados cerca de 50 y de 100 · raíz cuadrada exacta · divisibilidad · séptimos | Publicado (PR 42) |
+| **C·5 · Anclas y crecimiento** | ×12 y ×75 · recíprocos de 1/11 a 1/19 · potencias de 2 · 2¹⁰ ≈ 10³ · interpolar · crecimiento compuesto · UF a dólares · las 18 que ya se enseñan en otra lección llevan a ella desde el Mapa | Publicado (PR 43) |
 
-**Las 53 que quedan sin lección propia (23-12):**
+**Con C·5 se cierra el catálogo.** Francisco lo decidió el 25-12 ("Una tanda más y cerramos").
+
+**Las 46 que quedan sin lección propia:**
 
 | Grupo | Cuántas | Cuáles |
 |---|---|---|
 | Ya se entrenan en el Arsenal | 3 | Tablas del 1 al 9 · cuadrados (hasta 30) · cubos |
-| Ya se enseñan en otra lección | 18 | Complementos, notación de ceros, notación científica, escalera de nombres, dividir magnitudes, anualizar, fracciones y decimales, cancelar, promedio por desviaciones, LTV/CAC, rentabilidad anualizada, último dígito, cantidad de dígitos, segunda vía, close-together, 3 dígitos en 5, 3 × 3 con parciales, fechas por códigos |
-| Valen la pena para tus metas | 7 | Las de C·5 |
+| Ya se enseñan en otra lección (el Mapa lleva a ella) | 18 | Complementos, notación de ceros, notación científica, escalera de nombres, dividir magnitudes, anualizar, fracciones y decimales, cancelar, promedio por desviaciones, LTV/CAC, rentabilidad anualizada, último dígito, cantidad de dígitos, segunda vía, close-together, 3 dígitos en 5, 3 × 3 con parciales, fechas por códigos |
 | Para pruebas (PAES, GMAT, GRE) | 4 | Primos engañosos, ternas pitagóricas, último dígito de potencias, constantes |
 | Logaritmos y Newton: precisión que casi no se pide de cabeza | 7 | Log de 2, 3 y 7, por descomposición, cifras de una potencia, raíz n-ésima, ln y eˣ, tasa continua, Newton |
 | Solo exhibición o competencia | 14 | Ábaco (3) y dedos, columnas largas, Trachtenberg y UT, 8 × 8, dúplex, cubos por binomio, ÷9 acumulado, división flag, 1/19, raíz cifra a cifra, raíces altas |

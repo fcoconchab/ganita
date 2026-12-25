@@ -128,6 +128,7 @@ export function spokenText(text: string, millions = false): string {
   return tidy(
     replaced
       .replace(/\bP\/E\b/g, "pe e")
+      .replace(/m²/g, "metros cuadrados")
       .replace(/\ben %/gi, "en porcentaje")
       .replace(/%/g, " por ciento")
       .replace(/×/g, " por ")
@@ -147,6 +148,8 @@ const OP_WORD: Partial<Record<Op | string, string>> = { "×": "por", "+": "más"
 
 const ROOT_WORD: Record<number, string> = { 2: "raíz cuadrada de", 3: "raíz cúbica de", 4: "raíz cuarta de", 5: "raíz quinta de" };
 
+const powWords = (a: number, b: number) => `${numberWords(a)} ${b === 2 ? "al cuadrado" : b === 3 ? "al cubo" : b === 5 ? "a la quinta" : `elevado a ${intWords(b)}`}`;
+
 /** Una pieza del enunciado en palabras (un número seguido de "mil" o "millones" lo resuelve `phraseOf`). */
 function partWords(p: PromptPart, millions: boolean): string {
   if (typeof p === "string") return spokenText(p, millions);
@@ -155,6 +158,7 @@ function partWords(p: PromptPart, millions: boolean): string {
   if ("br" in p) return ",";
   if ("board" in p) return ""; // la grilla no se dice: la lección no entra a De oído
   if ("rad" in p) return `${ROOT_WORD[p.n] ?? `raíz de índice ${intWords(p.n)} de`} ${numberWords(p.rad)}`;
+  if ("pow" in p) return powWords(Number(p.pow[0]), Number(p.pow[1]));
   return fractionWords(p.frac[0], p.frac[1]);
 }
 
@@ -181,7 +185,7 @@ export function phraseOf(q: Speakable): string {
   const d = q.display;
   if (!d) {
     if (q.op === "²") return `${numberWords(q.a)} al cuadrado`;
-    if (q.op === "^") return `${numberWords(q.a)} ${q.b === 2 ? "al cuadrado" : q.b === 3 ? "al cubo" : q.b === 5 ? "a la quinta" : `elevado a ${intWords(q.b)}`}`;
+    if (q.op === "^") return powWords(q.a, q.b);
     if (q.op === "√") return `${ROOT_WORD[q.b] ?? "raíz de"} ${numberWords(q.a)}`;
     const right = numberWords(q.b);
     return `${numberWords(q.a)} ${timesWord(q.op ?? "×", right)} ${right}`;

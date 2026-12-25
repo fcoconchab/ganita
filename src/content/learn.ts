@@ -14,6 +14,7 @@ import { escondidoSteps, filtroSteps, nueveSteps, onceSteps } from "../core/veri
 import { cellSteps } from "../core/magico";
 import { baseSumSteps, cancelSteps, casixSteps, div35Steps, div5Steps, doblarSteps, izqSteps, listaSteps, suma10Steps, x15Steps } from "../core/cuentas";
 import { base50Steps, cua100Steps, cua50Steps, diviSteps, factoresSteps, mismaSteps, raiz2Steps, septSteps } from "../core/forma";
+import { anclaSteps, binomSteps, dosdiezSteps, interpSteps, pot2Steps, recipSteps, ufusdSteps } from "../core/anclas";
 import { arribaSteps, comparaSteps, fermiSteps, pbSteps, pctpctSteps, percapSteps, sentidoSteps, velmedSteps } from "../core/diarias";
 import { gordonSteps, linealSteps, peSteps, precioSteps, puntosSteps, raizapSteps, sucesivosSteps, volverSteps, vueltaSteps } from "../core/cortas";
 import {
@@ -63,17 +64,17 @@ export interface LessonMeta {
 export const META: Record<string, LessonMeta> = {
   a2: { tramo: 1, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: decena + unidades, y desde 20", confuses: [] },
   x11: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Trachtenberg", confuses: ["x9"] },
-  x5: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: ×25 es ÷4 y ×100", confuses: ["div", "x15", "div5"] },
+  x5: { tramo: 1, op: "mult", goals: ["diario", "entrevista"], origin: "Clásico: ×25 es ÷4 y ×100", confuses: ["div", "x15", "div5", "ancla"] },
   x9: { tramo: 1, op: "mult", goals: ["diario"], origin: "Trachtenberg", confuses: ["x11", "casix"] },
   sq5: { tramo: 1, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["dsq", "sq2", "suma10"] },
-  x15: { tramo: 1, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: 15 es 10 y su mitad", confuses: ["x5", "doblar"] },
+  x15: { tramo: 1, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: 15 es 10 y su mitad", confuses: ["x5", "doblar", "ancla"] },
   izq: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin: de izquierda a derecha", confuses: ["comp", "arriba"] },
   lista: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: cambiar el orden", confuses: ["base"] },
   base: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Estadística: el promedio con una base supuesta", confuses: ["lista", "mezcla", "velmed"] },
   div5: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: el espejo de ×5, ×25 y ×125", confuses: ["x5", "div35"] },
   div35: { tramo: 2, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: doblar los dos", confuses: ["div5", "div", "doblar"] },
   cancela: { tramo: 2, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: simplificar antes de multiplicar", confuses: ["div", "compara", "divi"] },
-  doblar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Egipto antiguo: multiplicar doblando", confuses: ["x15", "div35", "casix", "factores"] },
+  doblar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Egipto antiguo: multiplicar doblando", confuses: ["x15", "div35", "casix", "factores", "ancla", "pot2"] },
   casix: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin: el método de la resta", confuses: ["doblar", "dist", "x9"] },
   suma10: { tramo: 4, op: "mult", goals: ["diario", "shows"], origin: "Védico, sutra Ekādhikena (uno más que el anterior)", confuses: ["sq5", "dsq", "misma"] },
   comp: { tramo: 2, op: "suma", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["complemento", "izq", "arriba"] },
@@ -81,7 +82,7 @@ export const META: Record<string, LessonMeta> = {
   dist: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas", "shows"], origin: "Benjamin (de izquierda a derecha)", confuses: ["nik", "soltar", "cruz", "casix", "factores"] },
   soltar: { tramo: 2, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Benjamin (decir los parciales en voz alta)", confuses: ["dist"] },
   div: { tramo: 2, op: "div", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico", confuses: ["frac", "x5", "mag", "propina", "be", "casi", "div35", "cancela", "septimos"] },
-  frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div", "compara", "septimos"] },
+  frac: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "div", "compara", "septimos", "recip"] },
   pct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Banquero", confuses: ["var", "frac", "tot", "mezcla", "vuelta", "pctpct", "pb"] },
   var: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Banquero", confuses: ["pct", "meta", "sucesivos", "puntos"] },
   bloques: { tramo: 3, op: "mag", goals: ["diario", "entrevista", "finanzas"], origin: "Memoria: agrupar de a 3 (como un teléfono)", confuses: ["mag"] },
@@ -102,8 +103,8 @@ export const META: Record<string, LessonMeta> = {
   markup: { tramo: 6, op: "dec", goals: ["diario", "entrevista", "finanzas"], origin: "Comercio: recargo sobre el costo o margen sobre el precio", confuses: ["volver", "tot", "be"] },
   pe: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Bolsa: el inverso del múltiplo (Graham lo comparaba con los bonos)", confuses: ["gordon", "payback"] },
   gordon: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Gordon y Shapiro, 1956: flujo ÷ (tasa − crecimiento)", confuses: ["pe", "presente"] },
-  raizap: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Herón de Alejandría: un paso de su método para raíces", confuses: ["ajuste", "raiz2"] },
-  lineal: { tramo: 5, op: "est", goals: ["diario", "entrevista", "finanzas"], origin: "Newton: los primeros términos del binomio", confuses: ["r72", "sucesivos"] },
+  raizap: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Herón de Alejandría: un paso de su método para raíces", confuses: ["ajuste", "raiz2", "interp"] },
+  lineal: { tramo: 5, op: "est", goals: ["diario", "entrevista", "finanzas"], origin: "Newton: los primeros términos del binomio", confuses: ["r72", "sucesivos", "binom"] },
   arriba: { tramo: 2, op: "suma", goals: ["diario", "entrevista"], origin: "Clásico de los cajeros: dar el vuelto contando", confuses: ["complemento", "izq", "comp"] },
   pctpct: { tramo: 3, op: "pct", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: la fracción de una fracción", confuses: ["pct", "ve", "sucesivos"] },
   pb: { tramo: 3, op: "pct", goals: ["entrevista", "finanzas"], origin: "Mercados de renta fija: 1 punto base es 0,01%", confuses: ["puntos", "pct"] },
@@ -119,7 +120,14 @@ export const META: Record<string, LessonMeta> = {
   cua100: { tramo: 4, op: "mult", goals: ["shows"], origin: "Védico, sutra Yavadunam: lo que falte, quítalo otra vez", confuses: ["nik", "cua50", "sq3"] },
   raiz2: { tramo: 0, op: "raiz", goals: ["shows", "entrevista"], origin: "Shows", confuses: ["raizap", "cubica"] },
   divi: { tramo: 2, op: "div", goals: ["diario", "entrevista"], origin: "Clásico; la del 7, de Nugmanov", confuses: ["cancela", "factores"] },
-  septimos: { tramo: 3, op: "div", goals: ["shows", "entrevista", "finanzas"], origin: "Clásico: el número cíclico 142857", confuses: ["frac", "div"] },
+  septimos: { tramo: 3, op: "div", goals: ["shows", "entrevista", "finanzas"], origin: "Clásico: el número cíclico 142857", confuses: ["frac", "div", "recip"] },
+  ancla: { tramo: 1, op: "mult", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: 75 es tres cuartos de 100 y 12 son 10 y 2", confuses: ["x15", "x5", "doblar"] },
+  recip: { tramo: 3, op: "div", goals: ["entrevista", "finanzas"], origin: "Clásico: la tabla de recíprocos de los banqueros", confuses: ["frac", "septimos"] },
+  pot2: { tramo: 4, op: "mult", goals: ["entrevista", "shows"], origin: "La leyenda del ajedrez: un grano que se dobla en cada casilla", confuses: ["dosdiez", "doblar"] },
+  dosdiez: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Informática: el kilo de 1.024", confuses: ["pot2", "r72"] },
+  interp: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Tablas antiguas: leer entre dos renglones", confuses: ["raizap"] },
+  binom: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Newton y Nugmanov: los tres primeros términos del binomio", confuses: ["lineal", "r72", "cagr"] },
+  ufusd: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: el cociente entre la UF y el dólar del día", confuses: ["uf", "dolar"] },
   dos: { tramo: 5, op: "est", goals: ["diario", "entrevista", "finanzas"], origin: "Clásico: dos cifras significativas", confuses: ["ajuste", "sentido"] },
   ajuste: { tramo: 5, op: "est", goals: ["entrevista", "finanzas"], origin: "Clásico: el error medido contra el número redondo", confuses: ["dos", "casi", "raizap", "sentido"] },
   casi: { tramo: 5, op: "est", goals: ["entrevista", "finanzas", "diario"], origin: "Clásico: si el divisor baja, el resultado sube", confuses: ["ajuste", "div"] },
@@ -128,8 +136,8 @@ export const META: Record<string, LessonMeta> = {
   nueve: { tramo: 5, op: "ver", goals: ["finanzas", "diario", "entrevista", "shows"], origin: "India y mundo árabe, siglo X: sacar los nueves", confuses: ["once", "escondido"] },
   once: { tramo: 5, op: "ver", goals: ["finanzas", "diario"], origin: "Nugmanov: suma alternada desde la derecha", confuses: ["nueve"] },
   escondido: { tramo: 5, op: "ver", goals: ["shows"], origin: "Show clásico con la prueba del 9", confuses: ["nueve"] },
-  r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente", "lineal"] },
-  cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic"] },
+  r72: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista", "diario"], origin: "Luca Pacioli ya la usaba en 1494; 72 por sus divisores", confuses: ["cagr", "presente", "lineal", "dosdiez", "binom"] },
+  cagr: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "La regla del 72 leída al revés", confuses: ["r72", "moic", "binom"] },
   moic: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Private equity: múltiplo del capital (MOIC) y su TIR", confuses: ["cagr", "evpat"] },
   be: { tramo: 6, op: "fin", goals: ["finanzas", "entrevista"], origin: "Contabilidad de costos: margen de contribución", confuses: ["div", "elast", "payback", "markup"] },
   tot: { tramo: 6, op: "dec", goals: ["entrevista", "finanzas", "diario"], origin: "Regla de tres, dicha en dos pasos", confuses: ["pct", "meta", "markup"] },
@@ -146,8 +154,8 @@ export const META: Record<string, LessonMeta> = {
   iva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: IVA de 19% (desde octubre de 2003)", confuses: ["siniva"] },
   siniva: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: el neto son 100 de cada 119", confuses: ["iva"] },
   propina: { tramo: MUNDO, op: "plata", goals: ["diario"], origin: "Chile: el 10% sugerido de la mesa", confuses: ["div"] },
-  uf: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: UF diaria del SII", confuses: ["dolar"] },
-  dolar: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Banco Central: dólar observado", confuses: ["uf"] },
+  uf: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Chile: UF diaria del SII", confuses: ["dolar", "ufusd"] },
+  dolar: { tramo: MUNDO, op: "plata", goals: ["diario", "finanzas"], origin: "Banco Central: dólar observado", confuses: ["uf", "ufusd"] },
   tasa: { tramo: MUNDO, op: "plata", goals: ["finanzas", "entrevista"], origin: "Interés compuesto: 66 pares de meses", confuses: ["real"] },
   real: { tramo: MUNDO, op: "plata", goals: ["finanzas", "entrevista"], origin: "Irving Fisher (1930)", confuses: ["tasa"] },
 };
@@ -190,6 +198,7 @@ export interface TreeRow {
 /** Preguntas en orden: la primera que calza es la ruta más corta. La última es la red de seguridad. */
 export const TREES: Record<OpId, TreeRow[]> = {
   mult: [
+    { q: "¿Algo se dobla varias veces seguidas?", lesson: "pot2", ex: "1.024 × 8 = 8.192" },
     { q: "¿Uno es 5, 25 o 125?", lesson: "x5", ex: "48 × 25 = 1.200" },
     { q: "¿Uno es 9 o 99?", lesson: "x9", ex: "72 × 99 = 7.128" },
     { q: "¿Uno es 11?", lesson: "x11", ex: "72 × 11 = 792" },
@@ -199,6 +208,7 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Los dos están cerca de 100?", lesson: "nik", ex: "97 × 96 = 9.312" },
     { q: "¿Mismas decenas y unidades que suman 10?", lesson: "suma10", ex: "43 × 47 = 2.021" },
     { q: "¿Están a la misma distancia de un redondo?", lesson: "dsq", ex: "47 × 53 = 2.491" },
+    { q: "¿Uno es 12 o 75?", lesson: "ancla", ex: "24 × 75 = 1.800" },
     { q: "¿Uno termina en 5 y el otro es par?", lesson: "doblar", ex: "35 × 14 = 490" },
     { q: "¿Los dos cerca de 50, 200, 300, 500 o 1.000?", lesson: "base50", ex: "48 × 47 = 2.256" },
     { q: "¿Mismas decenas?", lesson: "misma", ex: "61 × 68 = 4.148" },
@@ -224,6 +234,7 @@ export const TREES: Record<OpId, TreeRow[]> = {
   div: [
     { q: "¿Solo quieres saber si divide justo?", lesson: "divi", ex: "711 ÷ 9 = 79" },
     { q: "¿Algo dividido por 7, con decimales?", lesson: "septimos", ex: "3/7 = 42,86%" },
+    { q: "¿Una fracción con 11 a 19 abajo?", lesson: "recip", ex: "1/16 = 6,25%" },
     { q: "¿Es una fracción que quieres en %?", lesson: "frac", ex: "3/8 = 37,5%" },
     { q: "¿Cuál de dos fracciones es mayor?", lesson: "compara", ex: "11 × 9 = 99" },
     { q: "¿Ida y vuelta, o dos que trabajan juntos?", lesson: "velmed", ex: "240 ÷ 5 = 48" },
@@ -259,12 +270,14 @@ export const TREES: Record<OpId, TreeRow[]> = {
     { q: "¿Total con IVA y quieres el neto?", lesson: "siniva", ex: "35.700 ÷ 119 × 100 = 30.000" },
     { q: "¿Una cuenta con propina entre varios?", lesson: "propina", ex: "84.000 ÷ 4 + 2.100 = 23.100" },
     { q: "¿UF a pesos o al revés?", lesson: "uf", ex: "35 × 40.000 + 35 × 1.600 = 1.456.000" },
+    { q: "¿UF a dólares o al revés?", lesson: "ufusd", ex: "35 × 40 + 35 × 0,6 = 1.421" },
     { q: "¿Dólares a pesos o al revés?", lesson: "dolar", ex: "1.200 × 1.000 + 1.200 × 25 = 1.230.000" },
     { q: "¿Una tasa mensual que quieres al año?", lesson: "tasa", ex: "12 × 1% + 0,66% = 12,66%" },
     { q: "¿Inflación de por medio, o UF + x?", lesson: "real", ex: "4% + 3,5% + 0,14% = 7,64%" },
   ],
   fin: [
     { q: "¿Cuántos años para duplicar o triplicar?", lesson: "r72", ex: "72 ÷ 8 = 9" },
+    { q: "¿Un % que se repite y quieres el total?", lesson: "binom", ex: "50 + 11,25 + 1,5 = 62,75" },
     { q: "¿Creció ×2 o ×3 y quieres el % anual?", lesson: "cagr", ex: "72 ÷ 6 = 12" },
     { q: "¿Retorno alto en 3 a 5 años (MOIC)?", lesson: "moic", ex: "3x en 3 años = 44,2%" },
     { q: "¿Cuánto hay que vender para no perder?", lesson: "be", ex: "12 millones ÷ 2.000 = 6.000" },
@@ -291,6 +304,8 @@ export const TREES: Record<OpId, TreeRow[]> = {
   est: [
     { q: "¿No sabes el número, solo entre qué está?", lesson: "cotas", ex: "entre 100 y 10.000 = 1.000" },
     { q: "¿El tamaño de un mercado?", lesson: "fermi", ex: "4 × 60 = 240" },
+    { q: "¿Muchos dobles, y basta con el tamaño?", lesson: "dosdiez", ex: "1.024 × 1.024 = 1.048.576" },
+    { q: "¿Un valor entre dos que conoces?", lesson: "interp", ex: "4,6 + 0,6 × 2 ÷ 5 = 4,84" },
     { q: "¿Una raíz cuadrada que no es exacta?", lesson: "raizap", ex: "6 + 3 ÷ 12 = 6,25" },
     { q: "¿Un % chico que se repite varios años?", lesson: "lineal", ex: "5 × 2 = 10" },
     { q: "¿Divides por algo casi redondo?", lesson: "casi", ex: "4.500 ÷ 48 = 93,75" },
@@ -834,6 +849,52 @@ Object.assign(COMPARE, {
   },
 } satisfies Record<string, Compare>);
 
+// Anclas y crecimiento (hito C·5).
+Object.assign(COMPARE, {
+  ancla: {
+    prompt: "24 × 75", answer: 1800,
+    fast: { title: "Menos un cuarto", steps: anclaSteps(24, 75) },
+    slow: { title: LONG, steps: distSteps(24, 75) },
+    verdict: "Un cuarto de 24 y una resta de 2 cifras. La larga pide 24 × 70, 24 × 5 y sumarlos.",
+  },
+  recip: {
+    prompt: "5/16 en %", answer: 31.25, unit: "%", stack: true, example: "5/16 = 31,25%",
+    fast: { title: "La mitad de 1/8", steps: recipSteps(5, 16) },
+    slow: { title: "Dividir cifra por cifra", steps: ["50 ÷ 16: 3 y sobran 2", "20 ÷ 16: 1 y sobran 4", "40 ÷ 16: 2 y sobran 8", "80 ÷ 16: 5", "= 31,25%"] },
+    verdict: "Una mitad y un producto de una cifra, en vez de cuatro divisiones por 16.",
+  },
+  pot2: {
+    prompt: "2¹³", answer: 8192, stack: true, example: "2¹³ = 8.192",
+    fast: { title: "Diez dobles y tres más", steps: pot2Steps(13) },
+    slow: { title: "Doblar uno por uno", steps: ["2, 4, 8, 16, 32, 64, 128, 256", "512, 1.024, 2.048, 4.096", "4.096 × 2 = 8.192", "= 8.192"] },
+    verdict: "Son 12 dobles y es fácil perder la cuenta de cuántos van. Con el ancla es un solo producto.",
+  },
+  dosdiez: {
+    prompt: "35 dobles, en miles de millones", answer: 34.36, approx: 32, stack: true,
+    fast: { title: "Diez dobles, tres ceros", steps: dosdiezSteps(35) },
+    slow: { title: "Exacto", steps: ["1.024 × 1.024 = 1.048.576", "1.048.576 × 1.024 = 1.073.741.824", "1.073.741.824 × 32 = 34.359.738.368", "= 34,36"] },
+    verdict: "Si basta con el tamaño, 32 mil millones sale al tiro. La exacta tiene 11 cifras.",
+  },
+  interp: {
+    prompt: "7 años, entre 4,6% a 5 y 5,2% a 10", answer: 4.84, unit: "%", stack: true, example: "5 años 4,6%, 10 años 5,2%: a 7 años, 4,84%",
+    fast: { title: "2/5 del camino", steps: interpSteps(5, 4.6, 10, 5.2, 7, "%") },
+    slow: { title: "Año por año", steps: ["0,6 ÷ 5 = 0,12 por año", "a 6 años: 4,6 + 0,12 = 4,72", "a 7 años: 4,72 + 0,12 = 4,84", "= 4,84%"] },
+    verdict: "Con 2 años da casi lo mismo. Si fueran 18 de 20 años, sumar de a uno no se hace y 9/10 del camino sí.",
+  },
+  binom: {
+    prompt: "5% por 10 años", answer: 62.89, unit: "%", approx: 62.8, stack: true,
+    fast: { title: "Años, parejas y tríos", steps: binomSteps(5, 10, true) },
+    slow: { title: "Año por año", steps: ["100 × 1,05 = 105", "105 × 1,05 = 110,25", "110,25 × 1,05 = 115,7625", "y así 10 veces", "= 62,89%"] },
+    verdict: "Multiplicar 10 veces por 1,05 suma decimales en cada vuelta. Acá son tres productos chicos.",
+  },
+  ufusd: {
+    prompt: "35 UF en dólares", answer: 1420.6, stack: true, example: "35 UF ≈ US$ 1.421",
+    fast: { title: "El cociente del día", steps: ufusdSteps(35, UF0, USD0) },
+    slow: { title: "Pasar por pesos", steps: ["35 × 41.600 = 1.456.000", "1.456.000 ÷ 1.000 = 1.456", "2,5% de 1.456 = 36,4", "1.456 − 36,4 = 1.419,6", "= 1.420,6"] },
+    verdict: "Pasar por pesos son dos conversiones y números de 7 cifras. Con el cociente es una sola.",
+  },
+} satisfies Record<string, Compare>);
+
 // Verificar (hito 6·2): la ruta larga siempre es rehacer la cuenta.
 Object.assign(COMPARE, {
   filtro: {
@@ -977,4 +1038,29 @@ export const ARSENAL_OF: Record<string, TierId> = {
   "fun.tablas-del-11-al-19": "A2",
   "fun.cuadrados-del-1-al-32": "A4",
   "fun.cubos-del-1-al-10-y-sus-terminaciones": "P3",
+};
+
+/**
+ * Técnicas del catálogo que ya se aprenden dentro de la lección de otra: en el Mapa llevan a ella, con una línea que dice
+ * dónde está. No cuentan como lección propia.
+ */
+export const TAUGHT_IN: Record<string, { lesson: string; note: string }> = {
+  "fun.complementos-a-10-y-a-100": { lesson: "complemento", note: "El complemento a 100 es el mismo truco con una cifra menos: todas de 9 y la última de 10." },
+  "mem.notacion-rapida-de-ceros": { lesson: "mag", note: "Ahí los ceros van con nombre (mil, millones) en vez de letras." },
+  "mag.escalera-de-nombres": { lesson: "mag", note: "La escalera completa está en el paso Por qué." },
+  "mag.dividir-magnitudes": { lesson: "mag", note: "Está en la regla completa." },
+  "mag.anualizar": { lesson: "mag", note: "Está en la regla completa: × 52 y × 365. El × 12 tiene su lección, Por 12 y por 75." },
+  "est.notacion-cientifica": { lesson: "mag", note: "Es la misma idea: los números por un lado y los ceros por otro." },
+  "pru.fracciones-decimales-con-multiplos": { lesson: "frac", note: "0,375 y 37,5% son lo mismo con la coma corrida." },
+  "pru.cancelar-antes-de-multiplicar": { lesson: "cancela", note: "Dividir antes de multiplicar, también en fracciones." },
+  "pru.promedio-por-desviaciones": { lesson: "base", note: "Está en la regla completa, con cuatro notas." },
+  "fin.ltv-cac": { lesson: "payback", note: "Está en la regla completa." },
+  "fin.rentabilidad-anualizada": { lesson: "cagr", note: "Del total al año. Para totales chicos, Crecer poco varios años lo hace en una división." },
+  "ver.ultimo-digito": { lesson: "filtro", note: "Es la segunda de las dos pruebas." },
+  "ver.cantidad-de-digitos": { lesson: "filtro", note: "Es la prueba del tamaño." },
+  "ver.segunda-via": { lesson: "dsq", note: "Cada lección trae Compara rutas: la misma cuenta por dos caminos. Esta es la del ejemplo." },
+  "mul.close-together-benjamin": { lesson: "base50", note: "La misma cuenta con 50, 200 o 1.000 de base. Con 100 es Base cercana (Nikhilam)." },
+  "pot.3-digitos-terminados-en-5": { lesson: "sq5", note: "Está en la regla completa, hasta 195²." },
+  "mul.3-x-3-digitos-con-parciales-guardados": { lesson: "cruz", note: "El mismo producto, en columnas, para guardar menos." },
+  "cal.metodo-de-codigos": { lesson: "calano", note: "La misma pregunta por otro camino, con menos códigos de memoria." },
 };

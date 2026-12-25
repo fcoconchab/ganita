@@ -3,7 +3,7 @@
 import { fmt } from "../core/facts";
 import { dolarAnchor, ratesStatus, shortDate, ufAnchor, ufInDollars, type Quote, type Rates } from "../core/indicadores";
 import type { Progress } from "../core/storage";
-import { CHILE_LESSON_IDS, LESSONS } from "../content/lessons";
+import { CHILE_GROUPS, CHILE_LESSON_IDS, LESSONS } from "../content/lessons";
 import { routeIds } from "../content/rutas";
 import { lessonPacing } from "../core/ladder";
 import { IconLock, IconRefresh } from "../ui/icons";
@@ -25,12 +25,6 @@ interface Props {
 
 /** Preguntas de la Ronda Chile. */
 export const ROUND_COUNT = 8;
-
-const GROUPS: { title: string; note: string; icon: string; ids: string[] }[] = [
-  { title: "Compras", note: "IVA y la cuenta del restorán", icon: "IVA", ids: ["iva", "siniva", "propina"] },
-  { title: "UF y dólar", note: "Con el valor de hoy", icon: "UF", ids: ["uf", "dolar"] },
-  { title: "Rentabilidades", note: "Créditos, depósitos e inflación", icon: "%", ids: ["tasa", "real"] },
-];
 
 /** 41.558,04 → ["41.558", "04"] (sin redondear la parte entera). */
 const money = (v: number): [string, string] => {
@@ -152,7 +146,7 @@ export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique
         <button className="btn ghost block" onClick={onCalibra}>Jugar {CAL_ROUND} datos</button>
       </div>
 
-      {GROUPS.map((g) => (
+      {CHILE_GROUPS.map((g) => (
         <section key={g.title} className="tramo">
           <div className="tramo-head">
             <span className={`tramo-n shows${g.icon.length > 2 ? " tiny" : g.icon.length > 1 ? " small" : ""}`}>{g.icon}</span>

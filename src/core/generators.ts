@@ -13,6 +13,7 @@ import { CUENTAS_GENERATORS } from "./cuentas";
 import { CORTAS_GENERATORS } from "./cortas";
 import { DIARIAS_GENERATORS } from "./diarias";
 import { FORMA_GENERATORS } from "./forma";
+import { ANCLAS_GENERATORS } from "./anclas";
 import { fmt } from "./facts";
 
 /** Parte de la ayuda de la práctica guiada: texto normal o destacado. */
@@ -24,8 +25,8 @@ export type HintPart = string | { hl: string };
  */
 export type Op = "×" | "²" | "^" | "√" | "+" | "−" | "÷" | "/" | "%" | "→";
 
-/** Pieza del enunciado: número (string), operador, palabra, fracción apilada, salto de línea, raíz (índice y número) o la grilla del cuadrado mágico. */
-export type PromptPart = string | { op: string } | { w: string } | { frac: [string, string] } | { br: true } | { rad: string; n: number } | { board: MagicBoard };
+/** Pieza del enunciado: número (string), operador, palabra, fracción apilada, salto de línea, raíz (índice y número), potencia (base y exponente) o la grilla del cuadrado mágico. */
+export type PromptPart = string | { op: string } | { w: string } | { frac: [string, string] } | { br: true } | { rad: string; n: number } | { pow: [string, string] } | { board: MagicBoard };
 
 export interface Display {
   parts: PromptPart[];
@@ -1014,4 +1015,5 @@ export const GENERATORS: Record<string, Generator> = {
   ...CORTAS_GENERATORS,
   ...DIARIAS_GENERATORS,
   ...FORMA_GENERATORS,
+  ...ANCLAS_GENERATORS,
 };

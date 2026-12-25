@@ -23,9 +23,9 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
-| T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. PR abierto; falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
+| T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. PR 44 abierto; falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
-| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, 89 de 142 técnicas con lección, PR abierto. Falta iPhone | Thread "Completar lecciones del catálogo" |
+| C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, Publicado (PR 42). C·5 construido (25-12): 7 de anclas y crecimiento y 18 enlazadas, 96 de 142 técnicas con lección, Publicado (PR 43); con ella se cierra el catálogo. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
 ## Pendientes abiertos
@@ -45,9 +45,14 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Usarla 3 días con cuentas propias y pasar las que tengan una ruta que tú no harías: con eso se ajusta el esfuerzo, que hoy es un conteo de Claude sin tiempos reales.
 - [ ] Decidir si se agrega sumar varios montos.
 
+**Para cerrar la tanda C·5 del catálogo (Francisco, en el iPhone real)**
+- [ ] Hacer las 7 lecciones nuevas y pasar correcciones con capturas.
+- [ ] Abrir en el Mapa una técnica con la etiqueta "Incluida" (por ejemplo, Último dígito) y decir si se entiende a qué lección lleva.
+- [ ] Calibrar metas del repaso: 6 s (×12 y ×75), 8 s (potencias de 2), 9 s (recíprocos, diez dobles, UF a dólares), 11 s (interpolar) y 14 s (crecimiento compuesto). Las puso Claude, sin tiempos reales.
+
 **Para cerrar la tanda C·4 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 8 lecciones nuevas y pasar correcciones con capturas.
-- [ ] Decidir hasta dónde llegar con las 53 que quedan (tabla en la ficha del hito C de `docs/ROADMAP.md`).
+- [x] Decidir hasta dónde llegar con las 53 que quedaban: una tanda más y se cierra (25-12).
 - [ ] Calibrar metas del repaso: 6 s (cuadrados cerca de 50 y de 100), 7 s (séptimos), 8 s (raíz exacta) y 9 s (factorizar, base 50, mismas decenas, divisibilidad). Las puso Claude, sin tiempos reales.
 
 **Para cerrar la tanda C·3 del catálogo (Francisco, en el iPhone real)**
@@ -225,7 +230,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - 7 tipos de dibujo animado con los números de la cuenta (`src/ui/CuentaPic.tsx`).
 - Botón a la lección (o a la ficha de la tabla) y vuelta a la misma cuenta.
 
-**Verificado:** 606 tests (+54) y build. Unas 93.000 cuentas: cada ruta contra el resultado y cada igualdad de los pasos evaluada con código (todos los productos hasta 99 × 99; muestras de sumas y restas de hasta 3 cifras, divisiones por 1 a 99 y porcentajes; 30.000 al azar con decimales y ceros). Unas 35 cuentas vistas en Chromium en 375 y 390 px, en oscuro y claro.
+**Verificado:** 619 tests (+54) y build. Unas 93.000 cuentas: cada ruta contra el resultado y cada igualdad de los pasos evaluada con código (todos los productos hasta 99 × 99; muestras de sumas y restas de hasta 3 cifras, divisiones por 1 a 99 y porcentajes; 30.000 al azar con decimales y ceros). Unas 35 cuentas vistas en Chromium en 375 y 390 px, en oscuro y claro.
 
 **Decisiones**
 - El esfuerzo es un conteo de pasos, no segundos, y la pantalla lo dice.
@@ -233,7 +238,27 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - La compensación en × es la más corta en 1 de cada 6 productos de 2 × 2 cifras.
 - No registra respuestas ni mueve el repaso. Las últimas cuentas no se guardan al cerrar la app.
 
-**Pendiente:** probar en el iPhone; sumar varios montos; las lecciones de C·5 (PR 43) todavía no entran como rutas.
+**Pendiente:** probar en el iPhone; sumar varios montos; las lecciones de C·5 todavía no entran como rutas.
+
+### 2026-12-25 · Thread "Completar lecciones del catálogo" · tanda C·5
+
+**Hecho**
+- 7 lecciones nuevas (89 → 96): por 12 y por 75, recíprocos de 1/11 a 1/19, potencias de 2, diez dobles son mil veces, interpolar, crecimiento compuesto y UF a dólares.
+- 21 dibujos animados: las mitades que bajan de 1/2 a 1/16, la escalera de dobles y ceros, el punto que avanza entre dos tasas, los años, parejas y tríos del crecimiento.
+- 18 técnicas que ya se enseñaban dentro de otra lección salen en el Mapa con la etiqueta "Incluida", y su ficha lleva a esa lección (`TAUGHT_IN` en `learn.ts`).
+- Entraron a las rutas de Hoy (Día a día 47, Entrevista 62, Finanzas 60, Shows 25), a los árboles de Herramientas, a Elige la ruta (menos UF a dólares), a Compara rutas y a De oído. UF a dólares va en Mundo y usa los valores del día.
+- Los exponentes se escriben como tales en el enunciado (`pow`), y la voz los dice.
+- Palabras nuevas grabadas con Dora y Alex.
+
+**Verificado:** 565 tests (+13) y build. Cada generador contra la cuenta exacta y cada igualdad de sus pasos. Los 7 jefes jugados en Chromium con 10 de 10. Pantallas vistas en 320, 375 y 390 px, en oscuro y claro.
+
+**Decisiones**
+- Francisco cerró el catálogo con esta tanda. Las 25 sin lección ni enlace (primos engañosos, logaritmos, ábaco, exhibición) quedan para leer.
+- ×25 no sale en Por 12 y por 75: ya tiene su atajo.
+- Las respuestas que no son redondas llevan margen: 0,2 puntos en recíprocos, 10% en los dobles, 0,05 puntos en tasas interpoladas, medio punto en crecimiento compuesto y 1% en UF a dólares.
+- Interpolar dice en la pregunta si sube o baja parejo: el teclado no tiene signo menos.
+
+**Pendiente:** probar en el iPhone y calibrar metas.
 
 ### 2026-12-23 · Thread "Completar lecciones del catálogo" · tanda C·4
 

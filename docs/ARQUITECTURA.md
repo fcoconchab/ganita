@@ -134,7 +134,7 @@ En Aprender cada técnica es un anillo de 5 segmentos. **Lo nuevo, hasta dos a l
 
 ### Ruta con meta (23-12)
 
-El orden en que llega lo nuevo lo decide para qué entrenas (`settings.goal`): Día a día (45 técnicas), Entrevista (56), Finanzas (54), Shows (24) o Todo (89). El orden y lo que se abre en el camino son datos (`src/content/rutas.ts`); la lógica es pura (`src/core/ruta.ts`). Después de la ruta siguen las demás, en el orden de siempre. Sin meta elegida, Hoy pregunta y el orden es el de siempre.
+El orden en que llega lo nuevo lo decide para qué entrenas (`settings.goal`): Día a día (47 técnicas), Entrevista (62), Finanzas (60), Shows (25) o Todo (96). El orden y lo que se abre en el camino son datos (`src/content/rutas.ts`); la lógica es pura (`src/core/ruta.ts`). Después de la ruta siguen las demás, en el orden de siempre. Sin meta elegida, Hoy pregunta y el orden es el de siempre.
 
 | Pieza | Qué hace |
 |---|---|
@@ -215,6 +215,8 @@ Largo por defecto: 25 preguntas (unos 5 minutos). Se cambia en Ajustes: 10, 15, 
 **Reuniones y vida diaria (hito C·3):** 8 lecciones (1 en el tramo 2, 5 en el 3 y 2 en el 5) con generadores en `src/core/diarias.ts` y visuales en `visualsDiarias.tsx` (estilos con prefijo `md-`; comparte piezas con `visualsCortas.tsx` y `visualsCuentas.tsx`). Comparar fracciones se responde con botones (`keys`): entra a Elige la ruta, pero no a De oído ni a Bajo presión (`DIARIAS_KEYED`). El mercado tiene 10% de margen y Redondear parejo 5%; `approx` es adonde llega el método. Las horas se escriben "13:05" y `palabras.ts` las dice "trece cero cinco".
 
 **Números con forma (hito C·4):** 8 lecciones (2 en el tramo 2, 1 en el 3, 4 en el 4 y 1 en Shows) con generadores en `src/core/forma.ts` y visuales en `visualsForma.tsx` (estilos con prefijo `fm-`). `baseOf`, `isMisma`, `isFactors`, `half` y `whole` dicen si un problema calza y los usa también Elige la ruta. En el árbol de × ganan las formas más específicas; Factorizar va justo antes de la red de seguridad. Divisibilidad se responde con botones y no entra a De oído ni a Bajo presión (`FORMA_KEYED`).
+
+**Anclas y crecimiento (hito C·5):** 7 lecciones (tramos 1, 3, 4, 5, 5 y 6, y UF a dólares en Mundo) con generadores en `src/core/anclas.ts` y visuales en `visualsAnclas.tsx` (estilos con prefijo `an-`). El enunciado puede traer una potencia con la parte `{ pow: [base, exponente] }`, que `palabras.ts` también dice en voz alta. UF a dólares usa `currentRates()`, como el resto de Mundo. Las técnicas del catálogo que se enseñan dentro de otra lección están en `TAUGHT_IN` (`learn.ts`): el Mapa las marca "Incluida" y su ficha lleva a esa lección. Las demás sin lección quedan solo para leer.
 
 **Cuadrado mágico (show S):** lección del grupo Shows con generador en `src/core/magico.ts` (base, recorrido, reparto y revisión de líneas) y visuales en `visualsMagico.tsx`. Un enunciado con `{ board }` muestra la grilla (`MagicGrid`) y la respuesta se escribe dentro de la casilla marcada. El show (`MAGIC_SHOW`) tiene su pantalla (`MagicStage`: ensayo y con público) y el recorrido la suya (`MagicPathStage`). Queda fuera de Elige la ruta, De oído y Bajo presión (`MAGICO_LESSONS`).
 
