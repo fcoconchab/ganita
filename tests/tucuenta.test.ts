@@ -91,6 +91,13 @@ describe("tu cuenta: todas las rutas dan el resultado", () => {
   it("porcentajes de 1% a 120% y con medio", () => {
     expect(checkAll((function* () { for (let p = 0.5; p <= 120; p += 0.5) for (const b of [7, 25, 50, 84, 240, 250, 330, 1250, 7500, 45990, 84000, 1200000, 12.5]) yield { a: p, op: "%" as const, b }; })())).toEqual([]);
   });
+  it("potencias de 2 entre sí, × 12, × 75 y × 0,75, y todo lo dividido por 11 a 19", () => {
+    expect(checkAll((function* () {
+      for (let p = 1; p < 27; p++) for (let q = 1; q < 27; q++) { yield { a: 2 ** p, op: "×" as const, b: 2 ** q }; if (p > q) yield { a: 2 ** p, op: "÷" as const, b: 2 ** q }; }
+      for (let a = 1; a < 2000; a++) for (const b of [12, 75, 0.75, 1.2]) yield { a, op: "×" as const, b };
+      for (let d = 11; d < 20; d++) for (let c = 1; c < 40; c++) for (const z of [0.01, 0.1, 1, 10, 100, 1000]) yield { a: Number((c * z).toFixed(2)), op: "÷" as const, b: d };
+    })())).toEqual([]);
+  });
   it("30.000 cuentas al azar, con decimales, ceros y números grandes", () => {
     const rand = rng(7), ops: CuentaOp[] = ["+", "−", "×", "÷", "%"];
     const n = () => {
@@ -108,6 +115,7 @@ describe("tu cuenta: elige la ruta corta", () => {
     [632, "÷", 5, "div5"], [784, "÷", 56, "div"], [315, "÷", 35, "div35"], [100, "÷", 7, "septimos"], [1794, "÷", 6, "div"],
     [1000, "−", 384, "complemento"], [832, "−", 467, "arriba"], [20000, "−", 13450, "arriba"], [12990, "+", 4590, "comp"], [564, "+", 283, "izq"],
     [16, "%", 2500, "vuelta"], [19, "%", 84000, "iva"], [25, "%", 45990, "frac"], [15, "%", 84, "pct"],
+    [24, "×", 75, "ancla"], [480, "×", 0.75, "ancla"], [37, "×", 12, "ancla"], [32, "×", 64, "pot2"], [64, "×", 64, "pot2"], [4096, "÷", 64, "pot2"], [5, "÷", 16, "recip"], [100, "÷", 16, "recip"], [3, "÷", 14, "recip"],
   ];
   it.each(CASES)("%d %s %d → %s", (a, op, b, lesson) => expect(first(a, op, b).lesson).toBe(lesson));
 
@@ -134,6 +142,21 @@ describe("tu cuenta: elige la ruta corta", () => {
   it("un divisor casi redondo dice cuando el % es aproximado", () => {
     expect(resolver({ a: 371, op: "÷", b: 35 })!.ojo!.steps[0]).toBe("35 es 40 menos unos 12%");
     expect(resolver({ a: 1794, op: "÷", b: 23 })!.ojo!.steps[0]).toBe("23 es 25 menos 8%");
+  });
+  it("las potencias de 2 suman o restan sus dobles", () => {
+    expect(first(32, "×", 64).steps).toEqual(["32 es 2⁵ y 64 es 2⁶", "5 + 6 = 11", "10 dobles son 1.024", "falta 1: × 2", "2 × 1.000 = 2.000", "2 × 24 = 48", "2.000 + 48", "= 2.048"]);
+    expect(first(1024, "÷", 32).steps).toEqual(["1.024 es 2¹⁰ y 32 es 2⁵", "10 − 5 = 5", "5 dobles son 32", "= 32"]);
+    expect(solve(65536, "×", 32768).ojo).toMatchObject({ lesson: "dosdiez", value: 2e9 });
+  });
+  it("una división que no termina explica cuando la última cifra sube", () => {
+    expect(first(8, "÷", 17).steps.slice(-3)).toEqual(["10 ÷ 17 → 0, sobran 10", "sobra la mitad o más: sube la última cifra", "≈ 0,471"]);
+    expect(first(1, "÷", 3).steps.at(-2)).toBe("10 ÷ 3 → 3, sobra 1");
+  });
+  it("un recíproco redondeado solo es ruta si llega a los mismos decimales; si no, sirve para el tamaño", () => {
+    expect(first(5, "÷", 17).steps).toEqual(["17 × 6 = 102", "6 − 2% de 6 = 5,88", "5 × 5,88 = 29,4", "29,4%: corre la coma 2 lugares", "≈ 0,294"]);
+    const r = solve(8, "÷", 17);
+    expect(r.rutas.some((x) => x.lesson === "recip")).toBe(false);
+    expect(r.ojo).toMatchObject({ lesson: "recip", value: 0.4704 });
   });
   it("restar al revés da negativo", () => expect(first(345, "−", 512).steps.at(-1)).toBe("= −167"));
   it("dividir por cero no se puede", () => { expect(canSolve({ a: 5, op: "÷", b: 0 })).toBe(false); expect(resolver({ a: 5, op: "÷", b: 0 })).toBeNull(); });

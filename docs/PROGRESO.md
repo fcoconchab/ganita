@@ -23,9 +23,9 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | P · Pulido general | Publicado el 21-12 (PR 29: Hoy, Aprender, Shows, contraste, lecciones en pantalla chica). Ficha de cada hecho desde "Para repasar" publicada (PR 30), también desde las celdas del Arsenal (PR 31). Salir de una sesión a medias guarda todo (PR 32), también en Bajo presión y Conversación (PR 34). Falta el visto bueno en iPhone | Thread "Pulir la app completa" |
 | 6 · Estimar y verificar | 6·1 Estimar publicado (4 lecciones, PR 27). 6·2 Verificar publicado (4 lecciones y el show El dígito escondido, PR 28). Falta iPhone y 3 días de uso | Thread "Construir hito 6 Estimar y verificar" |
 | 7 · Juego de calibración | Publicado (PR 33): 88 datos reales con fuente. Falta iPhone y 3 rondas | Thread "Construir juego de calibración" |
-| T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. PR 44 abierto; falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
+| T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. Publicado (PR 44); las lecciones de C·5 como rutas, también (PR 45); falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
-| E · Simulacro de entrevista | Construido (25-12): preguntas habladas, estimación y mini caso con evaluación. PR abierto; falta iPhone y calibrar metas | Thread "Construir simulacro de entrevista" |
+| E · Simulacro de entrevista | Construido (25-12): preguntas habladas, estimación y mini caso con evaluación. Publicado (PR 46); falta iPhone y calibrar metas | Thread "Construir simulacro de entrevista" |
 | C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, Publicado (PR 42). C·5 construido (25-12): 7 de anclas y crecimiento y 18 enlazadas, 96 de 142 técnicas con lección, Publicado (PR 43); con ella se cierra el catálogo. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
@@ -249,6 +249,23 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - Hacerlo en el iPhone con la voz y calibrar las metas con 3 simulacros reales.
 - Del modo entrevista de `docs/CASOS.md` siguen sin construir el diagnóstico corto y la fecha.
 
+### 2026-12-25 · Thread "Construir Tu cuenta" · lecciones de C·5 como rutas
+
+**Hecho**
+- Cuatro de las 7 lecciones de C·5 salen en Tu cuenta: Por 12 y por 75 (también × 0,75), Potencias de 2 (32 × 64, 4.096 ÷ 64), De 1/11 a 1/19 (5 ÷ 16, 100 ÷ 16) y, para el tamaño, Diez dobles son mil veces (2¹⁶ × 2¹⁵).
+- Dibujos: los dobles como cuadritos de a 10 por fila, y el 100% partido en 11 a 19 pedazos.
+- Corregido en lo ya publicado: el dibujo de una división con decimales mostraba 6,800000000000001 en vez de 6,8, y no se decía por qué la última cifra sube al redondear.
+
+**Verificado:** 632 tests (+13) y build. Unas 11.000 cuentas más con las mismas exigencias: potencias de 2 entre sí, × 12, × 75, × 0,75 y × 1,2 hasta 2.000, y divisiones por 11 a 19. Pantallas vistas en 375 y 390 px, en oscuro y claro.
+
+**Decisiones**
+- Interpolar, Crecimiento compuesto y UF a dólares quedan fuera: piden más de dos números o el valor del día.
+- Un recíproco redondeado (5,88%) es ruta solo si llega a los mismos decimales que el resultado. Si no, queda en "Si basta el tamaño".
+- Un parcial × 10 no cuenta como cifra guardada: es el mismo número con un cero. Baja el esfuerzo de × 12 a × 19 en De izquierda a derecha.
+- × 12 no siempre gana: en 35 × 12, factorizar cuesta un paso menos.
+
+**Pendiente:** probar en el iPhone.
+
 ### 2026-12-25 · Thread "Construir Tu cuenta" · hito T
 
 **Hecho**
@@ -265,7 +282,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - La compensación en × es la más corta en 1 de cada 6 productos de 2 × 2 cifras.
 - No registra respuestas ni mueve el repaso. Las últimas cuentas no se guardan al cerrar la app.
 
-**Pendiente:** probar en el iPhone; sumar varios montos; las lecciones de C·5 todavía no entran como rutas.
+**Pendiente:** probar en el iPhone; sumar varios montos.
 
 ### 2026-12-25 · Thread "Completar lecciones del catálogo" · tanda C·5
 

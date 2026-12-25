@@ -1,7 +1,8 @@
 // Tu cuenta: escribes una cuenta real y la app busca la ruta más corta para hacerla de cabeza.
 // Arma todas las rutas que calzan (las mismas de las lecciones), les cuenta el esfuerzo y las ordena.
 // Lógica pura: el título y el estado de cada lección los pone la pantalla. Todo se prueba en tests/tucuenta.test.ts.
-import { fmt } from "./facts";
+import { anclaSteps, dosdiezSteps, HALVES, LADDER, NEAR, nearUnit, pot2Steps, POW2_ANCHORS, recipSteps, unit } from "./anclas";
+import { fmt, sup } from "./facts";
 import {
   diffSquaresSteps, distSteps, nikhilamSteps, nikhilamValid, soltarPieces, soltarSteps, sq5Steps, teensSteps, x11Steps, x5Steps, x9Steps, x99Steps,
   FACTOR_DIVISORS,
@@ -33,6 +34,8 @@ export type Pic =
   | { kind: "jumps"; stops: number[] }
   /** barra del 100% con pedazos marcados */
   | { kind: "bar"; parts: { pct: number; label: string; value: string; minus?: boolean }[] }
+  /** 2ᵖ y 2ᵠ como cuadritos, de a 10 por fila; con `minus`, los `q` se quitan de los `p` */
+  | { kind: "dobles"; p: number; q: number; minus?: boolean }
   /** cadena de operaciones */
   | { kind: "chain"; items: { v: string; by?: string }[] };
 
@@ -134,7 +137,7 @@ function splitCost(a: number, b: number): number {
   let acc = 0, c = 0;
   for (const t of placeParts(b)) {
     const p = a * t, m = mulCost(a, strip(t).core);
-    if (acc) c += (m > 0 ? nz(acc) : 0) + addCost(acc, p);
+    if (acc) c += (m > 0 && acc !== a * 10 ** (len(acc) - len(a)) ? nz(acc) : 0) + addCost(acc, p);
     c += m;
     acc += p;
   }
@@ -156,6 +159,20 @@ const missing = (a: number, b: number, z: number): Pic => ({ kind: "area", cols:
 const E = (ops: number, hold = 0): Effort => ({ ops, hold });
 const times = (n: number) => (n === 1 ? "una vez" : `${fmt(n)} veces`);
 
+const log2 = (n: number) => { const e = Math.round(Math.log2(n)); return 2 ** e === n ? e : null; };
+/** Reconocer 2ᵉ: 8, 16, 32, 256 y 1.024 salen solas; otra cuesta una cuenta. */
+const seePow = (e: number) => (e <= 5 || POW2_ANCHORS.includes(e) ? 0 : 1);
+/** Decir 2ⁿ desde las tres anclas de la lección. */
+const pot2Cost = (n: number): number => {
+  if (n <= 5 || POW2_ANCHORS.includes(n)) return 0;
+  if (n < 10) return n > 8 ? mulCost(256, 2 ** (n - 8)) : mulCost(32, 2 ** (n - 5));
+  const m = 2 ** (n - 10);
+  return mulCost(24, m) + addCost(m * 1000, m * 24);
+};
+
+/** 2ⁿ: las anclas y las cortas de memoria, el resto como en la lección. */
+const doubles = (n: number) => (n <= 5 || POW2_ANCHORS.includes(n) ? [`${n === 1 ? "1 doble es" : `${n} dobles son`} ${fmt(2 ** n)}`, `= ${fmt(2 ** n)}`] : pot2Steps(n));
+
 /** Rutas para x × y, enteros sin ceros finales. */
 function mulCore(x: number, y: number): Ruta[] {
   const out: Ruta[] = [];
@@ -171,6 +188,11 @@ function mulCore(x: number, y: number): Ruta[] {
     put({ id: "tabla", lesson: null, name: "Tabla de memoria", fact: `f:${p}x${q}`, steps: [`${x} × ${y} = ${ans}`, `= ${ans}`], effort: E(1), why: `Es una tabla: ${fmt(x)} filas de ${fmt(y)}. Conviene que salga sola, en menos de 1,5 segundos.`, pic: area([y], [x]) });
     return out;
   }
+
+  // los dos son 2 doblado varias veces: se suman los dobles
+  const p2 = log2(x), q2 = log2(y);
+  if (p2 && q2 && x > 7 && y > 7 && p2 + q2 <= 20)
+    put({ id: "pot2", lesson: "pot2", steps: [x === y ? `${fmt(x)} es 2${sup(p2)}` : `${fmt(x)} es 2${sup(p2)} y ${fmt(y)} es 2${sup(q2)}`, `${p2} + ${q2} = ${p2 + q2}`, ...doubles(p2 + q2)], effort: E(seePow(p2) + (x === y ? 0 : seePow(q2)) + 1 + pot2Cost(p2 + q2)), why: `${x === y ? `${fmt(x)} es doblar ${p2} veces. Dos veces seguidas son` : `${fmt(x)} es doblar ${p2} veces y ${fmt(y)}, ${q2} veces. Una después de la otra son`} ${p2 + q2} dobles${p2 + q2 > 10 ? ", y 10 dobles ya son 1.024" : ""}.`, pic: { kind: "dobles", p: p2, q: q2 } });
 
   if (x === y) squares(x, put);
   for (const [a, b] of x === y ? [[x, y]] : [[x, y], [y, x]]) {
@@ -195,6 +217,8 @@ function mulCore(x: number, y: number): Ruta[] {
       put({ id: "x9", lesson: "x9", steps: b === 99 ? x99Steps(a) : [`${a} − 1 = ${a - 1}`, `${fmt(z)} − ${a} = ${r}`, `pega: ${a - 1} | ${r}`, `= ${fmt(ans)}`], effort: E(1 + nz(z - a)), why: `${b} grupos de ${a} son ${fmt(z)} grupos menos uno: ${fmt(a * z)} − ${a}. Por eso baja 1 a la izquierda y queda lo que falta para ${fmt(z)} a la derecha.`, pic: { kind: "area", cols: [{ v: a }], rows: [{ v: b }, { v: 1, minus: true }] } });
     }
     if (b === 11 && a > 11 && a < 100) put({ id: "x11", lesson: "x11", steps: x11Steps(a), effort: E(addCost(Math.floor(a / 10), a % 10)), why: `${a} × 11 es ${a * 10} + ${a}: al sumar en columnas, la cifra del medio es ${Math.floor(a / 10)} + ${a % 10}.`, pic: area([a], [10, 1]) });
+    if (b === 12 && a > 9) put({ id: "ancla", lesson: "ancla", steps: anclaSteps(a, 12), effort: E(mulCost(a, 2) + addCost(10 * a, 2 * a)), why: `12 es 10 y 2: 10 grupos de ${fmt(a)} salen con un cero, y 2 más son el doble.`, pic: area([a], [10, 2]) });
+    if (b === 75 && a > 2 && a % 2 === 0) put({ id: "ancla", lesson: "ancla", steps: anclaSteps(a, 75), effort: quarterOff(a), why: `75 es 100 menos un cuarto. Le quitas el cuarto a ${fmt(a)} antes, cuando el número es chico, y después agregas dos ceros.`, pic: { kind: "strips", k: 4, lit: 3, whole: `${fmt(a)} × 100 = ${fmt(a * 100)}`, each: fmt(a * 25), total: fmt(ans) } });
     if (b === 15 && a > 9) put({ id: "x15", lesson: "x15", steps: x15Steps(a), effort: E(halvesCost(10 * a, 1) + addCost(10 * a, 5 * a)), why: `15 es 10 y su mitad: 10 grupos de ${fmt(a)} y 5 más, que son la mitad de lo anterior.`, pic: area([a], [10, 5]) });
     // terminado en 5 por un par
     if (a % 10 === 5 && a !== 25 && a !== 125 && a > 15 && b % 2 === 0 && b > 9 && b < 100) {
@@ -268,8 +292,11 @@ function mulCore(x: number, y: number): Ruta[] {
 
 const splitEffort = (a: number, b: number): Effort => {
   const [t, u] = placeParts(b), m = mulCost(a, strip(u).core);
-  return E(mulCost(a, strip(t).core) + m + addCost(a * t, a * u), m > 0 ? nz(a * t) : 0);
+  return E(mulCost(a, strip(t).core) + m + addCost(a * t, a * u), m > 0 && strip(t).core > 1 ? nz(a * t) : 0);
 };
+
+/** n menos su cuarto; con un decimal si el cuarto no es entero (18 − 4,5). */
+const quarterOff = (n: number) => (n % 4 ? E(divCost(n * 10, 4) + subCost(n * 10, n * 2.5)) : E(divCost(n, 4) + subCost(n, n / 4)));
 
 /** Cuadrados: cada uno por la forma del número. */
 function squares(n: number, put: (r: Ruta) => void) {
@@ -291,8 +318,8 @@ function squares(n: number, put: (r: Ruta) => void) {
 
 /** Orden para desempatar: el de los árboles "¿Qué técnica uso?", de lo más específico a la red de seguridad. */
 const ORDER = [
-  "ceros", "tabla", "x5", "x9", "x11", "a2", "x15", "sq5", "nik", "suma10", "dsq", "doblar", "base50", "misma", "cua50", "cua100", "sq2", "sq3", "sq4", "casix", "cruz", "soltar", "factores", "dist",
-  "complemento", "comp", "arriba", "izq", "septimos", "div5", "div35", "divf", "div", "vuelta", "frac", "iva", "pct",
+  "ceros", "tabla", "x5", "x9", "x11", "a2", "x15", "ancla", "pot2", "sq5", "nik", "suma10", "dsq", "doblar", "base50", "misma", "cua50", "cua100", "sq2", "sq3", "sq4", "casix", "cruz", "soltar", "factores", "dist",
+  "complemento", "comp", "arriba", "izq", "septimos", "recip", "div5", "div35", "divf", "div", "vuelta", "frac", "iva", "pct",
 ];
 
 /** De la más corta a la más larga; de cada lección, su mejor versión. */
@@ -325,11 +352,23 @@ function multiply(a: number, b: number): Resultado {
   const [n, m] = a === 1.5 ? [b, a] : [a, b];
   if (m === 1.5 && Number.isInteger(n) && n % 2 === 0 && n > 9)
     rutas = best([{ id: "x15", lesson: "x15", steps: x1_5Steps(n), effort: E(halvesCost(n, 1) + addCost(n, n / 2)), why: `1,5 veces ${fmt(n)} es ${fmt(n)} y su mitad.`, pic: { kind: "bar", parts: [{ pct: 100, label: "una vez", value: fmt(n) }, { pct: 50, label: "la mitad", value: fmt(n / 2) }] } }, ...rutas.filter((r) => r.lesson !== "x15")]);
+  // × 0,75 es quitar un cuarto, sin pasar por × 75
+  const [u, t] = a === 0.75 ? [b, a] : [a, b];
+  if (t === 0.75 && Number.isInteger(u) && u % 4 === 0 && u > 9)
+    rutas = best([{ id: "ancla", lesson: "ancla", steps: [`${fmt(u)} ÷ 4 = ${fmt(u / 4)}`, `${fmt(u)} − ${fmt(u / 4)}`, `= ${fmt(answer)}`], effort: quarterOff(u), why: `0,75 veces ${fmt(u)} es ${fmt(u)} menos un cuarto.`, pic: { kind: "strips", k: 4, lit: 3, whole: fmt(u), each: fmt(u / 4), total: fmt(answer) } }, ...rutas.filter((r) => r.lesson !== "ancla")]);
   const hard = !rutas.length || effortOf(rutas[0]) >= 9;
-  return { answer, exact: true, rutas, ojo: hard ? roughMul(a, b) : null };
+  return { answer, exact: true, rutas, ojo: hard ? manyDoubles(x.core, y.core, shift, answer) ?? roughMul(a, b) : null };
 }
 
 const zero = (): Ruta => ({ id: "ceros", lesson: null, name: "Por cero", steps: ["= 0"], effort: E(0), why: "Cero grupos de algo, o algo de cero, es cero.", pic: { kind: "chain", items: [{ v: "0" }] } });
+
+/** 2ᵖ × 2ᵠ con más de 20 dobles: cada 10 dobles, tres ceros. */
+function manyDoubles(x: number, y: number, shift: number, exact: number): AOjo | null {
+  const p = log2(x), q = log2(y), n = (p ?? 0) + (q ?? 0);
+  if (!p || !q || n <= 20 || n >= 50 || n % 10 === 0) return null;
+  const l = [...LADDER].reverse().find((s) => s.at <= n)!, value = clean(2 ** (n - l.at) * l.value * 10 ** shift);
+  return { lesson: "dosdiez", value, offPct: (value / exact - 1) * 100, steps: [x === y ? `${fmt(x)} es 2${sup(p)}` : `${fmt(x)} es 2${sup(p)} y ${fmt(y)} es 2${sup(q)}`, `${p} + ${q} = ${n}`, ...dosdiezSteps(n).slice(0, 2), `≈ ${fmt(value)}`] };
+}
 
 /** Dos cifras de cada número y los ceros aparte. */
 function roughMul(a: number, b: number, pct = false): AOjo | null {
@@ -360,6 +399,15 @@ export function divCost(n: number, d: number): number {
   return c;
 }
 const halvesCost = (n: number, k: number): number => (k === 0 ? 0 : divCost(n, 2) + halvesCost(n / 2, k - 1));
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+/** Sacar 1/d en %: la mitad de uno que ya sabes, un tercio de 20% o el múltiplo vecino de 100. */
+function unitCost(d: number): number {
+  if (HALVES.includes(d)) return divCost(Math.round(unit(d / 2) * 100), 2);
+  if (d === 15) return divCost(2000, 3) + 1;
+  const { k, prod, fix } = nearUnit(d);
+  return mulCost(d, k) + 1 + (prod > 100 ? subCost(k * 100, Math.round(fix * 100)) : 0);
+}
 
 /** Cuántos decimales mostrar en una división que no termina: 2, o más si el resultado es menor que 1. */
 const shownDecimals = (q: number) => (q >= 1 ? 2 : Math.min(9, 2 - Math.floor(Math.log10(q))));
@@ -445,6 +493,24 @@ function divide(a: number, b: number): Resultado {
       pic: { kind: "chain", items: [{ v: fmt(n) }, { v: fmt(n * m), by: `× ${m}` }, { v: fmt(clean((n * m) / 10 ** p)), by: `÷ ${fmt(10 ** p)}` }] },
     });
   }
+  // pocos pedazos de 1/11 a 1/19: 5 ÷ 16 son 5 veces 6,25%
+  const c = nzs.core, rec = d > 10 && d < 20 && c < d && gcd(c, d) === 1 ? unit(d) : 0;
+  let recOjo: AOjo | null = null;
+  if (rec) {
+    const pct = clean(c * rec), move = Math.round(Math.log10(raw / (pct / 100))) - 2, value = clean((pct * 10 ** (move + 5)) / 1e5);
+    const same = exact ? Math.abs(value - answer) < 1e-9 : roundTo(value, dec) === answer, piece = recipSteps(c, d).slice(0, -1);
+    const shiftWord = move ? `${fmt(pct)}%: corre la coma ${placesWord(Math.abs(move))}${move > 0 ? " a la derecha" : ""}` : `${fmt(pct)}%: las cifras quedan igual`;
+    if (same) out.push({
+      id: "recip", lesson: "recip", steps: [...piece, shiftWord, end], effort: E(unitCost(d) + mulCost(Math.round(rec * 100), c)),
+      why: `Partes el 100% en ${d} pedazos de ${fmt(rec)}%${exact ? "" : ", más o menos,"} y tomas ${c === 1 ? "uno" : c}. ${HALVES.includes(d) ? `El pedazo sale altiro: es la mitad de 1/${d / 2}.` : d === 15 ? "El pedazo es un tercio de 20%." : `El pedazo sale de ${d} × ${NEAR[d]}, que casi da 100.`}`,
+      pic: { kind: "strips", k: d, lit: c, whole: "100%", each: `${fmt(rec)}%`, total: `${exact ? "" : "≈ "}${fmt(pct)}%` },
+    });
+    else recOjo = { lesson: "recip", value, offPct: (value / (a / b) - 1) * 100, steps: [...piece, shiftWord, `≈ ${fmt(value)}`] };
+  }
+  // los dos son 2 doblado varias veces: se restan los dobles
+  const pn = log2(n), pd = log2(d);
+  if (pn && pd && pn > pd && d > 7 && pn <= 20)
+    put({ id: "pot2", lesson: "pot2", steps: [`${fmt(n)} es 2${sup(pn)} y ${fmt(d)} es 2${sup(pd)}`, `${pn} − ${pd} = ${pn - pd}`, ...doubles(pn - pd)], effort: E(seePow(pn) + seePow(pd) + 1 + pot2Cost(pn - pd)), why: `${fmt(n)} es doblar ${pn} veces y dividir por ${fmt(d)} deshace ${pd}. ${pn - pd === 1 ? "Queda 1 doble" : `Quedan ${pn - pd} dobles`}.`, pic: { kind: "dobles", p: pn, q: pd, minus: true } });
   if ([15, 35, 45].includes(d)) {
     const h = d / 5, long = longDiv(2 * n, h, 3);
     put({
@@ -465,14 +531,14 @@ function divide(a: number, b: number): Resultado {
   if (d < 100) {
     const r = longDiv(n, d, exact ? 6 : Math.max(0, dec + shift));
     if (r.steps.length <= 8) put({
-      id: "div", lesson: "div", steps: [...r.steps, end], effort: r.effort,
+      id: "div", lesson: "div", steps: [...r.steps, ...(!exact && r.left * 2 >= d ? ["sobra la mitad o más: sube la última cifra"] : []), end], effort: r.effort,
       why: d < 10 ? `Repartes de izquierda a derecha: primero lo grande, y lo que sobra se junta con la cifra que sigue.` : `Cubres ${fmt(n)} por pedazos de ${d}: primero el más grande que cabe, y lo que sobra se junta con la cifra que sigue.`,
       pic: d < 10 || !r.parts.length || r.parts.length > 4 ? (d < 10 ? share(d) : { kind: "chain", items: [{ v: fmt(n) }, { v: `${exact ? "" : "≈ "}${qText}`, by: `÷ ${d}` }] }) : { kind: "area", cols: r.parts.map((v) => ({ v })), rows: [{ v: d }] },
     });
   }
   const rutas = best(out);
   const hard = !rutas.length || effortOf(rutas[0]) >= 8;
-  return { answer, exact, rutas, ojo: hard ? roughDiv(a, b) : null };
+  return { answer, exact, rutas, ojo: hard && rutas[0]?.id !== "recip" ? recOjo ?? roughDiv(a, b) : null };
 }
 
 /** Divisores cómodos para estimar. */
