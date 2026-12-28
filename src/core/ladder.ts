@@ -145,9 +145,11 @@ export function pacing<L extends PacingLesson>(
   learned: (id: string) => boolean,
   item: (id: string) => ItemState | undefined,
   now: number,
+  /** dadas por sabidas en la medición: se confirman en las sesiones sin ocupar un lugar */
+  given: (id: string) => boolean = () => false,
 ): Pacing<L> {
   const next = lessons.find((l) => !learned(l.id)) ?? null;
-  const fixing = lessons.filter((l) => learned(l.id) && ladderOf(true, item(l.id), l.targetMs, now).stage === "aprendida");
+  const fixing = lessons.filter((l) => learned(l.id) && !given(l.id) && ladderOf(true, item(l.id), l.targetMs, now).stage === "aprendida");
   return { next, fixing, ready: fixing.length < FIX_AT_ONCE };
 }
 
@@ -168,7 +170,7 @@ export const lessonPacing = <L extends PacingLesson>(p: Progress, lessons: L[], 
   const all = routeOrder(lessons, route);
   const wait = tierProgress(p.items, "A1").share < TABLES_SHARE;
   const order = wait ? [...all.filter((l) => !NEEDS_TABLES.includes(l.id)), ...all.filter((l) => NEEDS_TABLES.includes(l.id))] : all;
-  return pacing(order, (id) => !!p.lessons[id], (id) => p.items[skillKey(id)], now);
+  return pacing(order, (id) => !!p.lessons[id], (id) => p.items[skillKey(id)], now, (id) => p.lessons[id]?.bestBoss === 0);
 };
 
 /**

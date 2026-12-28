@@ -3,6 +3,7 @@
 import { aggregateSkills } from "./daily";
 import { reviewSkill } from "./ladder";
 import { FACT_BY_ID } from "./facts";
+import { goesBack } from "./medir";
 import { routeKey } from "./route";
 import type { Items } from "./session";
 import { newItem, relearn, review } from "./srs";
@@ -48,7 +49,7 @@ export function recordAnswer(p: Progress, r: AnswerLike, at: number, targetMs: n
   if (r.route) log = appendLog(log, { at, key: routeKey(r.route.lesson), a: 0, b: 0, ms: r.route.ms, ok: r.route.ok, mode: "ruta" });
 
   const stats = round ? { ...p.stats, days: withDay(p.stats.days, dayKey(at)), answers: p.stats.answers + 1 } : p.stats;
-  let items = p.items;
+  let items = p.items, lessons = p.lessons;
   if (r.key.startsWith("f:")) {
     const prev = p.items[r.key] ?? newItem(at);
     const attempt = { ok: r.ok, ms: r.ms, at };
@@ -56,8 +57,14 @@ export function recordAnswer(p: Progress, r: AnswerLike, at: number, targetMs: n
   } else if (round && r.key.startsWith("s:") && !r.retry && !r.bonus) {
     const agg = aggregateSkills(round.results)[r.key];
     items = { ...p.items, [r.key]: reviewSkill(round.before[r.key] ?? newItem(at), { ok: agg.ok, ms: agg.ms, at }, targetMs) };
+    // dada por sabida en la medición y fallada al confirmarla: vuelve a la ruta (su historial queda)
+    const id = r.key.slice(2);
+    if (goesBack(p.lessons[id], round.before, r.key, round.results)) {
+      lessons = { ...p.lessons };
+      delete lessons[id];
+    }
   }
-  return { ...p, log, stats, items };
+  return { ...p, log, stats, items, lessons };
 }
 
 /**

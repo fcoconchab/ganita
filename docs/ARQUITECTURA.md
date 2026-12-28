@@ -142,6 +142,20 @@ El orden en que llega lo nuevo lo decide para qué entrenas (`settings.goal`): D
 | Pantalla de la ruta | Cambiar de meta, semanas que faltan (2,1 días por técnica con práctica diaria, simulado), y la lista con los mini casos, escenas, shows y la Ronda Chile en el punto donde ya tienes todas sus técnicas |
 | Fijar | Hasta quedar Fijada, el repaso de una técnica tiene tope de 1 y 3 días (`reviewSkill`): días 0, 1 y 4 para todos. Antes, responder rápido la mandaba a los días 0, 2 y 6 y atrasaba lo nuevo. Los hechos del Arsenal no cambian |
 
+### Lo que ya sabes (28-12)
+
+Diagnóstico corto de la ruta (`src/core/medir.ts`, `src/screens/Medir.tsx`). Toma las 12 siguientes de la ruta que no están aprendidas ni medidas en los últimos 30 días y da un veredicto por técnica: sabida, corta o por aprender (reglas en `docs/ROADMAP.md`, hito Q).
+
+| Pieza | Cómo queda |
+|---|---|
+| Veredicto | En el registro, clave `dg:<lección>`, modo `diagnostic`: `a` = bien, `b` = preguntas, `ok` = sabida. Bien todas y `ok` falso = lección corta. Las preguntas van en `dg:<lección>:<problema>`. `ganita:v2` no cambia de versión |
+| Sabida | `lessons[id]` con `bestBoss: 0` (un jefe aprobado siempre deja 5 o más). Al jugar el jefe pasa a ser una aprendida normal |
+| Repaso | La medición es el primero de los 3 días para Fijada. Entran de a 2 por día desde pasado mañana y no ocupan lugar en `FIX_AT_ONCE` |
+| Vuelta a la ruta | `recordAnswer`: 2 problemas mal en un repaso, sin estar Fijada, quitan la lección. Su historial queda |
+| Lección corta | `LessonPlayer` con `short`: sin guiada ni libre. "Practicar más" y "Prefiero la lección completa" las devuelven |
+
+Se abre desde la tarjeta de la ruta en Hoy (hasta la primera medición) y siempre desde la pantalla de la ruta.
+
 **Orden de Hoy (pulido del 21-12):** sesión, tarjeta de la ruta, Más práctica (Guarda y calcula, De oído, Bajo presión, Conversación, Elige la ruta y Mini caso como mosaicos iguales), avance y aviso de respaldo. Hay un solo botón de color: la sesión, y cuando ya está hecha, la técnica que sigue en la ruta. Sin diagnóstico, Hoy muestra solo el diagnóstico y qué viene después. **Aprender:** los tramos se abren y se cierran; parte abierto solo el tramo donde sigues. Cada pestaña recuerda su posición y sus filtros mientras la app está abierta (`src/ui/kept.ts`).
 
 Aprender tiene tres vistas: **Ruta** (las lecciones por tramo), **Herramientas** (¿qué técnica uso?, por operación) y **Mapa** (el catálogo completo de `techniques.json` rama por rama y nivel por nivel, con búsqueda; `src/core/catalog.ts`). En el Mapa, una técnica con lección abre su ficha con el anillo; una que se entrena en el Arsenal lleva al Arsenal; el resto abre una ficha de referencia con su ejemplo. Los textos del catálogo se muestran tal cual, así que usan punto de miles (lo verifica `tests/catalog-map.test.ts`).

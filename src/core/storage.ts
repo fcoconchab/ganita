@@ -19,7 +19,7 @@ export const VERSION = 2;
 
 export interface LessonRecord {
   completedAt: number;
-  bestBoss: number; // aciertos en el jefe (de 10)
+  bestBoss: number; // aciertos en el jefe (de 10); 0 = dada por sabida en la medición, sin jugar el jefe (core/medir.ts)
 }
 
 export type Theme = "sistema" | "oscuro" | "claro";
@@ -48,7 +48,7 @@ export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" |
 /** Una respuesta, tal como pasó. Sirve para calibrar los umbrales con datos reales. */
 export interface LogEntry {
   at: number; // epoch ms
-  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras), "c:cafe" (mini caso entero), "c:cafe:2" (su paso 2), "cp:cafe" (con papel), "r:x5" (Elige la ruta), "p:mult" (Papel rápido), "o:f:7x8" y "go:4" (De oído y Guarda de oído), "pr:f:7x8" y "pr:tablas" (Bajo presión: cada pregunta y la ronda), "cv:ventas:2" y "cv" (Conversación: cada pregunta y la ronda), "cal:nilo" (Calibración: a = piso, b = techo, answer = el dato), "sm:o:f:7x8", "sm:e:metro-viajes" y "sm" (Simulacro de entrevista: cada hablada, la estimación y el simulacro: a = bien, b = a tiempo, answer = contadas)
+  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras), "c:cafe" (mini caso entero), "c:cafe:2" (su paso 2), "cp:cafe" (con papel), "r:x5" (Elige la ruta), "p:mult" (Papel rápido), "o:f:7x8" y "go:4" (De oído y Guarda de oído), "pr:f:7x8" y "pr:tablas" (Bajo presión: cada pregunta y la ronda), "cv:ventas:2" y "cv" (Conversación: cada pregunta y la ronda), "dg:pct:12%50" y "dg:pct" (Lo que ya sabes: cada pregunta y el veredicto: a = bien, b = preguntas), "cal:nilo" (Calibración: a = piso, b = techo, answer = el dato), "sm:o:f:7x8", "sm:e:metro-viajes" y "sm" (Simulacro de entrevista: cada hablada, la estimación y el simulacro: a = bien, b = a tiempo, answer = contadas)
   a: number; // en el orden mostrado
   b: number;
   /** respuesta correcta, solo en habilidades y lecciones (en los hechos es a × b) */

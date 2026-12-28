@@ -44,7 +44,9 @@ import { useRates } from "./ui/rates";
 import { FactSheet, type FactPractice } from "./screens/FactSheet";
 import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
+import { Medir, type MedirReport } from "./screens/Medir";
 import { Ruta } from "./screens/Ruta";
+import { applyVerdict, goesBack, isShort } from "./core/medir";
 import { Settings } from "./screens/Settings";
 import { DateStage } from "./screens/DateStage";
 import { HiddenStage } from "./screens/HiddenStage";
@@ -71,7 +73,7 @@ type FactView = { type: "fact"; id: string; was?: { ok: boolean; ms: number }; p
 type Daily = { prev: SessionMark[]; total: number };
 type View =
   | { type: "tabs" }
-  | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items; daily?: Daily }
+  | { type: "drill"; title: string; mode: DrillMode; questions: DrillQuestion[]; fastMs: number; note?: string; before: Items; daily?: Daily; lessons?: Progress["lessons"] }
   | { type: "summary"; title: string; results: DrillResult[]; fastMs: number; note?: string; before: Items; practiced?: Record<string, FactPractice>; focus?: string }
   /** ficha de un hecho: desde "Para repasar" (con `was`, cómo salió) o desde una celda del Arsenal; `from` es adonde se vuelve */
   | FactView
@@ -84,6 +86,8 @@ type View =
   | { type: "case"; id: string; from: Tab; back?: View }
   /** la ruta de una meta: mirarla no la elige */
   | { type: "ruta"; goal: RouteGoal }
+  /** Lo que ya sabes: medir las técnicas que siguen; con `done` se vuelve al resultado */
+  | { type: "medir"; goal: RouteGoal; run: number; from: "hoy" | "ruta"; done?: MedirReport }
   | { type: "paper" }
   | { type: "ear" }
   | { type: "pressure" }
@@ -264,7 +268,10 @@ export default function App() {
 
   const finish = (v: Extract<View, { type: "drill" }>) => (results: DrillResult[]) => {
     closeRound(!!v.daily);
-    setView({ type: "summary", title: v.title, results, fastMs: v.fastMs, note: v.note, before: v.before });
+    // técnicas dadas por sabidas que no salieron al confirmarlas (v.lessons: como estaban al empezar)
+    const back = LESSONS.filter((l) => goesBack(v.lessons?.[l.id], v.before, skillKey(l.id), results)).map((l) => l.title);
+    const backNote = back.length ? `${back.length === 1 ? back[0] : `${back.slice(0, -1).join(", ")} y ${back[back.length - 1]}`} ${back.length === 1 ? "vuelve a tu ruta: hoy no salió" : "vuelven a tu ruta: hoy no salieron"} como en la medición.` : undefined;
+    setView({ type: "summary", title: v.title, results, fastMs: v.fastMs, note: [backNote, v.note].filter(Boolean).join(" ") || undefined, before: v.before });
   };
 
   /** Sesión del día. Si quedó a medias, sigue con las preguntas que faltaban, armadas de nuevo con lo que toca ahora. */
@@ -278,7 +285,7 @@ export default function App() {
     // con la sesión de hoy ya hecha, una vuelta extra no se anota como pendiente si se deja
     const extra = !half && progress.stats.days.includes(dayKey(t));
     setView({
-      type: "drill", title: "Sesión de hoy", mode: "review", questions: qs, fastMs: 1500, before: progress.items,
+      type: "drill", title: "Sesión de hoy", mode: "review", questions: qs, fastMs: 1500, before: progress.items, lessons: progress.lessons,
       ...(extra ? {} : { daily: { prev, total: prev.length + qs.length } }),
     });
   };
@@ -329,7 +336,7 @@ export default function App() {
       qs.push(skillDrill({ key, a: p.a, b: p.b, answer: p.answer, op: p.op, isNew: false, steps: p.steps, ...problemExtras(p) }, id, level));
     }
     setView({
-      type: "drill", title: lesson.title, mode: "review", questions: qs, fastMs: lesson.targetMs / 2, before: progress.items,
+      type: "drill", title: lesson.title, mode: "review", questions: qs, fastMs: lesson.targetMs / 2, before: progress.items, lessons: progress.lessons,
       note: due ? "Contó como el repaso de hoy de esta técnica." : "Práctica extra: no cambia la fecha de su próximo repaso.",
     });
   };
@@ -727,6 +734,30 @@ export default function App() {
     );
   }
 
+  if (view.type === "medir") {
+    const { goal, from } = view;
+    return (
+      <div className="app">
+        <Medir
+          key={view.run}
+          progress={progress} now={now} goal={goal} done={view.done}
+          onAnswer={onRoundAnswer(progress.items)}
+          onVerdict={(id, v, tries) => {
+            const at = Date.now();
+            setProgress((p) => applyVerdict(p, lessonById(id), v, tries, at));
+          }}
+          onDone={() => closeRound(false)}
+          onTechnique={(id, done) => setView({ type: "technique", id, back: { ...view, done } })}
+          onAgain={() => setView({ type: "medir", goal, from, run: view.run + 1 })}
+          onExit={(measured, known) => {
+            if (measured) setSaved({ title: measured === 1 ? "1 técnica medida" : `${measured} técnicas medidas`, sub: known === 0 ? "Tu ruta ya lo sabe" : known === 1 ? "1 ya la sabías" : `${known} ya las sabías` });
+            setView(from === "ruta" ? { type: "ruta", goal } : { type: "tabs" });
+          }}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "ruta") {
     return (
       <div className="app">
@@ -741,6 +772,7 @@ export default function App() {
             else if (o.kind === "simulacro") setView({ type: "simulacro" });
             else { setView({ type: "tabs" }); setTab(o.kind === "show" ? "shows" : "mundo"); }
           }}
+          onMeasure={(goal) => setView({ type: "medir", goal, run: 0, from: "ruta" })}
           onBack={() => setView({ type: "tabs" })}
         />
       </div>
@@ -786,6 +818,7 @@ export default function App() {
         <LessonPlayer
           lesson={lesson}
           learned={!!progress.lessons[lesson.id]}
+          short={isShort(progress, lesson.id)}
           onExit={back}
           onAnswer={onAnswer}
           onPassed={(correct, med) => {
@@ -849,6 +882,7 @@ export default function App() {
           onCase={(id) => setView({ type: "case", id, from: "hoy" })}
           onRoute={startRoute}
           onRuta={(goal) => setView({ type: "ruta", goal })}
+          onMeasure={(goal) => setView({ type: "medir", goal, run: 0, from: "hoy" })}
           onEar={() => setView({ type: "ear" })}
           onPressure={() => setView({ type: "pressure" })}
           onTalk={() => setView({ type: "talk" })}

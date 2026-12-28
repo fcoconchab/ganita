@@ -26,6 +26,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. Publicado (PR 44); las lecciones de C·5 como rutas, también (PR 45); falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
 | E · Simulacro de entrevista | Construido (25-12): preguntas habladas, estimación y mini caso con evaluación. Publicado (PR 46); falta iPhone y calibrar metas | Thread "Construir simulacro de entrevista" |
+| Q · Lo que ya sabes | Construido (28-12): diagnóstico corto de 12 técnicas que salta o acorta lo que ya sale. PR abierto; falta iPhone y calibrar | Thread "Construir diagnóstico corto para la ruta" |
 | C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, Publicado (PR 42). C·5 construido (25-12): 7 de anclas y crecimiento y 18 enlazadas, 96 de 142 técnicas con lección, Publicado (PR 43); con ella se cierra el catálogo. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
@@ -49,6 +50,10 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 **Para cerrar el Simulacro de entrevista (Francisco, en el iPhone real)**
 - [ ] Hacer uno entero con la voz y decir si se siente como una entrevista.
 - [ ] Hacer 3 y calibrar: 10 s por pregunta hablada, 2:00 la estimación y los cortes de la evaluación. Los puso Claude, sin tiempos reales.
+
+**Para cerrar Lo que ya sabes (Francisco, en el iPhone real)**
+- [ ] Medir las 12 que siguen en tu ruta y decir si lo que dio por sabido lo es, y si algo que sí sabes quedó por aprender.
+- [ ] Calibrar: usa las metas de cada técnica, que puso Claude sin tiempos reales. Leer un enunciado por primera vez toma más que en el repaso.
 
 **Para cerrar la tanda C·5 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 7 lecciones nuevas y pasar correcciones con capturas.
@@ -227,6 +232,26 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-28 · Thread "Construir diagnóstico corto para la ruta" · hito Q
+
+**Hecho**
+- Lo que ya sabes: 12 técnicas de la ruta en 4 a 5 minutos, con un tablero que se pinta en cada vuelta y un resultado que muestra cuánto se acorta la ruta. Desde Hoy y desde la pantalla de la ruta.
+- Lo que sale bien y a tiempo cuenta como aprendido y se confirma en las sesiones; lo lento va con lección corta; lo demás queda igual.
+- La UF y el dólar del día van escritos en la pregunta: no se mide si te sabes el valor.
+
+**Verificado**
+- `npm test` (688, +21) y `npm run build` sin errores. Con test: una lección aprendida, los hechos y los ajustes quedan idénticos después de medir.
+- Jugado entero en Chromium en oscuro y claro, en 390 × 844, 375 × 667 y 320 × 568: todo bien, con duda, nada bien y cortado por 5 falladas. También un repaso fallado que devuelve 2 técnicas a la ruta. No probado en un iPhone real.
+- Simulado con el repaso real: saber 12 técnicas ahorra unos 25 a 30 días en Entrevista y 21 a 23 en Día a día.
+
+**Decisiones (de Claude, se pueden cambiar)**
+- Mide técnica por técnica, no por bloque como decía `docs/CASOS.md`.
+- Son 2 preguntas por técnica, 3 si hay duda. Es poca evidencia, y por eso cada una se confirma después y puede volver.
+- Una medición cuenta como práctica del día, igual que los otros modos.
+
+**Pendiente**
+- Hacerla en el iPhone y calibrar con tiempos reales.
+
 ### 2026-12-25 · Thread "Construir simulacro de entrevista" · hito E
 
 **Hecho**
@@ -247,7 +272,7 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 **Pendiente**
 - Hacerlo en el iPhone con la voz y calibrar las metas con 3 simulacros reales.
-- Del modo entrevista de `docs/CASOS.md` siguen sin construir el diagnóstico corto y la fecha.
+- Del modo entrevista de `docs/CASOS.md` siguen sin construir el diagnóstico corto (hecho el 28-12) y la fecha.
 
 ### 2026-12-25 · Thread "Construir Tu cuenta" · lecciones de C·5 como rutas
 

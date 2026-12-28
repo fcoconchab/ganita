@@ -118,6 +118,8 @@ interface Props {
   host?: string;
   /** muestra arriba el tiempo total de la ronda contra esta meta, en vez de "2/4" */
   goalMs?: number;
+  /** termina la ronda antes de la última pregunta (Lo que ya sabes: varias falladas seguidas) */
+  stopWhen?: (results: DrillResult[]) => boolean;
 }
 
 const MAX_REQUEUE = 2;
@@ -228,7 +230,7 @@ export function Beads({ marks, current }: { marks: (Mark | null)[]; current?: nu
   );
 }
 
-export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 1500, host, goalMs }: Props) {
+export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 1500, host, goalMs, stopWhen }: Props) {
   const [queue, setQueue] = useState<DrillQuestion[]>(questions);
   const [marks, setMarks] = useState<(Mark | null)[]>(() => questions.map(() => null));
   const [i, setI] = useState(0);
@@ -353,11 +355,11 @@ export function Drill({ questions, mode, onAnswer, onFinish, onExit, fastMs = 15
     setPicked(null);
     routeRef.current = undefined;
     setSt("ask");
-    if (i + 1 >= queue.length) {
+    if (i + 1 >= queue.length || stopWhen?.(results.current)) {
       sfx.done();
       onFinish(results.current);
     } else setI(i + 1);
-  }, [i, queue.length, onFinish]);
+  }, [i, queue.length, onFinish, stopWhen]);
 
   const settle = useCallback((ok: boolean, skipped: boolean) => {
     if (!q) return;

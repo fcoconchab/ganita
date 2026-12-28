@@ -14,6 +14,8 @@ interface Props {
   lesson: Lesson;
   /** ya aprobó el jefe alguna vez (no se ofrece el desafío de entrada) */
   learned?: boolean;
+  /** la medición dijo "bien, pero lento": del truco al jefe, sin las prácticas */
+  short?: boolean;
   onExit: () => void;
   /** aprobó el jefe: se guarda en ese momento, no al tocar Terminar */
   onPassed: (bossCorrect: number, medianMs: number) => void;
@@ -30,9 +32,10 @@ type Shown = LessonStep | { type: "compare"; title: string; body: string };
 /** Desafío de entrada: 3 problemas sin ayuda; si salen bien y bajo 2× la meta, salta a la práctica libre. */
 const CHALLENGE = 3;
 
-export function LessonPlayer({ lesson, learned = false, onExit, onPassed, onDone, onAnswer }: Props) {
+export function LessonPlayer({ lesson, learned = false, short: startShort = false, onExit, onPassed, onDone, onAnswer }: Props) {
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>("intro");
+  const [short, setShort] = useState(startShort);
   const [run, setRun] = useState(0);
   const [last, setLast] = useState<DrillResult[]>([]);
   const compare = COMPARE[lesson.id];
@@ -84,9 +87,12 @@ export function LessonPlayer({ lesson, learned = false, onExit, onPassed, onDone
     return out;
   }, [step, gen, lesson.id, run, count, phase]);
 
-  const total = steps.length;
+  // versión corta: la guiada y la libre no se muestran (siguen ahí para "Practicar más")
+  const shown = steps.map((_, k) => k).filter((k) => !short || (steps[k].type !== "guided" && steps[k].type !== "practice"));
+  const total = shown.length;
+  const at = shown.indexOf(idx);
   const goNext = () => {
-    if (idx + 1 < total) { setIdx(idx + 1); setPhase("intro"); }
+    if (at + 1 < total) { setIdx(shown[at + 1]); setPhase("intro"); }
   };
 
   const isDrill = (s: Shown) => s.type === "guided" || s.type === "practice" || s.type === "boss";
@@ -173,7 +179,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onPassed, onDone
           ) : (
             <>
               <button className="btn block" onClick={() => { setRun(run + 1); setPhase("drill"); }}>Repetir el jefe</button>
-              <button className="btn block ghost" onClick={() => { setIdx(practiceAt); setRun(run + 1); setPhase("intro"); }}>Practicar más</button>
+              <button className="btn block ghost" onClick={() => { setShort(false); setIdx(practiceAt); setRun(run + 1); setPhase("intro"); }}>Practicar más</button>
             </>
           )}
         </div>
@@ -185,7 +191,7 @@ export function LessonPlayer({ lesson, learned = false, onExit, onPassed, onDone
   const cta =
     step.type === "hook" ? "Ver por qué funciona" :
     step.type === "why" ? "Entendido" :
-    step.type === "rule" ? "Probar con ayuda" :
+    step.type === "rule" ? (!short ? "Probar con ayuda" : compare ? "Comparar rutas" : "Al jefe") :
     step.type === "compare" ? "Al jefe" :
     "Empezar";
   const lines = (r: string[]) => r.filter((x) => !x.startsWith("= "));
@@ -194,11 +200,12 @@ export function LessonPlayer({ lesson, learned = false, onExit, onPassed, onDone
     <div className="drill">
       <div className="drill-top">
         <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
-        <div className="dots"><i style={{ width: `${(idx / total) * 100}%` }} /></div>
-        <span className="drill-count">{idx + 1}/{total}</span>
+        <div className="dots"><i style={{ width: `${(at / total) * 100}%` }} /></div>
+        <span className="drill-count">{at + 1}/{total}</span>
       </div>
       <div className="lesson-body" key={idx}>
         <span className="eyebrow">{lesson.title}</span>
+        {short && idx === 0 && <p className="md-short small"><span className="pill accent">Versión corta</span>Ya te sale bien. Falta velocidad: vas del truco al jefe.</p>}
         <h2 className="title-xl">{step.title}</h2>
         {Visual && <div className="visual"><Visual /></div>}
         {!(step.type === "compare" && compare?.stack) && <p className="muted" style={{ fontSize: 17 }}>{keepTogether(step.body)}</p>}
@@ -228,7 +235,8 @@ export function LessonPlayer({ lesson, learned = false, onExit, onPassed, onDone
       </div>
       <div className="lesson-foot" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <button className="btn block" onClick={() => (isDrill(step) ? setPhase("drill") : goNext())}>{cta}</button>
-        {idx === 0 && !learned && (
+        {idx === 0 && short && <button className="btn block line" onClick={() => setShort(false)}>Prefiero la lección completa</button>}
+        {idx === 0 && !learned && !short && (
           <button className="btn block line" onClick={() => { setRun(run + 1); setPhase("challenge"); }}>¿Ya la sabes? Desafío de {CHALLENGE}</button>
         )}
       </div>

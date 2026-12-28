@@ -8,6 +8,7 @@ import { dayKey, streak, type Progress, type RouteGoal } from "../core/storage";
 import { LESSONS } from "../content/lessons";
 import { routeIds } from "../content/rutas";
 import { lessonPacing } from "../core/ladder";
+import { isVerdictEntry } from "../core/medir";
 import { guardaRecent } from "../core/guarda";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
@@ -41,6 +42,8 @@ interface Props {
   onRoute: () => void;
   /** la ruta de técnicas de una meta */
   onRuta: (goal: RouteGoal) => void;
+  /** Lo que ya sabes: medir las técnicas que siguen en la ruta */
+  onMeasure: (goal: RouteGoal) => void;
   onEar: () => void;
   onPressure: () => void;
   onTalk: () => void;
@@ -63,7 +66,7 @@ const saludo = (t: number) => {
 function todayMarks(p: Progress, now: number): Mark[] {
   const today = dayKey(now);
   return p.log
-    .filter((e) => e.mode !== "previo" && e.mode !== "calibra" && dayKey(e.at) === today)
+    .filter((e) => e.mode !== "previo" && e.mode !== "calibra" && !isVerdictEntry(e) && dayKey(e.at) === today)
     .slice(-40)
     .map((e) => {
       const f = FACT_BY_ID[e.key];
@@ -72,7 +75,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onEar, onPressure, onTalk, onCuenta, simOpen, onSim }: Props) {
+export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onMeasure, onEar, onPressure, onTalk, onCuenta, simOpen, onSim }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -160,7 +163,7 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
         </div>
       )}
 
-      {seen > 0 && <RutaCard progress={progress} now={now} main={sessionDone} onLesson={onLesson} onTechnique={onTechnique} onRuta={onRuta} />}
+      {seen > 0 && <RutaCard progress={progress} now={now} main={sessionDone} onLesson={onLesson} onTechnique={onTechnique} onRuta={onRuta} onMeasure={onMeasure} />}
 
       {seen > 0 && (() => {
         const g = guardaRecent(progress.log);
