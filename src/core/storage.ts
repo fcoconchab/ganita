@@ -1,6 +1,6 @@
 // Guarda y carga el progreso. Un solo objeto versionado en localStorage.
 // Ver docs/ARQUITECTURA.md §10 (Datos guardados).
-import { HISTORY_MAX, type Attempt, type ItemState } from "./srs";
+import { HISTORY_MAX, fairSpacing, type Attempt, type ItemState } from "./srs";
 
 /** Clave actual. La de la versión anterior se lee al migrar y nunca se borra (queda como copia). */
 export const STORAGE_KEY = "ganita:v2";
@@ -48,7 +48,7 @@ export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" |
 /** Una respuesta, tal como pasó. Sirve para calibrar los umbrales con datos reales. */
 export interface LogEntry {
   at: number; // epoch ms
-  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras), "c:cafe" (mini caso entero), "c:cafe:2" (su paso 2), "cp:cafe" (con papel), "r:x5" (Elige la ruta), "p:mult" (Papel rápido), "o:f:7x8" y "go:4" (De oído y Guarda de oído), "pr:f:7x8" y "pr:tablas" (Bajo presión: cada pregunta y la ronda), "cv:ventas:2" y "cv" (Conversación: cada pregunta y la ronda), "dg:pct:12%50" y "dg:pct" (Lo que ya sabes: cada pregunta y el veredicto: a = bien, b = preguntas), "cal:nilo" (Calibración: a = piso, b = techo, answer = el dato), "sm:o:f:7x8", "sm:e:metro-viajes" y "sm" (Simulacro de entrevista: cada hablada, la estimación y el simulacro: a = bien, b = a tiempo, answer = contadas), "b:v:5" y "b:u:5" (La boleta, 5 montos, a la vista o de a uno: a = montos, answer = total)
+  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras), "c:cafe" (mini caso entero), "c:cafe:2" (su paso 2), "cp:cafe" (con papel), "r:x5" (Elige la ruta), "p:mult" (Papel rápido), "o:f:7x8" y "go:4" (De oído y Guarda de oído), "pr:f:7x8" y "pr:tablas" (Bajo presión: cada pregunta y la ronda), "cv:ventas:2" y "cv" (Conversación: cada pregunta y la ronda), "dg:pct:12%50" y "dg:pct" (Lo que ya sabes: cada pregunta y el veredicto: a = bien, b = preguntas), "rm:pct:12%50" y "rm:pct" (Ponte al día: lo mismo, sobre lo ya aprendido; ok = firme), "cal:nilo" (Calibración: a = piso, b = techo, answer = el dato), "sm:o:f:7x8", "sm:e:metro-viajes" y "sm" (Simulacro de entrevista: cada hablada, la estimación y el simulacro: a = bien, b = a tiempo, answer = contadas), "b:v:5" y "b:u:5" (La boleta, 5 montos, a la vista o de a uno: a = montos, answer = total)
   a: number; // en el orden mostrado
   b: number;
   /** respuesta correcta, solo en habilidades y lecciones (en los hechos es a × b) */
@@ -77,6 +77,8 @@ export interface Progress {
   meta: {
     createdAt: number;
     lastBackupAt: number | null;
+    /** los plazos inflados por repetir en un mismo día ya se corrigieron (28-12-2026, fairSpacing) */
+    spacing?: true;
   };
 }
 
@@ -89,7 +91,7 @@ export const emptyProgress = (now = Date.now()): Progress => ({
   stats: { days: [], sessions: 0, answers: 0 },
   settings: defaultSettings(),
   log: [],
-  meta: { createdAt: now, lastBackupAt: null },
+  meta: { createdAt: now, lastBackupAt: null, spacing: true },
 });
 
 export interface KV {
@@ -183,10 +185,11 @@ export function migrate(raw: unknown, now = Date.now()): Progress {
   if (!isObj(raw)) return base;
 
   const items: Record<string, ItemState> = {};
+  const spaced = isObj(raw.meta) && raw.meta.spacing === true;
   if (isObj(raw.items)) {
     for (const [k, v] of Object.entries(raw.items)) {
       const it = cleanItem(v);
-      if (it) items[k] = it;
+      if (it) items[k] = spaced ? it : fairSpacing(it);
     }
   }
 
@@ -215,6 +218,7 @@ export function migrate(raw: unknown, now = Date.now()): Progress {
     meta: {
       createdAt: isNum(meta.createdAt) ? meta.createdAt : firstSeen,
       lastBackupAt: isNum(meta.lastBackupAt) ? meta.lastBackupAt : null,
+      spacing: true,
     },
   };
 }

@@ -26,10 +26,23 @@ function versionServiceWorker(): Plugin {
   };
 }
 
+// Sello de la versión: va dentro de la app y en version.json, para que Ajustes diga si está abierta la última.
+const BUILD = Date.now();
+function versionFile(): Plugin {
+  return {
+    name: "ganita-version-json",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: BUILD }) });
+    },
+  };
+}
+
 // base relativa: funciona en GitHub Pages (/ganita/) y en local.
 export default defineConfig({
   base: "./",
-  plugins: [react(), versionServiceWorker()],
+  plugins: [react(), versionServiceWorker(), versionFile()],
+  define: { __BUILD__: BUILD },
   // las voces grabadas (src/content/voz)
   assetsInclude: ["**/*.bin"],
   // los tests que recorren todo el rango tardan 2 s solos y más de 5 s en el runner de 2 núcleos de GitHub, en paralelo

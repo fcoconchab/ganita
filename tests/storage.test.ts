@@ -35,7 +35,7 @@ describe("migración v1 → v2", () => {
     expect(p.lessons).toEqual(v1.lessons);
     expect(p.stats).toEqual(v1.stats);
     expect(p.settings).toEqual({ sessionLength: 15, sound: false, haptics: true, theme: "sistema" });
-    expect(p.meta).toEqual({ createdAt: T0, lastBackupAt: null });
+    expect(p.meta).toEqual({ createdAt: T0, lastBackupAt: null, spacing: true });
   });
   it("recupera los tiempos del historial como registro 'previo'", () => {
     const p = migrate(v1Progress(), T0 + 2 * DAY);

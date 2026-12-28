@@ -15,7 +15,7 @@ import { Calibra } from "./screens/Calibra";
 import { calEntry } from "./core/calibra";
 import { TALK_ROUND_KEY, loadTalk, openTalkToday, saveTalk, talkLastIds, talkScore } from "./core/conversa";
 import { RANK_ORDER, median, rankOf } from "./core/mastery";
-import { buildDiagnostic, rng, unlockedTiers, type Items, type Question } from "./core/session";
+import { buildDiagnostic, openTiers, rng, type Items, type Question } from "./core/session";
 import { loadOpen, nextOpen, openToday, putRound, recordAnswer, saveOpen, withDay, type SessionMark } from "./core/sesion";
 import { newItem } from "./core/srs";
 import { mergeProgress } from "./core/backup";
@@ -45,8 +45,10 @@ import { useRates } from "./ui/rates";
 import { FactSheet, type FactPractice } from "./screens/FactSheet";
 import { Learn } from "./screens/Learn";
 import { LessonPlayer } from "./screens/LessonPlayer";
+import { AlDia, type AlDiaReport } from "./screens/AlDia";
 import { Medir, type MedirReport } from "./screens/Medir";
 import { Ruta } from "./screens/Ruta";
+import { applyRecall, refreshed, toRefresh } from "./core/aldia";
 import { applyVerdict, goesBack, isShort } from "./core/medir";
 import { Settings } from "./screens/Settings";
 import { DateStage } from "./screens/DateStage";
@@ -63,6 +65,7 @@ import { Drill, earDrill, markOf, type DrillMode, type DrillQuestion, type Drill
 import { IconCheck, IconCoin, IconGrid, IconPath, IconSpark, IconToday } from "./ui/icons";
 import { setHaptics } from "./ui/haptics";
 import { setSound } from "./ui/sound";
+import { useVisibility } from "./ui/useVisibility";
 import { applyTheme, onSystemThemeChange } from "./ui/theme";
 
 type Tab = "hoy" | "arsenal" | "aprender" | "shows" | "mundo";
@@ -79,7 +82,7 @@ type View =
   /** ficha de un hecho: desde "Para repasar" (con `was`, cómo salió) o desde una celda del Arsenal; `from` es adonde se vuelve */
   | FactView
   | { type: "fact-drill"; questions: DrillQuestion[]; sheet: FactView }
-  | { type: "lesson"; id: string; from: "tabs" | "technique"; back?: View }
+  | { type: "lesson"; id: string; from: "tabs" | "technique" | "back"; back?: View }
   | { type: "technique"; id: string; back?: View }
   | { type: "stage"; id: ShowId }
   /** cuadrado mágico: ensayo del cuadrado entero y las 3 vueltas del recorrido */
@@ -89,6 +92,8 @@ type View =
   | { type: "ruta"; goal: RouteGoal }
   /** Lo que ya sabes: medir las técnicas que siguen; con `done` se vuelve al resultado */
   | { type: "medir"; goal: RouteGoal; run: number; from: "hoy" | "ruta"; done?: MedirReport }
+  /** Ponte al día: volver a medir lo aprendido; con `done` se vuelve al resultado */
+  | { type: "aldia"; run: number; done?: AlDiaReport }
   | { type: "paper" }
   | { type: "ear" }
   | { type: "pressure" }
@@ -172,6 +177,9 @@ export default function App() {
   const [simRaw, setSim] = useState(() => loadSim());
   const simOpen = openSimToday(simRaw, now);
   useEffect(() => saveSim(simRaw), [simRaw]);
+  // al volver a la app después de horas o días, lo que venció se ve al tiro, sin tocar nada
+  const [, wake] = useState(0);
+  useVisibility(() => {}, () => wake((n) => n + 1));
   const [saved, setSaved] = useState<{ title: string; sub: string } | null>(null);
   useEffect(() => {
     if (!saved) return;
@@ -430,9 +438,9 @@ export default function App() {
     });
   };
 
-  /** Hechos de los niveles abiertos del Arsenal y lecciones aprendidas: el material de los modos (4·1). */
+  /** Hechos de los niveles abiertos (o ya empezados) del Arsenal y lecciones aprendidas: el material de los modos (4·1). */
   const modeMaterial = () => ({
-    facts: unlockedTiers(progress.items).flatMap((t) => factsOfTier(t)),
+    facts: openTiers(progress.items).flatMap((t) => factsOfTier(t)),
     lessons: LESSONS.filter((l) => progress.lessons[l.id] && GENERATORS[l.techniqueId] && !KEYED_LESSONS.includes(l.id) && !VERIFICAR_LESSONS.includes(l.id) && !MAGICO_LESSONS.includes(l.id) && !DIARIAS_KEYED.includes(l.id) && !FORMA_KEYED.includes(l.id)).map((l) => l.id),
   });
   const lessonById = (id: string) => LESSONS.find((l) => l.id === id)!;
@@ -775,6 +783,30 @@ export default function App() {
     );
   }
 
+  if (view.type === "aldia") {
+    return (
+      <div className="app">
+        <AlDia
+          key={view.run}
+          progress={progress} now={now} done={view.done}
+          onAnswer={onRoundAnswer(progress.items)}
+          onVerdict={(id, v, tries) => {
+            const at = Date.now();
+            setProgress((p) => applyRecall(p, lessonById(id), v, tries, at));
+          }}
+          onDone={() => closeRound(false)}
+          onTechnique={(id, done) => setView({ type: "technique", id, back: { ...view, done } })}
+          onRefresh={(id, done) => setView({ type: "lesson", id, from: "back", back: { ...view, done } })}
+          onAgain={() => setView({ type: "aldia", run: view.run + 1 })}
+          onExit={(measured, firm) => {
+            if (measured) setSaved({ title: measured === 1 ? "1 técnica medida" : `${measured} técnicas medidas`, sub: firm === 0 ? "Vuelven de a poco a tus sesiones" : firm === 1 ? "1 sigue firme" : `${firm} siguen firmes` });
+            setView({ type: "tabs" });
+          }}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "ruta") {
     return (
       <div className="app">
@@ -830,13 +862,14 @@ export default function App() {
 
   if (view.type === "lesson") {
     const lesson = LESSONS.find((l) => l.id === view.id)!;
-    const back = () => (view.from === "technique" ? setView({ type: "technique", id: lesson.id, back: view.back }) : setView({ type: "tabs" }));
+    const back = () => (view.from === "back" && view.back ? setView(view.back) : view.from === "technique" ? setView({ type: "technique", id: lesson.id, back: view.back }) : setView({ type: "tabs" }));
     return (
       <div className="app">
         <LessonPlayer
           lesson={lesson}
           learned={!!progress.lessons[lesson.id]}
           short={isShort(progress, lesson.id)}
+          refresh={toRefresh(progress).includes(lesson.id)}
           onExit={back}
           onAnswer={onAnswer}
           onPassed={(correct, med) => {
@@ -846,12 +879,13 @@ export default function App() {
               return {
                 ...p,
                 lessons: { ...p.lessons, [lesson.id]: { completedAt: prev?.completedAt ?? at, bestBoss: Math.max(prev?.bestBoss ?? 0, correct) } },
-                items: prev ? p.items : { ...p.items, [skillKey(lesson.id)]: reviewSkill(newItem(at), { ok: true, ms: Number.isFinite(med) ? med : lesson.targetMs, at }, lesson.targetMs) },
+                items: prev ? refreshed(p, lesson, med, at) : { ...p.items, [skillKey(lesson.id)]: reviewSkill(newItem(at), { ok: true, ms: Number.isFinite(med) ? med : lesson.targetMs, at }, lesson.targetMs) },
               };
             });
           }}
           onDone={() => {
-            if (view.from === "technique") setView({ type: "technique", id: lesson.id, back: view.back });
+            if (view.from === "back" && view.back) setView(view.back);
+            else if (view.from === "technique") setView({ type: "technique", id: lesson.id, back: view.back });
             else { setView({ type: "tabs" }); setTab("hoy"); }
           }}
         />
@@ -902,6 +936,7 @@ export default function App() {
           onRoute={startRoute}
           onRuta={(goal) => setView({ type: "ruta", goal })}
           onMeasure={(goal) => setView({ type: "medir", goal, run: 0, from: "hoy" })}
+          onRecall={() => setView({ type: "aldia", run: 0 })}
           onEar={() => setView({ type: "ear" })}
           onPressure={() => setView({ type: "pressure" })}
           onTalk={() => setView({ type: "talk" })}
@@ -923,6 +958,7 @@ export default function App() {
           onCalibra={() => setView({ type: "calibra" })}
           onRuta={(goal) => setView({ type: "ruta", goal })}
           onCuenta={() => setView({ type: "cuenta" })}
+          onRecall={() => setView({ type: "aldia", run: 0 })}
           simOpen={simOpen}
           onSim={() => setView({ type: "simulacro" })}
         />

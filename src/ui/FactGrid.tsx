@@ -13,7 +13,7 @@ interface Props {
   onPick?: (factId: string) => void;
 }
 
-/** Grilla de hechos coloreada por rango. Lo que se está olvidando se ve apagado. */
+/** Grilla de hechos coloreada por rango. Lo que tiene el repaso atrasado se ve hueco: el borde guarda el color de su rango. */
 export function FactGrid({ tier, items, now, onPick }: Props) {
   const cell = (id: string, key: string) => {
     const f = FACT_BY_ID[id];
@@ -24,7 +24,7 @@ export function FactGrid({ tier, items, now, onPick }: Props) {
         key={key}
         className={`cell r-${r}${isProvisional(st) ? " prov" : ""}${isFading(st, now) ? " fade" : ""}`}
         onClick={() => onPick?.(id)}
-        aria-label={`${factLabel(f)}: ${r}${isProvisional(st) ? ", falta repetirlo" : ""}`}
+        aria-label={`${factLabel(f)}: ${r}${isProvisional(st) ? ", falta repetirlo" : ""}${isFading(st, now) ? ", repaso atrasado" : ""}`}
       >
         {f.pow ? fmt(f.answer) : f.answer}
       </button>

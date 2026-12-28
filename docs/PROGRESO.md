@@ -27,6 +27,7 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
 | E · Simulacro de entrevista | Construido (25-12): preguntas habladas, estimación y mini caso con evaluación. Publicado (PR 46); falta iPhone y calibrar metas | Thread "Construir simulacro de entrevista" |
 | Q · Lo que ya sabes | Construido (28-12): diagnóstico corto de 12 técnicas que salta o acorta lo que ya sale. Publicado (PR 48); falta iPhone y calibrar | Thread "Construir diagnóstico corto para la ruta" |
+| V · Ponte al día | Construido (28-12): medir lo ya aprendido después de una pausa y refrescar lo olvidado, con 2 fallas del repaso corregidas. Falta publicar, iPhone y calibrar | Thread "Retomar la app tras una pausa" |
 | B · La boleta | Construido (28-12): sumar de 3 a 10 montos de cabeza, a la vista o de a uno. Publicado (PR 47); falta iPhone y 3 días de uso | Thread "Practicar suma de varios montos" |
 | C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, Publicado (PR 42). C·5 construido (25-12): 7 de anclas y crecimiento y 18 enlazadas, 96 de 142 técnicas con lección, Publicado (PR 43); con ella se cierra el catálogo. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
@@ -59,6 +60,10 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 **Para cerrar Lo que ya sabes (Francisco, en el iPhone real)**
 - [ ] Medir las 12 que siguen en tu ruta y decir si lo que dio por sabido lo es, y si algo que sí sabes quedó por aprender.
 - [ ] Calibrar: usa las metas de cada técnica, que puso Claude sin tiempos reales. Leer un enunciado por primera vez toma más que en el repaso.
+
+**Para cerrar Ponte al día (Francisco, en el iPhone real)**
+- [ ] Medir las tablas y las técnicas, y decir si lo que salió firme lo es y si el corte de 2 veces la meta es justo.
+- [ ] Mirar en Ajustes, abajo, que diga "Tienes la última versión".
 
 **Para cerrar la tanda C·5 del catálogo (Francisco, en el iPhone real)**
 - [ ] Hacer las 7 lecciones nuevas y pasar correcciones con capturas.
@@ -237,6 +242,27 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Nikhilam: base 1.000 (996 × 997 = 993.012), un número sobre y otro bajo 100 (103 × 97 = 100 | −9), derecha de 3 cifras (88 × 87) y base de referencia 50 o 200: quedaron fuera del 1c.
 
 ## Entradas
+### 2026-12-28 · Thread "Retomar la app tras una pausa" · hito V
+
+**Hecho**
+- Ponte al día: mide lo ya aprendido y separa firme, oxidada y olvidada. Tarjeta en Hoy después de una pausa y entrada fija en Aprender. Lo olvidado queda en "Para refrescar" con lección corta.
+- Falla: un nivel del Arsenal ya empezado se cerraba si el anterior bajaba del 80%. Sus repasos se contaban y no salían (72 en la prueba). Ahora solo espera lo nuevo.
+- Falla: repetir en un mismo día alargaba el plazo (4 aciertos, 53 días; 5, 193; 6, 703). Ahora crece según los días que pasaron, con tope de 90. Los plazos ya inflados se corrigen una vez al abrir la app.
+- Arsenal: lo atrasado se ve con borde y número legible, con su leyenda. Al volver a la app se actualiza sin tocar nada.
+- Ajustes: fecha de la versión y si es la última publicada, con botón para actualizar.
+
+**Verificado**
+- `npm test` (733, +33) y `npm run build` sin errores. Con test: medir no quita lecciones ni historial, y practicando a diario la tarjeta no aparece en 120 días simulados.
+- Jugado en Chromium en oscuro y claro, 390, 375 y 320. La versión publicada antes de este cambio también se jugó, para ver qué modos mueven el Arsenal. No probado en un iPhone real.
+
+**Decisiones (de Claude, se pueden cambiar)**
+- Dos preguntas por técnica y vuelta de a 2 por día.
+- Al corregir plazos, varias celdas doradas pueden aparecer con borde de un día para otro: conservan su rango y su repaso toca antes.
+
+**Pendiente**
+- En 320 px, los botones Practicar y Diagnóstico y los de Respaldo se salen un poco de su tarjeta (viene de antes).
+- Medir en el iPhone y calibrar.
+
 ### 2026-12-28 · Thread "Construir diagnóstico corto para la ruta" · hito Q
 
 **Hecho**

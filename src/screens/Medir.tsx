@@ -53,18 +53,21 @@ const rateLead = (id: string): string | null => {
   return id === "uf" ? u : id === "dolar" ? d.replace("d", "D") : id === "ufusd" ? `${u}, ${d}` : null;
 };
 
+/** Una pregunta de una medición (aquí y en Ponte al día), con la UF o el dólar a la vista si hacen falta. */
+export function measureQuestion(id: string, key: (id: string, problem: string) => string, rand: () => number, opts: { hard?: boolean } = {}): DrillQuestion {
+  const p = GENERATORS[byId(id).techniqueId](rand, opts);
+  const extra = problemExtras(p);
+  const rate = rateLead(id);
+  return {
+    key: key(id, problemId(p)), a: p.a, b: p.b, op: p.op, answer: p.answer, ...extra,
+    ...(rate && extra.display ? { display: { ...extra.display, lead: rate } } : {}),
+  };
+}
+
 /** Un problema por técnica: en la primera vuelta el caso simple; en la segunda, el de la regla completa. */
 function questionsFor(ids: string[], round: number, seed: number): DrillQuestion[] {
   const rand = rng(seed + round * 7919);
-  return ids.map((id) => {
-    const p = GENERATORS[byId(id).techniqueId](rand, round < 3 ? { hard: round === 2 } : {});
-    const extra = problemExtras(p);
-    const rate = rateLead(id);
-    return {
-      key: medirTryKey(id, problemId(p)), a: p.a, b: p.b, op: p.op, answer: p.answer, ...extra,
-      ...(rate && extra.display ? { display: { ...extra.display, lead: rate } } : {}),
-    };
-  });
+  return ids.map((id) => measureQuestion(id, medirTryKey, rand, round < 3 ? { hard: round === 2 } : {}));
 }
 
 export function Medir({ progress, now, goal, done, onAnswer, onVerdict, onDone, onTechnique, onAgain, onExit }: Props) {
@@ -113,7 +116,7 @@ export function Medir({ progress, now, goal, done, onAnswer, onVerdict, onDone, 
   if (phase === "intro") {
     return (
       <div className="drill">
-        <Top title={`Ruta ${def.label}`} onExit={leave} />
+        <MeasureTop title={`Ruta ${def.label}`} onExit={leave} />
         <div className="lesson-body md">
           <Board ids={ids} />
           <div className="md-head">
@@ -136,7 +139,7 @@ export function Medir({ progress, now, goal, done, onAnswer, onVerdict, onDone, 
     const n = asked.length;
     return (
       <div className="drill">
-        <Top title={`Vuelta ${round}`} onExit={leave} />
+        <MeasureTop title={`Vuelta ${round}`} onExit={leave} />
         <div className="lesson-body md md-mid">
           <Board ids={ids} verdicts={verdicts} half={asked} />
           <div className="md-head">
@@ -158,7 +161,7 @@ export function Medir({ progress, now, goal, done, onAnswer, onVerdict, onDone, 
   return <Result report={report} progress={progress} goal={goal} fresh={!done} more={more >= SITTING_MIN ? more : 0} onTechnique={(id) => onTechnique(id, report)} onAgain={onAgain} onExit={() => onExit(0, 0)} />;
 }
 
-const Top = ({ title, onExit }: { title: string; onExit: () => void }) => (
+export const MeasureTop = ({ title, onExit }: { title: string; onExit: () => void }) => (
   <div className="drill-top md-top">
     <button className="close" onClick={onExit} aria-label="Salir"><IconClose /></button>
     <span className="eyebrow">{title}</span>
@@ -206,7 +209,7 @@ function Result({ report, progress, goal, fresh, more, onTechnique, onAgain, onE
   const weeks = (n: number) => (n === 1 ? "1 semana" : `${n} semanas`);
   return (
     <div className="drill">
-      <Top title={`Ruta ${RUTA_BY_ID[goal].label}`} onExit={onExit} />
+      <MeasureTop title={`Ruta ${RUTA_BY_ID[goal].label}`} onExit={onExit} />
       <div className={`lesson-body md md-result${fresh ? "" : " still"}`}>
         {known.length > 0 ? (
           <div className="md-score">

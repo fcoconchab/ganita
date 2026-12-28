@@ -58,8 +58,8 @@ export const shouldStop = (results: { ok: boolean }[]) =>
 export const medirKey = (lessonId: string) => `dg:${lessonId}`;
 /** Clave de cada pregunta de la medición. */
 export const medirTryKey = (lessonId: string, problem: string) => `dg:${lessonId}:${problem}`;
-/** La entrada resumen de una técnica (no es una respuesta suelta). */
-export const isVerdictEntry = (e: Pick<LogEntry, "key">) => /^dg:[^:]+$/.test(e.key);
+/** La entrada resumen de una técnica medida, aquí o en Ponte al día (no es una respuesta suelta). */
+export const isVerdictEntry = (e: Pick<LogEntry, "key">) => /^(dg|rm):[^:]+$/.test(e.key);
 
 export interface Measured {
   verdict: Verdict;
@@ -69,7 +69,7 @@ export interface Measured {
 /** El último veredicto de cada técnica medida. */
 export function measuredOf(log: LogEntry[]): Record<string, Measured> {
   const out: Record<string, Measured> = {};
-  for (const e of log) if (isVerdictEntry(e)) out[e.key.slice(3)] = { verdict: e.ok ? "sabida" : e.a === e.b ? "corta" : "aprender", at: e.at };
+  for (const e of log) if (/^dg:[^:]+$/.test(e.key)) out[e.key.slice(3)] = { verdict: e.ok ? "sabida" : e.a === e.b ? "corta" : "aprender", at: e.at };
   return out;
 }
 

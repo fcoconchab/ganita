@@ -52,7 +52,22 @@ export function unlockedPowerTiers(items: Items): TierId[] {
 /** Una potencia entra a la sesión diaria cuando se empieza (algún hecho del nivel ya practicado). */
 export const startedTier = (items: Items, tier: TierId) => factsOfTier(tier).some((f) => items[f.id]?.history.length);
 
-/** Niveles que alimentan la sesión diaria: la cadena desbloqueada y las potencias abiertas que ya se empezaron. */
+/**
+ * Niveles A que se pueden practicar: la cadena desbloqueada y los que ya se empezaron. Si después de una pausa se olvida
+ * más del 20% de un nivel, la cadena retrocede, pero lo ya visto más arriba sigue abierto y en repaso: solo espera lo nuevo.
+ */
+export const openTiers = (items: Items): TierId[] => {
+  const chain = unlockedTiers(items);
+  return TIERS.map((t) => t.id).filter((id) => chain.includes(id) || startedTier(items, id));
+};
+
+/** Lo mismo para las potencias: abiertas por los cubos o ya empezadas. */
+export const openPowerTiers = (items: Items): TierId[] => {
+  const chain = unlockedPowerTiers(items);
+  return POWER_TIERS.map((t) => t.id).filter((id) => chain.includes(id) || startedTier(items, id));
+};
+
+/** Niveles que traen hechos nuevos a la sesión diaria: la cadena desbloqueada y las potencias abiertas que ya se empezaron. */
 export const sessionTiers = (items: Items): TierId[] => [
   ...unlockedTiers(items),
   ...unlockedPowerTiers(items).filter((t) => startedTier(items, t)),
@@ -62,7 +77,8 @@ export const tierProgress = (items: Items, tier: TierId) => {
   const facts = factsOfTier(tier);
   const good = facts.filter((f) => atLeast(rankOf(items[f.id], 3000, true), "fluido")).length;
   const provisional = facts.filter((f) => isProvisional(items[f.id])).length;
-  return { good, provisional, total: facts.length, share: good / facts.length, provShare: provisional / facts.length };
+  const fresh = facts.filter((f) => !items[f.id]?.history.length).length;
+  return { good, provisional, fresh, total: facts.length, share: good / facts.length, provShare: provisional / facts.length };
 };
 
 /** Generador pseudoaleatorio reproducible (para tests). */
@@ -99,7 +115,7 @@ export interface SessionOptions {
 }
 
 /**
- * 1. Vencidos (más atrasados primero), hasta 60% de la sesión.
+ * 1. Vencidos (más atrasados primero), hasta 60% de la sesión. Entran de cualquier nivel ya empezado, aunque la cadena haya retrocedido.
  * 2. Nuevos del nivel desbloqueado más bajo que tenga nuevos, máximo maxNew.
  * 3. Relleno con los más lentos ya vistos.
  * El orden final se mezcla para intercalar.
@@ -110,10 +126,8 @@ export function buildSession(items: Items, opts: SessionOptions = {}): Question[
   const now = opts.now ?? Date.now();
   const rand = rng(opts.seed ?? now);
   const tiers = new Set(sessionTiers(items));
-  const pool = FACTS.filter((f) => tiers.has(f.tier));
-
-  const seen = pool.filter((f) => items[f.id]?.history.length);
-  const unseen = pool.filter((f) => !items[f.id]?.history.length);
+  const seen = FACTS.filter((f) => items[f.id]?.history.length);
+  const unseen = FACTS.filter((f) => tiers.has(f.tier) && !items[f.id]?.history.length);
 
   const due = seen
     .filter((f) => overdueDays(items[f.id], now) >= 0)

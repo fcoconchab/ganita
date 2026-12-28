@@ -129,6 +129,7 @@ export function mergeProgress(current: Progress, incoming: Progress): Progress {
     meta: {
       createdAt: Math.min(current.meta.createdAt, incoming.meta.createdAt),
       lastBackupAt: backups.length ? Math.max(...backups) : null,
+      spacing: true, // los dos lados ya pasaron por migrate
     },
   };
 }

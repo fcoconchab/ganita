@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DAY, gradeFor, newItem, review } from "../src/core/srs";
-import { rankOf } from "../src/core/mastery";
+import { DAY, INTERVAL_MAX, fairSpacing, gradeFor, newItem, review, type ItemState } from "../src/core/srs";
+import { isFading, rankOf } from "../src/core/mastery";
+import { migrate } from "../src/core/storage";
 
 const T0 = Date.UTC(2026, 9, 20, 12);
 
@@ -37,7 +38,7 @@ describe("repaso espaciado", () => {
     let s = newItem(T0);
     for (let i = 0; i < 20; i++) s = review(s, { ok: false, ms: 1, at: T0 }, 1500);
     expect(s.ease).toBe(1.3);
-    for (let i = 0; i < 20; i++) s = review(s, { ok: true, ms: 1, at: T0 }, 1500);
+    for (let i = 0; i < 20; i++) s = review(s, { ok: true, ms: 1, at: s.due }, 1500);
     expect(s.ease).toBe(2.8);
   });
   it("guarda como máximo 12 intentos", () => {
@@ -92,5 +93,67 @@ describe("reintento después de un error", () => {
     expect(r.ease).toBe(s.ease);
     expect(r.lapses).toBe(1);
     expect(r.history).toHaveLength(1);
+  });
+});
+
+describe("repetir seguido no estira el plazo", () => {
+  const ok = (at: number, ms = 1000) => ({ ok: true, ms, at });
+  it("muchos aciertos en un día valen como uno; el rango sí los cuenta", () => {
+    let s = newItem(T0);
+    for (let k = 0; k < 6; k++) s = review(s, ok(T0 + k * 60_000), 1500);
+    expect(s.interval).toBe(2); // antes: 703,6 días
+    expect(s.reps).toBe(1);
+    expect(s.due).toBe(T0 + 5 * 60_000 + 2 * DAY);
+    expect(rankOf(s)).toBe("automatico");
+  });
+  it("adelantarse cuenta por los días que pasaron, nunca más que a tiempo", () => {
+    const s: ItemState = { ...newItem(T0), interval: 10, due: T0 + 10 * DAY, reps: 3, history: [ok(T0)] };
+    expect(review(s, ok(T0 + 1 * DAY), 1500).interval).toBe(10);
+    expect(review(s, ok(T0 + 5 * DAY), 1500).interval).toBe(16.3);
+    expect(review(s, ok(T0 + 10 * DAY), 1500).interval).toBe(32.5);
+    for (let d = 0; d <= 10; d++) expect(review(s, ok(T0 + d * DAY), 1500).interval).toBeLessThanOrEqual(32.5);
+    expect(review(s, { ok: false, ms: 1, at: T0 + DAY }, 1500).interval).toBe(0); // fallar antes sí mueve
+  });
+  it("una hora antes es a tiempo", () => {
+    const s = review(newItem(T0), ok(T0), 1500);
+    expect(review(s, ok(T0 + 2 * DAY - 3_600_000), 1500).interval).toBe(4);
+  });
+  it("a tiempo siempre, ninguno pasa de un trimestre", () => {
+    let s = newItem(T0);
+    for (let k = 0; k < 12; k++) { s = review(s, ok(s.due), 1500); expect(s.interval).toBeLessThanOrEqual(INTERVAL_MAX); }
+    expect(s.interval).toBe(INTERVAL_MAX);
+  });
+});
+
+describe("corregir los plazos que ya venían inflados", () => {
+  const burst = (n: number, gap: number): ItemState => ({
+    interval: 193.3, ease: 2.8, due: T0 + 193.3 * DAY, reps: 5, lapses: 0, history: Array.from({ length: n }, (_, k) => ({ ok: true, ms: 1000, at: T0 + k * gap })),
+  });
+  it("5 aciertos en un día: vuelve a los 2 días, con su rango y su historial", () => {
+    const st = burst(5, 60_000), f = fairSpacing(st);
+    expect(f.due).toBe(T0 + 4 * 60_000 + 2 * DAY);
+    expect(f.history).toEqual(st.history);
+    expect(f.reps).toBe(5);
+    expect(rankOf(st)).toBe("maquina");
+    expect(rankOf(f)).toBe("maquina");
+  });
+  it("5 días seguidos: a lo más unos días", () => {
+    expect((fairSpacing(burst(5, DAY)).due - (T0 + 4 * DAY)) / DAY).toBeLessThan(16);
+  });
+  it("lo repasado con sus días no se toca, ni lo fallado, ni lo corto", () => {
+    let s = newItem(T0);
+    for (let k = 0; k < 6; k++) { s = review(s, { ok: true, ms: 1000, at: s.due }, 1500); expect(fairSpacing(s)).toBe(s); }
+    const bad = review(burst(5, 60_000), { ok: false, ms: 1, at: T0 + DAY }, 1500);
+    expect(fairSpacing(bad)).toBe(bad);
+    expect(fairSpacing({ ...burst(5, 60_000), interval: 6 }).interval).toBe(6);
+    expect(fairSpacing(newItem(T0))).toEqual(newItem(T0));
+  });
+  it("al cargar se corrige una sola vez y nada se pierde", () => {
+    const old = { version: 2, items: { "f:2x2": burst(5, 60_000) }, lessons: {}, stats: {}, settings: {}, log: [], meta: { createdAt: T0, lastBackupAt: null } };
+    const p = migrate(JSON.parse(JSON.stringify(old)), T0 + 9 * DAY);
+    expect(isFading(p.items["f:2x2"], T0 + 9 * DAY)).toBe(true);
+    // después, un plazo largo ganado se respeta aunque el historial guardado sea reciente
+    const later = { ...p, items: { "f:2x2": burst(5, 60_000) } };
+    expect(migrate(JSON.parse(JSON.stringify(later)), T0).items["f:2x2"].interval).toBe(193.3);
   });
 });
