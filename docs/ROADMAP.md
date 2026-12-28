@@ -50,6 +50,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | T | **Tu cuenta** (25-12) | Escribes una cuenta real y ves la ruta más corta de cabeza · el porqué dibujado con tus números · las otras rutas comparadas · enlace a la lección · si cuesta, la aproximación con su error | Publicado (PR 44) · las lecciones de C·5 que sirven, también como rutas (PR 45) · falta iPhone y 3 días de uso · ficha abajo |
 | R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
 | E | **Simulacro de entrevista** (25-12) | Una persona te entrevista de principio a fin: 6 cuentas habladas, una estimación contra un dato real y un mini caso con reloj · evaluación en 3 criterios · lo que no has aprendido no resta, queda anotado | Publicado (PR 46) · falta iPhone y calibrar metas · ficha abajo |
+| B | **La boleta** (28-12) | Sumar varios montos de cabeza llevando el total: restaurante, súper, ferretería, gastos del mes y ventas en millones · toda la boleta a la vista o de a un monto · 6 niveles, de 3 a 10 montos · al final, lo que se llevaba en cada línea, la ruta más corta y una pista si no cuadra | Construido (PR abierto); falta iPhone y 3 días de uso · ficha abajo |
 | C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma · C·5: 7 de anclas y crecimiento, y 18 enlazadas a la lección que las enseña. Quedan 96 de 142 con lección propia | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: publicado (PR 42) · C·5: publicado (PR 43) · con ella se cierra el catálogo · falta iPhone · ficha abajo |
 
 ### Ficha del hito C · Catálogo con lección
@@ -81,6 +82,26 @@ Lo pidió Francisco el 23-12-2026 ("avancemos en el catálogo de técnicas con l
 **Qué trae cada lección:** los 6 pasos con 3 dibujos animados, Compara rutas, ficha y lugar en el árbol de Herramientas, repaso espaciado y un lugar en las rutas de Hoy donde sirve.
 
 **Listo cuando:** cada generador probado contra su respuesta y sus pasos, con test · cada problema tiene una ruta en Elige la ruta · los jefes jugados · claro y oscuro · Francisco hace las lecciones en el iPhone.
+
+### Ficha del hito B · La boleta
+
+Francisco pidió avanzar en más cosas de la app (28-12) y el coordinador eligió esta de las ideas pendientes. El formato lo decidió Claude; falta que Francisco lo valide.
+
+**Qué:** la app ya enseñaba a sumar (desde la izquierda, parejas redondas, compensación), pero siempre con 2 a 5 números de 2 o 3 cifras. Faltaba el caso real: varios precios seguidos, sin perder el total.
+
+| Pieza | Qué es | Ejemplo verificado |
+|---|---|---|
+| A la vista | La boleta entera, como al pagar. Se pueden buscar parejas y redondos | 3.200 + 4.500 + 6.800: 3.200 + 6.800 = 10.000, y 10.000 + 4.500 = 14.500 |
+| De a uno | Cada monto aparece y se tapa al pasar al siguiente. Queda un solo número en la cabeza | 4.990, 3.490, 1.900: llevas 4.990, 8.480 y 10.380 |
+| Niveles | 3, 4, 5, 6, 8 y 10 montos, cada vez con precios menos redondos. Se sube con 4 de las últimas 5 bien. Cada forma tiene su nivel y se puede partir en cualquiera | |
+| Revelación | Tercera columna con lo que se llevaba en cada línea, la ruta más corta para esa boleta y su lección | 5.000 + 3.500 + 2.000 = 10.500, te pasaste en 120, 10.380 |
+| Pista | Si no cuadra, la diferencia dice qué pudo pasar: una línea saltada (se marca en la boleta), ceros mal, redondeo sin descontar, cifras cambiadas o una reserva | Total 10.780, escribiste 7.290: falta justo la línea de 3.490 |
+
+**Medida:** segundos por monto, que se compara entre niveles. No hay meta de tiempo hasta tener datos reales.
+
+**Fuera:** montos dictados por la voz, propina o división de la cuenta al final, y restas (abonos o descuentos).
+
+**Listo cuando:** Francisco la usa 3 días en el iPhone sin bloqueos y los niveles suben a un ritmo que le acomoda.
 
 ### Ficha del hito T · Tu cuenta
 

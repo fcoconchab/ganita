@@ -10,6 +10,7 @@ import { Simulacro } from "./screens/Simulacro";
 import { SIM_KEY, SIM_ON_TIME_MS, buildSim, estKey, estOff, estTotal, loadSim, openSimToday, saveSim, type Sim } from "./core/simulacro";
 import { verdictOk } from "./core/conversa";
 import { RUTA_BY_ID } from "./content/rutas";
+import { Boleta } from "./screens/Boleta";
 import { Calibra } from "./screens/Calibra";
 import { calEntry } from "./core/calibra";
 import { TALK_ROUND_KEY, loadTalk, openTalkToday, saveTalk, talkLastIds, talkScore } from "./core/conversa";
@@ -91,6 +92,8 @@ type View =
   | SimView
   /** juego de calibración; al salir se vuelve a la pestaña o ficha desde donde se abrió */
   | { type: "calibra"; back?: View }
+  /** La boleta: sumar varios montos; al salir se vuelve a la pestaña o ficha desde donde se abrió */
+  | { type: "boleta"; back?: View }
   /** Tu cuenta: la ruta más corta para una cuenta que escribes; recuerda lo escrito al volver de una ficha */
   | { type: "cuenta" }
   | { type: "settings" }
@@ -638,6 +641,20 @@ export default function App() {
     );
   }
 
+  if (view.type === "boleta") {
+    return (
+      <div className="app">
+        <Boleta
+          progress={progress}
+          onAnswer={onRoundAnswer(progress.items)}
+          onRound={() => closeRound(false)}
+          onTechnique={(id) => setView({ type: "technique", id, back: view })}
+          onExit={(rs) => { if (rs.length) setSaved(savedText(rs)); setView(view.back ?? { type: "tabs" }); }}
+        />
+      </div>
+    );
+  }
+
   if (view.type === "paper") {
     return (
       <div className="app">
@@ -773,6 +790,7 @@ export default function App() {
           onReview={reviewTechnique}
           onOpen={(id) => setView({ type: "technique", id, back: view.back })}
           onCalibra={() => setView({ type: "calibra", back: view })}
+          onBoleta={() => setView({ type: "boleta", back: view })}
         />
       </div>
     );
@@ -846,6 +864,7 @@ export default function App() {
           onSettings={() => setView({ type: "settings" })}
           onArsenal={() => setTab("arsenal")}
           onGuarda={startGuarda}
+          onBoleta={() => setView({ type: "boleta" })}
           onCase={(id) => setView({ type: "case", id, from: "hoy" })}
           onRoute={startRoute}
           onRuta={(goal) => setView({ type: "ruta", goal })}
@@ -890,6 +909,7 @@ export default function App() {
           onRefresh={() => void refreshRates()}
           onTechnique={(id) => setView({ type: "technique", id })}
           onRound={startRound}
+          onBoleta={() => setView({ type: "boleta" })}
           onCalibra={() => setView({ type: "calibra" })}
         />
       )}

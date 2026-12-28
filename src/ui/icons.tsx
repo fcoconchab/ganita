@@ -75,3 +75,7 @@ export const IconRoute = () => (
 export const IconCase = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" {...P}><rect x="3.5" y="7.5" width="17" height="12" rx="2.2" /><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17M12 11.5v2" /></svg>
 );
+/** La boleta: un papel con borde dentado y sus líneas. */
+export const IconBill = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" {...P}><path d="M6 3.5h12v17l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" /><path d="M9 8h6M9 11.5h6M12.5 15H15" /></svg>
+);

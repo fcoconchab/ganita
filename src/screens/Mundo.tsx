@@ -9,6 +9,8 @@ import { lessonPacing } from "../core/ladder";
 import { IconLock, IconRefresh } from "../ui/icons";
 import type { RatesState } from "../ui/rates";
 import { CAL_ROUND, calSummary, historyText } from "../core/calibra";
+import { boletaLast } from "../core/boleta";
+import { BoletaMark } from "./Boleta";
 import { CalMark } from "./Calibra";
 import { Node } from "./Learn";
 
@@ -20,6 +22,7 @@ interface Props {
   onRefresh: () => void;
   onTechnique: (id: string) => void;
   onRound: () => void;
+  onBoleta: () => void;
   onCalibra: () => void;
 }
 
@@ -57,7 +60,7 @@ function Spark({ serie }: { serie: Quote[] }) {
   );
 }
 
-export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique, onRound, onCalibra }: Props) {
+export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique, onRound, onBoleta, onCalibra }: Props) {
   const lessons = CHILE_LESSON_IDS.map((id) => LESSONS.find((l) => l.id === id)!);
   const learned = lessons.filter((l) => progress.lessons[l.id]);
   const status = ratesStatus(rates, now, ratesState === "fallo");
@@ -65,6 +68,7 @@ export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique
   const da = dolarAnchor(rates.dolar.value);
   const next = lessonPacing(progress, LESSONS, now, routeIds(progress.settings.goal)).next;
   const cal = calSummary(progress.log);
+  const bol = boletaLast(progress.log);
   const firstNew = lessons.find((l) => !progress.lessons[l.id]);
 
   return (
@@ -128,6 +132,22 @@ export function Mundo({ progress, now, rates, ratesState, onRefresh, onTechnique
         {learned.length
           ? <button className="btn block" onClick={onRound}>Jugar la ronda</button>
           : <div className="m-locked"><IconLock /><span>Se abre con tu primera lección de abajo</span></div>}
+      </div>
+
+      <div className="card bo-mundo">
+        <div className="row">
+          <BoletaMark size={68} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span className="eyebrow">La boleta</span>
+            <h3 className="card-title" style={{ fontSize: 21 }}>¿Cuánto suma todo?</h3>
+          </div>
+        </div>
+        <p className="small muted">
+          {bol
+            ? `Vas en ${bol.n} montos por boleta, ${bol.via === "u" ? "de a uno" : "a la vista"}. La cuenta del restaurante, el súper o los gastos del mes.`
+            : "Los platos del restaurante, el súper o los gastos del mes: sumas todo de cabeza y revisas si la cuenta está bien."}
+        </p>
+        <button className="btn ghost block" onClick={onBoleta}>Sumar boletas</button>
       </div>
 
       <div className="card cb-mundo">
