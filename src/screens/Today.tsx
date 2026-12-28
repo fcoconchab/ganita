@@ -9,11 +9,12 @@ import { LESSONS } from "../content/lessons";
 import { routeIds } from "../content/rutas";
 import { lessonPacing } from "../core/ladder";
 import { isVerdictEntry } from "../core/medir";
+import { boletaLast } from "../core/boleta";
 import { guardaRecent } from "../core/guarda";
 import { Beads, markOf, type Mark } from "../ui/Drill";
 import { MiniMap } from "../ui/FactGrid";
 import { TALK_TURNS, talkLast, type OpenTalk } from "../core/conversa";
-import { IconCase, IconChevron, IconEar, IconHold, IconPressure, IconRoute, IconSettings, IconTalk } from "../ui/icons";
+import { IconBill, IconCase, IconChevron, IconEar, IconHold, IconPressure, IconRoute, IconSettings, IconTalk } from "../ui/icons";
 import { earRecent } from "../core/oido";
 import { pressureBest } from "../core/presion";
 import { caseKey, caseOfDay, clock } from "../core/casos";
@@ -37,6 +38,7 @@ interface Props {
   onSettings: () => void;
   onArsenal: () => void;
   onGuarda: () => void;
+  onBoleta: () => void;
   onCase: (id: string) => void;
   /** el juego Elige la ruta */
   onRoute: () => void;
@@ -75,7 +77,7 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onCase, onRoute, onRuta, onMeasure, onEar, onPressure, onTalk, onCuenta, simOpen, onSim }: Props) {
+export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onBoleta, onCase, onRoute, onRuta, onMeasure, onEar, onPressure, onTalk, onCuenta, simOpen, onSim }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
   const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
@@ -171,8 +173,10 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
         const best = pressureBest(progress.log, "tablas");
         const talk = talkLast(progress.log);
         const sc = routeScore(progress.log);
+        const bol = boletaLast(progress.log);
         const tiles: { id: string; icon: ReactNode; title: string; line: string; go: () => void }[] = [
           { id: "guarda", icon: <IconHold />, title: "Guarda y calcula", line: g.played ? `${g.digits} cifras · ${g.ok} de ${g.played}` : `Retén ${g.digits} cifras`, go: onGuarda },
+          { id: "boleta", icon: <IconBill />, title: "La boleta", line: bol ? `Vas en ${bol.n} montos` : "Suma varios montos", go: onBoleta },
           { id: "oido", icon: <IconEar />, title: "De oído", line: ear.played ? `${ear.ok} de ${ear.played} bien` : "La app te lo dicta", go: onEar },
           { id: "presion", icon: <IconPressure />, title: "Bajo presión", line: best !== null ? `Récord ${best}` : "3 vidas y reloj", go: onPressure },
           { id: "conversa", icon: <IconTalk />, title: "Conversación", line: talkOpen ? `A medias, ${talkOpen.results.length} de ${talkOpen.scenes.length * TALK_TURNS}` : talk ? `Última: ${talk.ok} de ${talk.total}` : "Una reunión hablada", go: onTalk },

@@ -43,12 +43,12 @@ export interface Settings {
 }
 
 /** Modo en que se respondió. "previo": recuperado del historial de la versión 1 (sin modo conocido). */
-export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion" | "conversa" | "calibra" | "simulacro" | "previo";
+export type LogMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion" | "conversa" | "calibra" | "simulacro" | "boleta" | "previo";
 
 /** Una respuesta, tal como pasó. Sirve para calibrar los umbrales con datos reales. */
 export interface LogEntry {
   at: number; // epoch ms
-  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras), "c:cafe" (mini caso entero), "c:cafe:2" (su paso 2), "cp:cafe" (con papel), "r:x5" (Elige la ruta), "p:mult" (Papel rápido), "o:f:7x8" y "go:4" (De oído y Guarda de oído), "pr:f:7x8" y "pr:tablas" (Bajo presión: cada pregunta y la ronda), "cv:ventas:2" y "cv" (Conversación: cada pregunta y la ronda), "dg:pct:12%50" y "dg:pct" (Lo que ya sabes: cada pregunta y el veredicto: a = bien, b = preguntas), "cal:nilo" (Calibración: a = piso, b = techo, answer = el dato), "sm:o:f:7x8", "sm:e:metro-viajes" y "sm" (Simulacro de entrevista: cada hablada, la estimación y el simulacro: a = bien, b = a tiempo, answer = contadas)
+  key: string; // "f:7x8", "s:x11", "l:x11:72", "g:4" (Guarda y calcula, 4 cifras), "c:cafe" (mini caso entero), "c:cafe:2" (su paso 2), "cp:cafe" (con papel), "r:x5" (Elige la ruta), "p:mult" (Papel rápido), "o:f:7x8" y "go:4" (De oído y Guarda de oído), "pr:f:7x8" y "pr:tablas" (Bajo presión: cada pregunta y la ronda), "cv:ventas:2" y "cv" (Conversación: cada pregunta y la ronda), "dg:pct:12%50" y "dg:pct" (Lo que ya sabes: cada pregunta y el veredicto: a = bien, b = preguntas), "cal:nilo" (Calibración: a = piso, b = techo, answer = el dato), "sm:o:f:7x8", "sm:e:metro-viajes" y "sm" (Simulacro de entrevista: cada hablada, la estimación y el simulacro: a = bien, b = a tiempo, answer = contadas), "b:v:5" y "b:u:5" (La boleta, 5 montos, a la vista o de a uno: a = montos, answer = total)
   a: number; // en el orden mostrado
   b: number;
   /** respuesta correcta, solo en habilidades y lecciones (en los hechos es a × b) */
@@ -128,7 +128,7 @@ export function cleanItem(x: unknown): ItemState | null {
   };
 }
 
-const MODES: LogMode[] = ["review", "diagnostic", "guided", "practice", "boss", "show", "guarda", "caso", "ruta", "papel", "oido", "presion", "conversa", "calibra", "simulacro", "previo"];
+const MODES: LogMode[] = ["review", "diagnostic", "guided", "practice", "boss", "show", "guarda", "caso", "ruta", "papel", "oido", "presion", "conversa", "calibra", "simulacro", "boleta", "previo"];
 
 export function cleanLogEntry(x: unknown): LogEntry | null {
   if (!isObj(x)) return null;

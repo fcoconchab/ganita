@@ -87,9 +87,10 @@ export interface DrillResult {
  * "show": ensayo de un show, con reloj y sin reintentos, como el jefe. "guarda": Guarda y calcula, sin reintentos pero con los pasos.
  * "caso": paso de un mini caso, sin reintentos (el caso se califica entero) y con el camino al fallar.
  * "oido": De oído (4·1), sin reintentos y con el camino al fallar. "presion": Bajo presión (su propia pantalla, solo para el registro).
+ * "boleta": La boleta (su propia pantalla, solo para el registro).
  * "simulacro": las preguntas habladas del simulacro de entrevista, con reloj y sin pasos (se ven en la evaluación).
  */
-export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion" | "conversa" | "simulacro";
+export type DrillMode = "review" | "diagnostic" | "guided" | "practice" | "boss" | "show" | "guarda" | "caso" | "ruta" | "papel" | "oido" | "presion" | "conversa" | "simulacro" | "boleta";
 
 /** Una pregunta de De oído (o hablada del simulacro) para el Drill. */
 export const earDrill = (q: EarQuestion): DrillQuestion => ({
@@ -140,7 +141,7 @@ export function offText(x: number, answer: number, tol: Tol): string {
 }
 
 /** Lo que se va escribiendo, con miles con punto en la parte entera: 12345,6 → 12.345,6. */
-const typedText = (s: string) => {
+export const typedText = (s: string) => {
   const [int, dec] = s.split(",");
   const head = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return dec === undefined ? head : `${head},${dec}`;

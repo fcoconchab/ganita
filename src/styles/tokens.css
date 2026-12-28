@@ -22,6 +22,15 @@
   --sky: #86b6f2;
   --rose: #e39ac4;
 
+  /* papel de boleta: claro en los dos temas, con sus propias tintas para que se lea */
+  --paper: #f6f1e4;
+  --paper-ink: #1d2433;
+  --paper-ink-2: #5d6472;
+  --paper-line: #cfc7b3;
+  --paper-accent: #a85800;
+  --paper-good: #1f7145;
+  --paper-bad: #b3402f;
+
   /* rangos de dominio */
   --r-nuevo: #233047;
   --r-aprendiz: #7a5a26;
@@ -46,6 +55,7 @@
     --ink: #172033; --ink-2: #4e5a6e; --ink-3: #667083;
     --accent: #b35f00; --accent-ink: #ffffff; --accent-soft: rgba(190, 104, 8, 0.13);
     --good: #2a8052; --good-soft: rgba(47, 143, 91, 0.12); --bad: #c8503f; --bad-soft: rgba(200, 80, 63, 0.12); --sky: #2b66ad; --rose: #a2417d;
+    --paper: #fffdf6; --paper-line: #d9d3c4;
     --r-nuevo: #e4e7ed; --r-aprendiz: #e9c48a; --r-fluido: #9fd1b4; --r-automatico: #4fa679; --r-maquina: #c9781a; --r-ink-soft: rgba(23, 32, 51, 0.78);
     --shadow: 0 10px 30px rgba(40, 30, 10, 0.12);
     color-scheme: light;
@@ -56,6 +66,7 @@
   --ink: #172033; --ink-2: #4e5a6e; --ink-3: #667083;
   --accent: #b35f00; --accent-ink: #ffffff; --accent-soft: rgba(190, 104, 8, 0.13);
   --good: #2a8052; --good-soft: rgba(47, 143, 91, 0.12); --bad: #c8503f; --bad-soft: rgba(200, 80, 63, 0.12); --sky: #2b66ad; --rose: #a2417d;
+  --paper: #fffdf6; --paper-line: #d9d3c4;
   --r-nuevo: #e4e7ed; --r-aprendiz: #e9c48a; --r-fluido: #9fd1b4; --r-automatico: #4fa679; --r-maquina: #c9781a; --r-ink-soft: rgba(23, 32, 51, 0.78);
   --shadow: 0 10px 30px rgba(40, 30, 10, 0.12);
   color-scheme: light;

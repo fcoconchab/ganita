@@ -79,3 +79,7 @@ export const IconCase = () => (
 export const IconMeasure = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" {...P}><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" /><path d="M13.8 7.2l2.4 2.4 4.4-5" /></svg>
 );
+/** La boleta: un papel con borde dentado y sus líneas. */
+export const IconBill = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" {...P}><path d="M6 3.5h12v17l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" /><path d="M9 8h6M9 11.5h6M12.5 15H15" /></svg>
+);

@@ -26,7 +26,8 @@ Registro de lo que se hizo, en qué chat y qué quedó pendiente. **Cada chat lo
 | T · Tu cuenta | Construido (25-12): escribes una cuenta real y ves la ruta más corta, con dibujo y enlace a la lección. Publicado (PR 44); las lecciones de C·5 como rutas, también (PR 45); falta iPhone y 3 días de uso | Thread "Construir Tu cuenta" |
 | R · Ruta con meta | Construido (23-12): Hoy ordena lo nuevo según para qué entrenas, hasta 2 técnicas a la vez. Publicado (PR 38); falta iPhone y 3 días de uso | Thread "Encontrar qué le falta a la app" |
 | E · Simulacro de entrevista | Construido (25-12): preguntas habladas, estimación y mini caso con evaluación. Publicado (PR 46); falta iPhone y calibrar metas | Thread "Construir simulacro de entrevista" |
-| Q · Lo que ya sabes | Construido (28-12): diagnóstico corto de 12 técnicas que salta o acorta lo que ya sale. PR abierto; falta iPhone y calibrar | Thread "Construir diagnóstico corto para la ruta" |
+| Q · Lo que ya sabes | Construido (28-12): diagnóstico corto de 12 técnicas que salta o acorta lo que ya sale. Publicado (PR 48); falta iPhone y calibrar | Thread "Construir diagnóstico corto para la ruta" |
+| B · La boleta | Construido (28-12): sumar de 3 a 10 montos de cabeza, a la vista o de a uno. Publicado (PR 47); falta iPhone y 3 días de uso | Thread "Practicar suma de varios montos" |
 | C · Catálogo con lección | C·1 construido (23-12): 10 lecciones de cuentas de todos los días, Publicado (PR 39). C·2 construido (23-12): 9 de finanzas cortas y estimación, Publicado (PR 40). C·3 construido (23-12): 8 de reuniones y vida diaria, Publicado (PR 41). C·4 construido (23-12): 8 de números con forma, Publicado (PR 42). C·5 construido (25-12): 7 de anclas y crecimiento y 18 enlazadas, 96 de 142 técnicas con lección, Publicado (PR 43); con ella se cierra el catálogo. Falta iPhone | Thread "Completar lecciones del catálogo" |
 | S · Show del cuadrado mágico | Publicado (PR 35, 22-12). Falta iPhone y hacerlo ante una persona | Thread "Construir show del cuadrado mágico" |
 
@@ -43,9 +44,13 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 - [ ] Usar la app 3 días sin bloqueos.
 - [x] Construir el aviso "dígitos bien, ceros mal" (decisión 6 de `docs/CASOS.md`, 16-12): construido en el 3b·1, en todo error de cualquier práctica.
 
+**Para cerrar La boleta (Francisco, en el iPhone real)**
+- [ ] Hacer una ronda a la vista y una de a uno, y decir cuál se parece más a lo que te pasa en la vida real.
+- [ ] Usarla 3 días y decir si los niveles suben muy rápido o muy lento (hoy, 4 de las últimas 5 bien).
+
 **Para cerrar Tu cuenta (Francisco, en el iPhone real)**
 - [ ] Usarla 3 días con cuentas propias y pasar las que tengan una ruta que tú no harías: con eso se ajusta el esfuerzo, que hoy es un conteo de Claude sin tiempos reales.
-- [ ] Decidir si se agrega sumar varios montos.
+- [x] Decidir si se agrega sumar varios montos: quedó como práctica aparte, La boleta (28-12).
 
 **Para cerrar el Simulacro de entrevista (Francisco, en el iPhone real)**
 - [ ] Hacer uno entero con la voz y decir si se siente como una entrevista.
@@ -251,6 +256,28 @@ Lista única de lo que falta. Al cerrar algo, se tacha acá y se cuenta en la en
 
 **Pendiente**
 - Hacerla en el iPhone y calibrar con tiempos reales.
+
+### 2026-12-28 · Thread "Practicar suma de varios montos" · hito B
+
+**Hecho**
+- La boleta: 5 boletas por ronda de 5 lugares distintos (restaurante, súper, ferretería, gastos del mes y ventas por ciudad en millones). El total se escribe en el mismo papel.
+- Dos formas: toda la boleta a la vista, o de a un monto que se tapa al pasar al siguiente. 6 niveles, de 3 a 10 montos.
+- Al responder: lo que se llevaba en cada línea, la ruta más corta con su lección (Compensación, Parejas redondas o Sumar desde la izquierda) y, si no cuadra, qué pudo pasar.
+- Se abre desde Hoy (Más práctica), Mundo y las fichas de esas tres lecciones.
+- De paso: el ícono y el texto de la tecla Listo quedaron centrados en toda la app (estaban pegados arriba).
+
+**Verificado**
+- 678 tests (+12) y build. Rondas de cada nivel y forma recalculadas por test: total, columna de lo que llevas y cada paso de la ruta.
+- Jugada entera en Chromium en oscuro y claro, en 390 × 844, 375 × 667 y 320 × 568, con aciertos, errores y "Me perdí". Salir a medias guarda lo respondido y el reloj se detiene con la app escondida. No probada en un iPhone real.
+
+**Decisiones (de Claude, se pueden cambiar)**
+- El total es exacto. Sin meta de tiempo ni reloj a la vista: se mide en segundos por monto y se muestra al final.
+- Ningún nivel tiene candado. Se recomienda el que sigue al más alto que ya pasaste.
+- Precios de ejemplo, en rangos creíbles; no son de ningún lugar real.
+- Sin cambio de formato en `ganita:v2`: modo de registro nuevo `boleta`, claves `b:v:5` y `b:u:5`. No toca el repaso.
+
+**Pendiente**
+- Idea siguiente: que la voz dicte los montos, como cuando alguien te lee la cuenta.
 
 ### 2026-12-25 · Thread "Construir simulacro de entrevista" · hito E
 

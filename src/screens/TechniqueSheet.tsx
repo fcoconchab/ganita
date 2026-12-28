@@ -20,13 +20,14 @@ interface Props {
   onReview: (id: string) => void;
   onOpen: (id: string) => void;
   onCalibra: () => void;
+  onBoleta: () => void;
 }
 
 const sec = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
 const RUNGS = STAGES.slice(1) as Exclude<(typeof STAGES)[number], "nueva">[];
 
 /** Ficha de una técnica: de dónde viene, en qué peldaño está y qué falta para el siguiente. */
-export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onReview, onOpen, onCalibra }: Props) {
+export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onReview, onOpen, onCalibra, onBoleta }: Props) {
   const [why, setWhy] = useState(false);
   const meta = META[lesson.id];
   const s = lessonLadder(progress, lesson, now);
@@ -113,6 +114,12 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
         {lesson.id === "cotas" && (
           <button className="cb-link" onClick={onCalibra}>
             <span><b>Juego de calibración</b><small>Pon tus propias cotas a datos que no sabes</small></span>
+            <IconChevron />
+          </button>
+        )}
+        {["comp", "lista", "izq"].includes(lesson.id) && (
+          <button className="cb-link" onClick={onBoleta}>
+            <span><b>La boleta</b><small>Úsala sumando varios montos de cabeza</small></span>
             <IconChevron />
           </button>
         )}
