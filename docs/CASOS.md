@@ -105,7 +105,9 @@ Prioridad de las 8 técnicas nuevas: **alta** (lección de 6 pasos) `fin.total-d
 
 ## 2. Dos rutas en paralelo
 
-**Construido el 23-12 como Ruta con meta** (`docs/ROADMAP.md`, hito R): la pista de Entrevista ordena lo nuevo en Hoy, sin bloqueo y con el mismo repaso. En vez de alternar dos rutas, se elige una y las demás técnicas siguen detrás. No están construidos el diagnóstico corto, la fecha ni la mezcla por porcentajes de más abajo.
+**Construido el 23-12 como Ruta con meta** (`docs/ROADMAP.md`, hito R): la pista de Entrevista ordena lo nuevo en Hoy, sin bloqueo y con el mismo repaso. En vez de alternar dos rutas, se elige una y las demás técnicas siguen detrás. No están construidas la fecha ni la mezcla por porcentajes de más abajo.
+
+**Construido el 28-12 el diagnóstico corto como Lo que ya sabes** (hito Q): mide técnica por técnica las 12 que siguen en la ruta, no 2 problemas por bloque, porque un bloque en verde no dice cuál lección saltarse. No hay calentamiento aparte: lo que falla queda en su lugar de la ruta.
 
 **Construido el 25-12 el Simulacro de entrevista** (hito E): cierra la pista con preguntas habladas, una estimación y un mini caso, con reloj y evaluación.
 

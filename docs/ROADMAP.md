@@ -50,7 +50,8 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | T | **Tu cuenta** (25-12) | Escribes una cuenta real y ves la ruta más corta de cabeza · el porqué dibujado con tus números · las otras rutas comparadas · enlace a la lección · si cuesta, la aproximación con su error | Publicado (PR 44) · las lecciones de C·5 que sirven, también como rutas (PR 45) · falta iPhone y 3 días de uso · ficha abajo |
 | R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
 | E | **Simulacro de entrevista** (25-12) | Una persona te entrevista de principio a fin: 6 cuentas habladas, una estimación contra un dato real y un mini caso con reloj · evaluación en 3 criterios · lo que no has aprendido no resta, queda anotado | Publicado (PR 46) · falta iPhone y calibrar metas · ficha abajo |
-| B | **La boleta** (28-12) | Sumar varios montos de cabeza llevando el total: restaurante, súper, ferretería, gastos del mes y ventas en millones · toda la boleta a la vista o de a un monto · 6 niveles, de 3 a 10 montos · al final, lo que se llevaba en cada línea, la ruta más corta y una pista si no cuadra | Construido (PR abierto); falta iPhone y 3 días de uso · ficha abajo |
+| Q | **Lo que ya sabes** (28-12) | Diagnóstico corto de las 12 técnicas que siguen en tu ruta, de 4 a 5 minutos · lo que sale bien y a tiempo no se enseña de nuevo, lo lento va con lección corta · se confirma en las sesiones | Publicado (PR 48) · falta iPhone y calibrar · ficha abajo |
+| B | **La boleta** (28-12) | Sumar varios montos de cabeza llevando el total: restaurante, súper, ferretería, gastos del mes y ventas en millones · toda la boleta a la vista o de a un monto · 6 niveles, de 3 a 10 montos · al final, lo que se llevaba en cada línea, la ruta más corta y una pista si no cuadra | Publicado (PR 47); falta iPhone y 3 días de uso · ficha abajo |
 | C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma · C·5: 7 de anclas y crecimiento, y 18 enlazadas a la lección que las enseña. Quedan 96 de 142 con lección propia | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: publicado (PR 42) · C·5: publicado (PR 43) · con ella se cierra el catálogo · falta iPhone · ficha abajo |
 
 ### Ficha del hito C · Catálogo con lección
@@ -137,6 +138,35 @@ Idea ofrecida el 23-12-2026 y construida el 25-12, cuando Francisco pidió segui
 
 **Listo cuando:** cada estimación recalculada por test y su camino bueno a menos de 2 veces del dato; evaluación probada en sus casos borde; jugado entero en oscuro y claro, 390 × 844, 375 × 667 y 320; hecho en el iPhone con la voz; 3 simulacros reales y metas ajustadas con esos tiempos.
 
+### Ficha del hito Q · Lo que ya sabes
+
+Lo eligió el coordinador del proyecto el 28-12-2026, cuando Francisco pidió avanzar en más cosas de la app. Francisco todavía no lo valida.
+
+**Por qué:** la ruta enseñaba todo desde cero, también lo que ya sale. La de Entrevista toma unos 130 días de práctica simulada.
+
+**Qué:** 12 técnicas de tu ruta, en su orden, hasta en 3 vueltas.
+
+| Cómo sale | Qué pasa |
+|---|---|
+| Dos bien, bajo la meta de la técnica | Ya la sabes: cuenta como aprendida y se confirma en tus sesiones |
+| Dos bien, entre 1 y 2 veces la meta | Una tercera decide, con la vara de Fluida (mediana bajo 2 veces la meta) |
+| Bien, pero sobre 2 veces la meta | Lección corta: truco, por qué, regla y jefe, sin las dos prácticas |
+| Un error o "No sé" | Queda en su lugar, con la lección completa |
+
+- **Cinco seguidas falladas** en la primera vuelta la terminan: de ahí en adelante es terreno nuevo.
+- **Se corrige sola:** si al repasar una dada por sabida fallas 2 problemas, vuelve a la ruta.
+- **No se mide** lo que se responde con botones o pregunta por un método propio (11 técnicas: prueba del 9, calendario, código fonético y otras).
+- **Tu avance no cambia:** lo aprendido no se pregunta ni se toca.
+
+| Ruta (simulado, 95% de aciertos, todos los días) | Sin medir | Ya sabía 6 | Ya sabía 12 |
+|---|---|---|---|
+| Entrevista, 62 técnicas | 132 a 134 días | 120 a 122 | 104 a 107 |
+| Día a día, 47 técnicas | 94 a 98 días | 82 a 87 | 71 a 77 |
+
+**Listo cuando:** veredictos y casos borde con test · nada guardado cambia, con test · jugado en oscuro y claro, 390, 375 y 320 · Francisco mide su ruta en el iPhone y dice si lo que dio por sabido lo es.
+
+**Fuera:** medir por bloque (A a F de `docs/CASOS.md`) y el calentamiento con las bases falladas.
+
 ### Ficha del hito R · Ruta con meta
 
 Lo eligió Francisco el 23-12-2026 ("Ruta con meta, 2 técnicas a la vez"), después de preguntar qué le falta a la app. Reemplaza "lo nuevo de a uno" (hito D).
@@ -153,7 +183,7 @@ Lo eligió Francisco el 23-12-2026 ("Ruta con meta, 2 técnicas a la vez"), desp
 
 **Listo cuando:** cada ruta respeta sus prerrequisitos y completa sus logros, con test · el ritmo simulado con test · jugado en oscuro y claro · Francisco la usa 3 días en el iPhone sin que se le junten repasos.
 
-**Fuera:** diagnóstico corto por bloque y fecha de entrevista (`docs/CASOS.md` §2), y el simulacro de entrevista como final de la ruta.
+**Fuera:** fecha de entrevista (`docs/CASOS.md` §2). El simulacro (hito E) y el diagnóstico corto (hito Q) se construyeron después.
 
 ### Ficha del show S · Cuadrado mágico
 

@@ -75,6 +75,10 @@ export const IconRoute = () => (
 export const IconCase = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" {...P}><rect x="3.5" y="7.5" width="17" height="12" rx="2.2" /><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17M12 11.5v2" /></svg>
 );
+/** Lo que ya sabes: fichas, una ya marcada. */
+export const IconMeasure = () => (
+  <svg viewBox="0 0 24 24" width="24" height="24" {...P}><rect x="3.5" y="3.5" width="7" height="7" rx="1.8" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.8" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.8" /><path d="M13.8 7.2l2.4 2.4 4.4-5" /></svg>
+);
 /** La boleta: un papel con borde dentado y sus líneas. */
 export const IconBill = () => (
   <svg viewBox="0 0 24 24" width="24" height="24" {...P}><path d="M6 3.5h12v17l-2-1.6-2 1.6-2-1.6-2 1.6-2-1.6-2 1.6z" /><path d="M9 8h6M9 11.5h6M12.5 15H15" /></svg>

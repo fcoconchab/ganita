@@ -4,9 +4,10 @@ import type { Lesson } from "../content/lessons/types";
 import { OPENINGS, OPENING_KIND, RUTAS, RUTA_BY_ID, routeIds } from "../content/rutas";
 import { CASE_BY_ID, casePassed } from "../core/casos";
 import { FIX_AT_ONCE, FIX_DAYS, lessonLadder, lessonPacing } from "../core/ladder";
+import { SITTING, SITTING_MIN, isShort, measuredOf, shortMinutes, sittingMinutes, toMeasure, unconfirmed } from "../core/medir";
 import { nextOpening, openingsAt, routeOrder, weeksLeft, type Opening } from "../core/ruta";
 import type { Progress, RouteGoal } from "../core/storage";
-import { IconBack, IconCheck, IconChevron } from "../ui/icons";
+import { IconBack, IconCheck, IconChevron, IconMeasure } from "../ui/icons";
 import { Ring, STEP_COLOR } from "../ui/Ring";
 import { Node } from "./Learn";
 
@@ -30,6 +31,24 @@ function Trail({ goal, progress, now }: { goal: RouteGoal; progress: Progress; n
   );
 }
 
+/** Lo que ya sabes: medir las técnicas que siguen. null si queda muy poco por medir. */
+function measureLine(progress: Progress, goal: RouteGoal, now: number): { again: boolean; line: string } | null {
+  const next = toMeasure(progress, RUTA_BY_ID[goal].ids, now).slice(0, SITTING);
+  if (next.length < SITTING_MIN) return null;
+  const seen = measuredOf(progress.log);
+  return { again: RUTA_BY_ID[goal].ids.some((id) => seen[id]), line: `Mide las ${next.length} que siguen y sáltate lo que ya sale, unos\u00a0${sittingMinutes(next.map(byId))}\u00a0min` };
+}
+
+function MeasureRow({ line, onTap }: { line: string; onTap: () => void }) {
+  return (
+    <button className="md-entry" onClick={onTap}>
+      <span className="md-ico"><IconMeasure /></span>
+      <span><b>¿Ya sabes algo de esto?</b><small>{line}</small></span>
+      <IconChevron />
+    </button>
+  );
+}
+
 /** La meta elegida queda a la vista aunque la fila se deslice de lado. */
 const show = (el: HTMLElement | null) => el?.scrollIntoView({ inline: "center", block: "nearest" });
 
@@ -41,10 +60,11 @@ interface CardProps {
   onLesson: (id: string) => void;
   onTechnique: (id: string) => void;
   onRuta: (goal: RouteGoal) => void;
+  onMeasure: (goal: RouteGoal) => void;
 }
 
 /** Hoy: sin meta, la pregunta; con meta, dónde vas, lo que se está fijando y lo que sigue. */
-export function RutaCard({ progress, now, main, onLesson, onTechnique, onRuta }: CardProps) {
+export function RutaCard({ progress, now, main, onLesson, onTechnique, onRuta, onMeasure }: CardProps) {
   const goal = progress.settings.goal;
   if (!goal) {
     return (
@@ -72,6 +92,9 @@ export function RutaCard({ progress, now, main, onLesson, onTechnique, onRuta }:
   const open = nextOpening(def.ids, OPENINGS, learned);
   const outside = !!next && !def.ids.includes(next.id);
   const strong = main && ready && !!next;
+  const checking = unconfirmed(progress).length;
+  const measure = measureLine(progress, goal, now);
+  const short = !!next && isShort(progress, next.id);
 
   return (
     <div className={`card rt-card${strong ? " hero" : ""}`}>
@@ -100,13 +123,14 @@ export function RutaCard({ progress, now, main, onLesson, onTechnique, onRuta }:
         );
       })}
       {fixing.length > FIX_AT_ONCE && <p className="small muted">Y {fixing.length - FIX_AT_ONCE} más fijándose en tus sesiones.</p>}
+      {checking > 0 && <p className="md-checking small"><IconCheck />{checking === 1 ? "1 técnica que ya sabías se confirma" : `${checking} técnicas que ya sabías se confirman`} en tus sesiones.</p>}
 
       {next ? (
         <div className="rt-next">
           <button className="rt-row" onClick={() => onLesson(next.id)}>
             <Ring level={0} icon={next.icon} size={48} current={ready} />
             <span className="lc-text">
-              <span className="small rt-tag">{outside ? "Ruta completa, sigue" : "Sigue"}, {next.minutes} min</span>
+              <span className="small rt-tag">{outside ? "Ruta completa, sigue" : "Sigue"}, {short ? `lección corta, ${shortMinutes(next.minutes)} min` : `${next.minutes} min`}</span>
               <b>{next.title}</b>
               <span className="small muted">{next.subtitle}</span>
             </span>
@@ -130,6 +154,7 @@ export function RutaCard({ progress, now, main, onLesson, onTechnique, onRuta }:
           <span>Para <b>{open.opening.title}</b> {open.missing.length === 1 ? "te falta" : "te faltan"} {open.missing.length > 3 ? `${open.missing.length} técnicas` : names(open.missing)}.</span>
         </p>
       )}
+      {measure && !measure.again && <MeasureRow line={measure.line} onTap={() => onMeasure(goal)} />}
     </div>
   );
 }
@@ -143,10 +168,11 @@ interface Props {
   onChoose: (goal: RouteGoal) => void;
   onTechnique: (id: string) => void;
   onOpening: (o: Opening) => void;
+  onMeasure: (goal: RouteGoal) => void;
   onBack: () => void;
 }
 
-export function Ruta({ progress, now, goal, onLook, onChoose, onTechnique, onOpening, onBack }: Props) {
+export function Ruta({ progress, now, goal, onLook, onChoose, onTechnique, onOpening, onMeasure, onBack }: Props) {
   const def = RUTA_BY_ID[goal];
   const mine = progress.settings.goal === goal;
   const learned = (id: string) => !!progress.lessons[id];
@@ -155,6 +181,7 @@ export function Ruta({ progress, now, goal, onLook, onChoose, onTechnique, onOpe
   const marks = openingsAt(def.ids, OPENINGS);
   const rest = LESSONS.length - def.ids.length;
   const [more, setMore] = useState(false);
+  const measure = measureLine(progress, goal, now);
 
   const node = (l: Lesson) => <Node key={l.id} l={l} p={progress} now={now} current={next?.id === l.id} onTap={() => onTechnique(l.id)} />;
 
@@ -180,6 +207,7 @@ export function Ruta({ progress, now, goal, onLook, onChoose, onTechnique, onOpe
         {mine
           ? <span className="pill good"><IconCheck />Es la que sigue Hoy</span>
           : <button className="btn block" onClick={() => onChoose(goal)}>{goal === "todo" ? "Entrenar todo" : "Entrenar para esto"}</button>}
+        {measure && <MeasureRow line={measure.line} onTap={() => onMeasure(goal)} />}
       </div>
 
       <div className="nodes rt-nodes">

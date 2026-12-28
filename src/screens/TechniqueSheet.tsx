@@ -5,6 +5,7 @@ import { VISUALS } from "../content/lessons/visuals";
 import { META, OPS, TRAMOS, exampleOf, tramoLabel } from "../content/learn";
 import { skillKey } from "../core/daily";
 import { FIX_DAYS, STAGES, STAGE_LABEL, STAGE_RULE, daysUntilDue, lessonLadder } from "../core/ladder";
+import { isGiven, isShort, shortMinutes } from "../core/medir";
 import type { Progress } from "../core/storage";
 import { IconBack, IconChevron } from "../ui/icons";
 import { keepTogether } from "../ui/text";
@@ -31,6 +32,8 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
   const meta = META[lesson.id];
   const s = lessonLadder(progress, lesson, now);
   const learned = s.stage !== "nueva";
+  const given = isGiven(progress.lessons[lesson.id]);
+  const short = isShort(progress, lesson.id);
   const st = progress.items[skillKey(lesson.id)];
   const days = daysUntilDue(st, now);
   const whyStep = lesson.steps.find((x) => x.type === "why");
@@ -79,7 +82,7 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
                   <i className="rung-dot" style={state === "done" ? { background: STEP_COLOR[k], borderColor: STEP_COLOR[k] } : undefined} />
                   <span className="rung-text">
                     <b>{STAGE_LABEL[r]}</b>
-                    <span className="small muted">{keepTogether(STAGE_RULE[r])}</span>
+                    <span className="small muted">{r === "aprendida" && given ? "Ya la sabías: te salió bien y a tiempo al medirla" : keepTogether(STAGE_RULE[r])}</span>
                     {state === "now" && s.next && <span className="rung-next small">{keepTogether(s.next)}</span>}
                     {state === "now" && r === "fijada" && (
                       <span className="rung-days" aria-label={`${s.okDays} de ${FIX_DAYS} días`}>
@@ -133,7 +136,7 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
           </>
         ) : (
           <>
-            <button className="btn block" onClick={() => onLesson(lesson.id)}>Aprender · {lesson.minutes} min</button>
+            <button className="btn block" onClick={() => onLesson(lesson.id)}>{short ? `Lección corta · ${shortMinutes(lesson.minutes)} min` : `Aprender · ${lesson.minutes} min`}</button>
             {Visual && <button className="btn block line" onClick={() => setWhy(true)}>Por qué funciona</button>}
           </>
         )}
