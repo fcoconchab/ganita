@@ -2,8 +2,10 @@
 // Hito D: las habilidades se intercalan (nunca dos seguidas de la misma) y, con cada una,
 // a veces entra una pregunta de su par confundible, que no se califica.
 import { GENERATORS, problemExtras } from "./generators";
+import { FACTS } from "./facts";
 import { median } from "./mastery";
 import { buildSession, rng, type Question } from "./session";
+import { isDue } from "./srs";
 import type { Progress } from "./storage";
 
 export interface SkillRef {
@@ -27,6 +29,12 @@ export function skillsDue(p: Progress, lessons: SkillRef[], now: number): SkillR
     return !st || st.due <= now;
   });
 }
+
+/** Todo lo que toca repasar: hechos vencidos y técnicas aprendidas vencidas. Es justo lo que la sesión puede traer. */
+export const dueKeys = (p: Progress, lessons: SkillRef[], now: number): string[] => [
+  ...FACTS.filter((f) => p.items[f.id]?.history.length && isDue(p.items[f.id], now)).map((f) => f.id),
+  ...skillsDue(p, lessons, now).map((l) => skillKey(l.id)),
+];
 
 /**
  * Reordena para que nunca queden dos seguidas con la misma clave, si se puede:

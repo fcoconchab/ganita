@@ -22,6 +22,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   const path = new URL(req.url).pathname;
   if (path.endsWith(".bin")) return; // las voces se guardan solas en su propia caché
+  if (path.endsWith("/version.json")) return; // siempre de la red: dice si hay una versión más nueva
   // solo la app guarda su página como index.html; otras páginas (la hoja para imprimir) van por su cuenta
   const isPage = req.mode === "navigate" && (path.endsWith("/") || path.endsWith("/index.html"));
   if (isPage) {

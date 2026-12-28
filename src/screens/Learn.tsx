@@ -11,6 +11,7 @@ import type { Progress, RouteGoal } from "../core/storage";
 import { IconCheck, IconChevron } from "../ui/icons";
 import { useKept } from "../ui/kept";
 import { Ring, STEP_COLOR } from "../ui/Ring";
+import { RecallEntry } from "./AlDia";
 import { CatalogMap } from "./CatalogMap";
 import { CuentaEntry } from "../ui/CuentaEntry";
 import type { Sim } from "../core/simulacro";
@@ -31,6 +32,8 @@ interface Props {
   onCalibra: () => void;
   onRuta: (goal: RouteGoal) => void;
   onCuenta: () => void;
+  /** Ponte al día: volver a medir lo aprendido */
+  onRecall: () => void;
   simOpen: Sim | null;
   onSim: () => void;
 }
@@ -85,7 +88,7 @@ function Fold({ open, onToggle, mark, markClass = "", title, subtitle, done, tot
   );
 }
 
-export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra, onRuta, onCuenta, simOpen, onSim }: Props) {
+export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows, onMundo, onCase, onPaper, onCalibra, onRuta, onCuenta, onRecall, simOpen, onSim }: Props) {
   const [lens, setLens] = useKept<Lens>("aprender.lente", "ruta");
   const [goal, setGoal] = useKept<Goal | "todo">("aprender.meta", "todo");
   const [op, setOp] = useKept<OpId>("aprender.op", "mult")
@@ -155,6 +158,8 @@ export function Learn({ progress, now, onLesson, onTechnique, onArsenal, onShows
               <p className="small muted">Ahora toca subirlas de peldaño en los repasos de Hoy. Las que vienen están dentro de cada tramo, más tenues.</p>
             </div>
           )}
+
+          <RecallEntry progress={progress} now={now} onTap={onRecall} />
 
           {TRAMOS.map((t) => {
             const ls = LESSONS.filter((l) => META[l.id].tramo === t.n && fits(l));

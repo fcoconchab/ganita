@@ -16,6 +16,8 @@ interface Props {
   learned?: boolean;
   /** la medición dijo "bien, pero lento": del truco al jefe, sin las prácticas */
   short?: boolean;
+  /** ya la aprendió y en Ponte al día no salió: la misma versión corta, para recordarla */
+  refresh?: boolean;
   onExit: () => void;
   /** aprobó el jefe: se guarda en ese momento, no al tocar Terminar */
   onPassed: (bossCorrect: number, medianMs: number) => void;
@@ -32,10 +34,11 @@ type Shown = LessonStep | { type: "compare"; title: string; body: string };
 /** Desafío de entrada: 3 problemas sin ayuda; si salen bien y bajo 2× la meta, salta a la práctica libre. */
 const CHALLENGE = 3;
 
-export function LessonPlayer({ lesson, learned = false, short: startShort = false, onExit, onPassed, onDone, onAnswer }: Props) {
+export function LessonPlayer({ lesson, learned = false, short: startShort = false, refresh = false, onExit, onPassed, onDone, onAnswer }: Props) {
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>("intro");
-  const [short, setShort] = useState(startShort);
+  const [short, setShort] = useState(startShort || refresh);
+  const [refreshing] = useState(refresh); // al aprobar el jefe deja de estar pendiente, pero esta lección sigue igual
   const [run, setRun] = useState(0);
   const [last, setLast] = useState<DrillResult[]>([]);
   const compare = COMPARE[lesson.id];
@@ -165,11 +168,11 @@ export function LessonPlayer({ lesson, learned = false, short: startShort = fals
     return (
       <div className="drill">
         <div className="lesson-body" style={{ justifyContent: "center", textAlign: "center", alignItems: "center" }}>
-          <span className={`pill ${passed ? "good" : "accent"}`}>{passed ? "Técnica dominada" : "Casi"}</span>
+          <span className={`pill ${passed ? "good" : "accent"}`}>{passed ? (refreshing ? "De vuelta" : "Técnica dominada") : "Casi"}</span>
           <div className="result-big num">{correct}/{step.count}</div>
           <p className="muted">
             {passed
-              ? `Mediana ${Number.isFinite(med) ? (med / 1000).toFixed(1).replace(".", ",") : "–"} s. Desde mañana aparecerá en tus sesiones para que no se olvide.`
+              ? `Mediana ${Number.isFinite(med) ? (med / 1000).toFixed(1).replace(".", ",") : "–"} s. ${refreshing ? "Mañana vuelve en tu sesión para afirmarla." : "Desde mañana aparecerá en tus sesiones para que no se olvide."}`
               : `Necesitas ${step.pass} correctos. Repite el jefe cuando quieras: los problemas cambian cada vez.`}
           </p>
         </div>
@@ -205,7 +208,7 @@ export function LessonPlayer({ lesson, learned = false, short: startShort = fals
       </div>
       <div className="lesson-body" key={idx}>
         <span className="eyebrow">{lesson.title}</span>
-        {short && idx === 0 && <p className="md-short small"><span className="pill accent">Versión corta</span>Ya te sale bien. Falta velocidad: vas del truco al jefe.</p>}
+        {short && idx === 0 && <p className="md-short small"><span className="pill accent">{refreshing ? "Para refrescar" : "Versión corta"}</span>{refreshing ? "Ya la aprendiste. Un vistazo al truco y vas al jefe." : "Ya te sale bien. Falta velocidad: vas del truco al jefe."}</p>}
         <h2 className="title-xl">{step.title}</h2>
         {Visual && <div className="visual"><Visual /></div>}
         {!(step.type === "compare" && compare?.stack) && <p className="muted" style={{ fontSize: 17 }}>{keepTogether(step.body)}</p>}

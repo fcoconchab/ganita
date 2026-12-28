@@ -1,5 +1,5 @@
 // Rangos de dominio. Ver docs/ARQUITECTURA.md §6.
-import type { ItemState } from "./srs";
+import { MACHINE_DAYS, type ItemState } from "./srs";
 
 export type Rank = "nuevo" | "aprendiz" | "fluido" | "automatico" | "maquina";
 
@@ -34,7 +34,7 @@ export function rankOf(state: ItemState | undefined, fluidoMs = 3000, strict = f
   if (last.length < 3) return !strict && med <= fluidoMs ? "fluido" : "aprendiz";
   if (med > fluidoMs) return "aprendiz";
   if (med > fluidoMs / 2) return "fluido";
-  return state.interval >= 21 ? "maquina" : "automatico";
+  return state.interval >= MACHINE_DAYS ? "maquina" : "automatico";
 }
 
 /**
@@ -46,6 +46,6 @@ export const isProvisional = (state: ItemState | undefined) =>
 
 export const atLeast = (r: Rank, min: Rank) => RANK_ORDER.indexOf(r) >= RANK_ORDER.indexOf(min);
 
-/** Un ítem vencido hace más de 2 días se muestra "apagado" en el mapa. */
+/** Repaso atrasado: venció hace más de 2 días. Se muestra "apagado" en el mapa, con el color de su rango. */
 export const isFading = (state: ItemState | undefined, now: number) =>
   !!state && state.history.length > 0 && now - state.due > 2 * 86_400_000;

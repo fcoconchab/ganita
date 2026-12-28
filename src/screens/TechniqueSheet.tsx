@@ -5,6 +5,7 @@ import { VISUALS } from "../content/lessons/visuals";
 import { META, OPS, TRAMOS, exampleOf, tramoLabel } from "../content/learn";
 import { skillKey } from "../core/daily";
 import { FIX_DAYS, STAGES, STAGE_LABEL, STAGE_RULE, daysUntilDue, lessonLadder } from "../core/ladder";
+import { toRefresh } from "../core/aldia";
 import { isGiven, isShort, shortMinutes } from "../core/medir";
 import type { Progress } from "../core/storage";
 import { IconBack, IconChevron } from "../ui/icons";
@@ -34,6 +35,7 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
   const learned = s.stage !== "nueva";
   const given = isGiven(progress.lessons[lesson.id]);
   const short = isShort(progress, lesson.id);
+  const forgotten = toRefresh(progress).includes(lesson.id);
   const st = progress.items[skillKey(lesson.id)];
   const days = daysUntilDue(st, now);
   const whyStep = lesson.steps.find((x) => x.type === "why");
@@ -45,6 +47,7 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
 
   const when = !learned
     ? "Entra a tus repasos cuando apruebes el jefe."
+    : forgotten ? `Al volver a medirla no salió. Una lección corta la trae de vuelta; igual ${days <= 1 ? "vuelve mañana" : `vuelve en ${days} días`} a tus sesiones.`
     : s.fading ? "Su repaso venció hace días: hoy es buen momento."
     : days === 0 ? "Le toca repaso hoy." : days === 1 ? "Próximo repaso mañana." : `Próximo repaso en ${days} días.`;
 
@@ -128,9 +131,13 @@ export function TechniqueSheet({ lesson, progress, now, onBack, onLesson, onRevi
       <div className="lesson-foot tech-foot">
         {learned ? (
           <>
-            <button className="btn block" onClick={() => onReview(lesson.id)}>Repasar ahora</button>
+            {forgotten
+              ? <button className="btn block" onClick={() => onLesson(lesson.id)}>Refrescar · {shortMinutes(lesson.minutes)} min</button>
+              : <button className="btn block" onClick={() => onReview(lesson.id)}>Repasar ahora</button>}
             <div className="row" style={{ gap: 10 }}>
-              <button className="btn ghost" style={{ flex: 1 }} onClick={() => onLesson(lesson.id)}>Ver la lección</button>
+              {forgotten
+                ? <button className="btn ghost" style={{ flex: 1 }} onClick={() => onReview(lesson.id)}>Repasar</button>
+                : <button className="btn ghost" style={{ flex: 1 }} onClick={() => onLesson(lesson.id)}>Ver la lección</button>}
               {Visual && <button className="btn line" style={{ flex: 1 }} onClick={() => setWhy(true)}>Por qué funciona</button>}
             </div>
           </>

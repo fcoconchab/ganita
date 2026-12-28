@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import pkg from "../../package.json";
 import { backupFileName, importDelta, parseBackup, summarize, toBackup } from "../core/backup";
 import { fmt } from "../core/facts";
 import { SESSION_LENGTHS, type Progress, type Settings as SettingsT, type Theme } from "../core/storage";
@@ -7,6 +6,7 @@ import { IconBack, IconChevron, IconDown, IconUp } from "../ui/icons";
 import { shareFile } from "../ui/share";
 import { haptic, setHaptics } from "../ui/haptics";
 import { setSound, sfx } from "../ui/sound";
+import { BUILD, useVersion } from "../ui/version";
 
 interface Props {
   progress: Progress;
@@ -37,6 +37,7 @@ type Pending = { incoming: Progress; exportedAt: number | null; delta: ReturnTyp
 
 export function Settings({ progress, now, undo, onSettings, onExported, onImport, onUndo, onTimes, onBack }: Props) {
   const s = progress.settings;
+  const version = useVersion();
   const fileRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -161,7 +162,13 @@ export function Settings({ progress, now, undo, onSettings, onExported, onImport
           <IconChevron />
         </button>
 
-        <p className="small muted" style={{ textAlign: "center" }}>Ganita {pkg.version} · datos v{progress.version}</p>
+        <div className="version" role="status">
+          <span className={`pill${version.state === "al-dia" ? " good" : version.state === "nueva" ? " accent" : ""}`}>
+            {version.state === "al-dia" ? "Tienes la última versión" : version.state === "nueva" ? "Hay una versión más nueva" : version.state === "mirando" ? "Buscando versiones" : "Sin conexión para comprobar"}
+          </span>
+          <p className="small muted">{BUILD ? `Esta es del ${fecha(BUILD)}, ${hora(BUILD)}` : "Versión de prueba"} · datos v{progress.version}</p>
+          {version.state === "nueva" && <button className="btn block" onClick={version.update}>Actualizar ahora</button>}
+        </div>
       </div>
 
       {pending && sum && (

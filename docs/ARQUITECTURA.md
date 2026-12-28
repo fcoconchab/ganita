@@ -98,6 +98,9 @@ Rápida (< 1,5 s) × facilidad × 1,3                 20 días
 - Los umbrales (1,5 s y 3 s) son para hechos del Arsenal. Cada habilidad tiene su propio tiempo objetivo.
 - Un error dentro de la sesión vuelve a aparecer 3 preguntas después (hasta 2 veces).
 - **El reintento fija, no mide.** Cuando reaparece, ya viste la respuesta: si aciertas, el ítem vuelve mañana (intervalo 1) y el próximo acierto salta a 3 o 4 días; si fallas, sigue vencido sin castigar dos veces. El reintento no entra al historial, así no infla el rango (`relearn` en `src/core/srs.ts`).
+- **Repetir seguido no estira el plazo** (28-12). Acertar antes de que venza solo prueba que se recuerda después de los días que pasaron: el intervalo crece según esos días, nunca más que a tiempo (medio día de margen). Antes, 5 aciertos rápidos en un día daban 193 días. El rango sí cuenta esos aciertos.
+- **Tope de 90 días** (`INTERVAL_MAX`): todo se comprueba al menos una vez por trimestre.
+- **Corrección de una vez** (`fairSpacing`, en `migrate`): los plazos ya inflados se rehacen desde los intentos guardados y el repaso se adelanta. No cambia historial ni rango. `meta.spacing` marca que ya se hizo; la versión de los datos sigue en 2.
 - Es una variante simple de SM-2, el algoritmo de Anki. Si la investigación muestra algo mejor (por ejemplo FSRS), se cambia en un solo archivo: `src/core/srs.ts`.
 
 ---
@@ -113,6 +116,8 @@ Cada hecho y cada habilidad tiene un rango. Se calcula con los últimos 3 intent
 | Fluido | 3 aciertos, mediana bajo 3 s | Verde suave |
 | Automático | 3 aciertos, mediana bajo 1,5 s | Verde intenso |
 | Máquina | Automático y con un intervalo de 21 días o más | Dorado |
+
+**Repaso atrasado:** si el repaso venció hace más de 2 días, la celda queda solo con el borde del color de su rango (el rango no cambia) y se llena al responder. Mueven el Arsenal la sesión de Hoy, Practicar y Diagnóstico; los otros modos y las lecciones quedan solo en el registro.
 
 Con menos de 3 intentos el rango es **provisorio** (máximo Fluido), para que el diagnóstico ya muestre diferencias. Para desbloquear niveles se exigen los 3 intentos.
 
@@ -156,6 +161,20 @@ Diagnóstico corto de la ruta (`src/core/medir.ts`, `src/screens/Medir.tsx`). To
 
 Se abre desde la tarjeta de la ruta en Hoy (hasta la primera medición) y siempre desde la pantalla de la ruta.
 
+### Ponte al día (28-12)
+
+Volver a medir lo ya aprendido (`src/core/aldia.ts`, `src/screens/AlDia.tsx`): hasta 12 técnicas, 2 preguntas de cada una, partiendo por las que llevan más tiempo sin responderse.
+
+| Veredicto | Cómo sale | Qué pasa |
+|---|---|---|
+| Firme | 2 bien, mediana bajo 2 veces la meta | Si le tocaba repaso, cuenta como ese repaso. Si no, nada se mueve |
+| Oxidada | 1 error de 2, o bien pero lenta | Vuelve a las sesiones, de a 2 por día desde mañana, con intervalo de hasta 3 días |
+| Olvidada | 2 errores, o "No sé" a la primera | Igual, y queda en "Para refrescar" con su lección corta hasta aprobar el jefe o salir bien en una sesión |
+
+- **Guardado:** `rm:<lección>` en el registro, con `a` = bien, `b` = preguntas, `ok` = firme. Nunca quita una lección ni historial.
+- **Hoy** la ofrece sola con 3 técnicas o un cuarto de las tablas del 2 al 9 atrasadas, y se va al medir o repasar. En **Aprender** está siempre que haya 3 por medir.
+- Lo olvidado se refresca antes de sugerir algo nuevo.
+
 **Orden de Hoy (pulido del 21-12):** sesión, tarjeta de la ruta, Más práctica (Guarda y calcula, De oído, Bajo presión, Conversación, Elige la ruta y Mini caso como mosaicos iguales), avance y aviso de respaldo. Hay un solo botón de color: la sesión, y cuando ya está hecha, la técnica que sigue en la ruta. Sin diagnóstico, Hoy muestra solo el diagnóstico y qué viene después. **Aprender:** los tramos se abren y se cierran; parte abierto solo el tramo donde sigues. Cada pestaña recuerda su posición y sus filtros mientras la app está abierta (`src/ui/kept.ts`).
 
 Aprender tiene tres vistas: **Ruta** (las lecciones por tramo), **Herramientas** (¿qué técnica uso?, por operación) y **Mapa** (el catálogo completo de `techniques.json` rama por rama y nivel por nivel, con búsqueda; `src/core/catalog.ts`). En el Mapa, una técnica con lección abre su ficha con el anillo; una que se entrena en el Arsenal lleva al Arsenal; el resto abre una ficha de referencia con su ejemplo. Los textos del catálogo se muestran tal cual, así que usan punto de miles (lo verifica `tests/catalog-map.test.ts`).
@@ -181,6 +200,7 @@ La tabla del 12 es una convención escolar sin base cognitiva. El Arsenal llega 
 - El 10 y el 1 no se entrenan, porque son triviales.
 - **Potencias (P3, P5) van fuera de la cadena A1–A4**: no esperan al A4. Cubos abiertos siempre; quintas con el 80% de los cubos. Entran a la sesión diaria desde que se practica el primero (son opcionales, sirven a los shows). No cuentan para calibrar los umbrales de 1,5 s y 3 s. Se guardan como `f:7^3` y se muestran 7³.
 - Un nivel se desbloquea cuando el 80% del anterior está en Fluido o mejor.
+- **Un nivel empezado no se vuelve a cerrar** (28-12, `openTiers`): si el anterior baja del 80%, sus repasos siguen en la sesión y solo se detienen los hechos nuevos. Hoy cuenta con `dueKeys`, justo lo que la sesión puede traer.
 - 7 × 8 y 8 × 7 son el mismo hecho; la app muestra los dos órdenes al azar.
 - Cada hecho tiene una **estrategia de respaldo** que se muestra al fallar: 7 × 9 → "7 × 10 − 7 = 63". La idea es que nunca te quedes en blanco.
 - **Ficha de un hecho** (`src/core/respaldo.ts`, `FactSheet`): se abre al tocar una fila de "Para repasar" en el resumen o una celda del Arsenal (ahí muestra además rango, mediana, errores y próximo repaso). Muestra el respaldo dibujado en casillas, los pasos, por qué funciona y una práctica de 6 preguntas (el hecho 3 veces, intercalado con otros del mismo respaldo). Es práctica extra: se registra con claves `pf:…` y no mueve el repaso, el rango ni la calibración.

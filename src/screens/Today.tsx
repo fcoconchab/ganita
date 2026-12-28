@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { FACTS, FACT_BY_ID, TIERS, tierOf } from "../core/facts";
 import { atLeast, rankOf } from "../core/mastery";
 import { tierProgress, unlockedTiers } from "../core/session";
-import { isDue } from "../core/srs";
+import { dueKeys } from "../core/daily";
+import { toRefresh } from "../core/aldia";
 import type { OpenSession } from "../core/sesion";
 import { dayKey, streak, type Progress, type RouteGoal } from "../core/storage";
 import { LESSONS } from "../content/lessons";
@@ -19,6 +20,7 @@ import { earRecent } from "../core/oido";
 import { pressureBest } from "../core/presion";
 import { caseKey, caseOfDay, clock } from "../core/casos";
 import { routeReady, routeScore } from "../core/route";
+import { CatchUpCard, RefreshCard } from "./AlDia";
 import { RutaCard } from "./Ruta";
 import { CuentaEntry } from "../ui/CuentaEntry";
 import type { Sim } from "../core/simulacro";
@@ -46,6 +48,8 @@ interface Props {
   onRuta: (goal: RouteGoal) => void;
   /** Lo que ya sabes: medir las técnicas que siguen en la ruta */
   onMeasure: (goal: RouteGoal) => void;
+  /** Ponte al día: volver a medir lo aprendido */
+  onRecall: () => void;
   onEar: () => void;
   onPressure: () => void;
   onTalk: () => void;
@@ -77,10 +81,10 @@ function todayMarks(p: Progress, now: number): Mark[] {
     });
 }
 
-export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onBoleta, onCase, onRoute, onRuta, onMeasure, onEar, onPressure, onTalk, onCuenta, simOpen, onSim }: Props) {
+export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, onLesson, onTechnique, onSettings, onArsenal, onGuarda, onBoleta, onCase, onRoute, onRuta, onMeasure, onRecall, onEar, onPressure, onTalk, onCuenta, simOpen, onSim }: Props) {
   const items = progress.items;
   const seen = FACTS.filter((f) => items[f.id]?.history.length).length;
-  const due = Object.entries(items).filter(([, s]) => s.history.length && isDue(s, now)).length;
+  const due = dueKeys(progress, LESSONS, now).length;
   const mastered = FACTS.filter((f) => atLeast(rankOf(items[f.id], 3000, true), "fluido")).length;
   const tiers = unlockedTiers(items);
   const current = TIERS.find((t) => t.id === tiers[tiers.length - 1])!;
@@ -104,7 +108,8 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
   const learned = (id: string) => !!progress.lessons[id];
   // un solo botón fuerte: la sesión; cuando ya está hecha, la ruta (elegir meta o la técnica que sigue)
   const sessionDone = doneToday && due === 0;
-  const newIsMain = sessionDone && (!goal || (!!pace.next && pace.ready));
+  const refresh = toRefresh(progress).length > 0; // lo olvidado se refresca antes de sumar algo nuevo
+  const newIsMain = sessionDone && (refresh || !goal || (!!pace.next && pace.ready));
 
   return (
     <div className="screen">
@@ -115,6 +120,8 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
         </div>
         <button className="close" onClick={onSettings} aria-label="Ajustes"><IconSettings /></button>
       </header>
+
+      <CatchUpCard progress={progress} now={now} onTables={onDiagnostic} onSkills={onRecall} />
 
       {seen === 0 ? (
         <>
@@ -165,7 +172,9 @@ export function Today({ progress, now, open, talkOpen, onDiagnostic, onSession, 
         </div>
       )}
 
-      {seen > 0 && <RutaCard progress={progress} now={now} main={sessionDone} onLesson={onLesson} onTechnique={onTechnique} onRuta={onRuta} onMeasure={onMeasure} />}
+      <RefreshCard progress={progress} main={sessionDone} onLesson={onLesson} />
+
+      {seen > 0 && <RutaCard progress={progress} now={now} main={sessionDone && !refresh} onLesson={onLesson} onTechnique={onTechnique} onRuta={onRuta} onMeasure={onMeasure} />}
 
       {seen > 0 && (() => {
         const g = guardaRecent(progress.log);

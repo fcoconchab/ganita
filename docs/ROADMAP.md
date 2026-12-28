@@ -51,6 +51,7 @@ Regla: **no se empieza un hito sin cerrar el anterior.** "Perfecto" no se diseñ
 | R | **Ruta con meta** (23-12) | Eliges para qué entrenas y Hoy te trae las técnicas en ese orden, hasta 2 a la vez · qué se abre en el camino · responder rápido ya no atrasa lo nuevo | Publicado (PR 38) · falta iPhone y 3 días de uso · ficha abajo |
 | E | **Simulacro de entrevista** (25-12) | Una persona te entrevista de principio a fin: 6 cuentas habladas, una estimación contra un dato real y un mini caso con reloj · evaluación en 3 criterios · lo que no has aprendido no resta, queda anotado | Publicado (PR 46) · falta iPhone y calibrar metas · ficha abajo |
 | Q | **Lo que ya sabes** (28-12) | Diagnóstico corto de las 12 técnicas que siguen en tu ruta, de 4 a 5 minutos · lo que sale bien y a tiempo no se enseña de nuevo, lo lento va con lección corta · se confirma en las sesiones | Publicado (PR 48) · falta iPhone y calibrar · ficha abajo |
+| V | **Ponte al día** (28-12) | Volver después de una pausa sin reiniciar: medir lo ya aprendido, refrescar lo olvidado con lección corta · los repasos de un nivel empezado ya no se pierden · repetir en un día ya no infla el plazo · Arsenal muestra lo atrasado con borde · Ajustes dice si tienes la última versión | Construido · falta publicar, iPhone y calibrar · ficha abajo |
 | B | **La boleta** (28-12) | Sumar varios montos de cabeza llevando el total: restaurante, súper, ferretería, gastos del mes y ventas en millones · toda la boleta a la vista o de a un monto · 6 niveles, de 3 a 10 montos · al final, lo que se llevaba en cada línea, la ruta más corta y una pista si no cuadra | Publicado (PR 47); falta iPhone y 3 días de uso · ficha abajo |
 | C | **Catálogo con lección** (23-12) | Lecciones para las técnicas del catálogo que no tenían, por tandas · C·1: 10 cuentas de todos los días (sumar listas, dividir, atajos de ×) · C·2: 9 de finanzas cortas y estimación · C·3: 8 de reuniones y vida diaria · C·4: 8 de números con forma · C·5: 7 de anclas y crecimiento, y 18 enlazadas a la lección que las enseña. Quedan 96 de 142 con lección propia | C·1: publicado (PR 39) · C·2: publicado (PR 40) · C·3: publicado (PR 41) · C·4: publicado (PR 42) · C·5: publicado (PR 43) · con ella se cierra el catálogo · falta iPhone · ficha abajo |
 
@@ -166,6 +167,24 @@ Lo eligió el coordinador del proyecto el 28-12-2026, cuando Francisco pidió av
 **Listo cuando:** veredictos y casos borde con test · nada guardado cambia, con test · jugado en oscuro y claro, 390, 375 y 320 · Francisco mide su ruta en el iPhone y dice si lo que dio por sabido lo es.
 
 **Fuera:** medir por bloque (A a F de `docs/CASOS.md`) y el calentamiento con las bases falladas.
+
+### Ficha del hito V · Ponte al día
+
+Nació el 28-12-2026, cuando Francisco pensó en reiniciar todo: usó mucho la app al principio, poco después, y teme haber olvidado cosas. El formato lo decidió Claude.
+
+**Por qué:** reiniciar borra lo que sí se recuerda. Lo que falta después de una pausa es saber qué sigue firme.
+
+| Parte | Qué resuelve |
+|---|---|
+| Medir lo aprendido | 12 técnicas, 2 preguntas de cada una: firme, oxidada u olvidada |
+| Para refrescar | Lo olvidado queda en Hoy con su lección corta, antes de sumar algo nuevo |
+| Repasos que no salían | Con más del 20% de las tablas 2 al 9 olvidadas, los del 11 al 19 se contaban y no aparecían |
+| Plazos inflados | 5 aciertos en un día mandaban el repaso a 193 días |
+| Arsenal | Lo atrasado se ve con borde y se lee; la leyenda lo muestra en todos sus colores |
+
+**Listo cuando:** veredictos y casos borde con test · ninguna lección ni historial se pierde, con test · jugado en oscuro y claro, 390, 375 y 320 · Francisco mide en el iPhone y dice si lo que salió firme lo es.
+
+**Fuera:** medir de nuevo los niveles A2 a A4 desde la tarjeta (tienen su Diagnóstico en Arsenal) y mover la lección de sumar de izquierda a derecha en Entrevista (falta que Francisco decida).
 
 ### Ficha del hito R · Ruta con meta
 
